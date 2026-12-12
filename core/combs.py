@@ -150,7 +150,7 @@ EN = {
 def L(s):
     return EN.get(s, s) if LANG == "en" else s
 
-VERSION = "0.6.1"
+VERSION = "0.7.0"
 
 # --------------------------------------------------------------------------------------------
 # Catalog
@@ -256,14 +256,25 @@ DOTTED = {0x69: "i", 0x6A: "j", 0x456: "i", 0x458: "j"}
 SCRIPT_SUFFIX = {"latn": "", "cyrl": ".cy", "grek": ".grek"}
 
 
+# letters whose caron is the vertical, apostrophe-like one in ď ľ ť Ľ: not a regular caron, so in
+# decomposed text it is a variant of its own (".alt"), swapped in by ccmp after these letters
+CARON_ALT_BASES = set("dlLt")
+GROUP_BASES = {"comma": COMMA_BASES, "alt": CARON_ALT_BASES}
+
+
 def ctx_of(base_cp, mark_cp):
-    """Context a mark is drawn in: script, case, and the comma-for-cedilla group."""
-    grp = "comma" if mark_cp == 0x0327 and chr(base_cp) in COMMA_BASES else ""
+    """Context a mark is drawn in: script, case, and a group: the comma for the cedilla under ķ ļ ņ,
+    the vertical caron of ď ľ ť Ľ."""
+    grp = ""
+    if mark_cp == 0x0327 and chr(base_cp) in COMMA_BASES:
+        grp = "comma"
+    elif mark_cp == 0x030C and chr(base_cp) in CARON_ALT_BASES:
+        grp = "alt"
     return (script_of(base_cp), case_of(base_cp), grp)
 
 
 def suffix_of(ctx):
-    return SCRIPT_SUFFIX[ctx[0]] + (".case" if ctx[1] == "upper" else "") + (".comma" if ctx[2] else "")
+    return SCRIPT_SUFFIX[ctx[0]] + (".case" if ctx[1] == "upper" else "") + (("." + ctx[2]) if ctx[2] else "")
 
 # --------------------------------------------------------------------------------------------
 # Outline helpers: a shape is a list of contours, a contour is (points tuple, flags tuple)
@@ -917,7 +928,7 @@ class Analysis:
         """Context of a mark on a letter: as ctx_of, but a top mark over b d h k l takes the capital
         form, as over a capital of the same height (Brill does this: gravecomb.cap over b)."""
         ctx = ctx_of(cp, mcp)
-        if MARKS[mcp][1] == "top" and ctx[1] == "lower" and self.tall_lower(n, cp):
+        if MARKS[mcp][1] == "top" and ctx[1] == "lower" and not ctx[2] and self.tall_lower(n, cp):
             ctx = (ctx[0], "upper", ctx[2])
         return ctx
 
@@ -1108,8 +1119,8 @@ class Analysis:
                 continue
             offs = defaultdict(list)
             for s in data:
-                if s.get("outlier"):
-                    continue
+                if s.get("outlier") or s["ctx"][2] == "alt":
+                    continue  # the vertical caron of ď sits aside: not a habit of the regular caron
                 c, b = self.zone_center(s["base"], zone, s["base_cp"])
                 gap = s["anchor"][1] - b[3] if zone == "top" else b[1] - s["anchor"][1]
                 dxo = s["anchor"][0] - c
@@ -1122,7 +1133,7 @@ class Analysis:
         for mcp, ss in self.samples.items():
             for s in ss:
                 zone = s["zone"]
-                if zone not in ("top", "bottom") or s.get("outlier"):
+                if zone not in ("top", "bottom") or s.get("outlier") or s["ctx"][2] == "alt":
                     continue
                 c, b = self.zone_center(s["base"], zone, s["base_cp"])
                 gap = s["anchor"][1] - b[3] if zone == "top" else b[1] - s["anchor"][1]
@@ -1792,7 +1803,7 @@ def build_fea(an, plan, anchors, mkmk, lss):
                   key=lambda c: (not c[2], c[0] == "latn", c))
     letters = an.letters()
     latin_glyphs = {n for cp, n in letters if script_of(cp) == "latn"}
-    tall_rules, rules = [], []
+    tall_rules, rules, group_rules = [], [], []
     for ctx in ctxs:
         src = [p["glyphs"][None][0] for p in plan if ctx in p["glyphs"]]
         dst = [p["glyphs"][ctx][0] for p in plan if ctx in p["glyphs"]]
@@ -1802,11 +1813,12 @@ def build_fea(an, plan, anchors, mkmk, lss):
                  if case_of(cp) == ctx[1]
                  and (ctx[0] == "latn" or n not in latin_glyphs)
                  and (ctx[0] == "latn" or script_of(cp) == ctx[0])
-                 and (not ctx[2] or chr(cp) in COMMA_BASES)]
+                 and (not ctx[2] or chr(cp) in GROUP_BASES[ctx[2]])]
         if bases:
             b = fea_glyphs(sorted(set(bases)))
-            rules.append("    sub %s %s' lookup %s;" % (b, fea_glyphs(src), lname))
-            rules.append("    sub %s %s %s' lookup %s;" % (b, fea_glyphs(all_marks), fea_glyphs(src), lname))
+            target = group_rules if ctx[2] else rules
+            target.append("    sub %s %s' lookup %s;" % (b, fea_glyphs(src), lname))
+            target.append("    sub %s %s %s' lookup %s;" % (b, fea_glyphs(all_marks), fea_glyphs(src), lname))
         # b d h k l: top marks only, in the capital form
         if ctx[1] == "upper" and not ctx[2]:
             src_top = [p["glyphs"][None][0] for p in plan if ctx in p["glyphs"] and p["zone"] == "top"]
@@ -1816,7 +1828,8 @@ def build_fea(an, plan, anchors, mkmk, lss):
             if src_top and tall:
                 tb = fea_glyphs(sorted(set(tall)))
                 tall_rules.append("    sub %s %s' lookup %s;" % (tb, fea_glyphs(src_top), lname))
-    gsub.extend(tall_rules + rules)
+    # groups first (ď: vertical caron), then b d h k l (capital form), then the rest
+    gsub.extend(group_rules + tall_rules + rules)
     if gsub:
         lines.extend(variant_lookups)
         lines.append("feature ccmp {\n    lookup combs_ccmp {\n" + "\n".join(gsub) + "\n    } combs_ccmp;\n} ccmp;")
