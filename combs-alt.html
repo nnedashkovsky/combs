@@ -46,6 +46,7 @@ body{background:var(--bg);color:var(--text)}
 [data-theme=brutal] .sidebar,[data-theme=brutal] .topbar{border-color:#000}
 [data-theme=brutal] .btn-dark,[data-theme=brutal] .nav-item.active{background:#000!important;color:#fff!important}
 [data-theme=brutal] .nav-item.active *{color:#fff!important}
+[data-theme=brutal] .nav-item i{background:transparent!important;color:inherit!important;border:1px solid currentColor;padding:1px 6px}
 [data-theme=brutal] .ico,[data-theme=brutal] .brandmark{display:none!important}
 [data-theme=brutal] h1{font-weight:400;text-transform:uppercase}
 [data-theme=brutal] .eyebrow{display:none}
@@ -94,7 +95,8 @@ button,input,select{font-family:inherit}
 .workspace-name{font-size:12px;font-weight:650;margin:10px 0 3px}
 .main{flex:1;min-width:0}
 .topbar{height:66px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 38px;position:sticky;top:0;z-index:5}
-.crumb,.slash{color:var(--muted)}.slash{margin:0 10px}.topbar b{font-size:12px}
+.crumb,.slash{color:var(--muted)}.slash{margin:0 10px}
+.topbar>div:first-child{font-size:13px}.topbar>div:first-child>*{font-size:inherit}
 .top-actions{display:flex;align-items:center;gap:17px}
 .saved{font-size:10px;color:var(--muted)}.saved::first-letter{color:var(--green)}
 .btn{border:1px solid var(--line);border-radius:6px;padding:9px 13px;font:600 11px Inter,sans-serif;cursor:pointer;background:var(--panel);color:var(--text)}
@@ -150,7 +152,8 @@ button,input,select{font-family:inherit}
 .tab b{font-size:9px;background:var(--soft);padding:3px 6px;border-radius:10px;margin-left:5px}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
 .placeholder-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-top:1px solid var(--line);font-size:11px}
-.placeholder-row small{color:var(--muted);font-size:10.5px}
+.placeholder-row small{color:var(--muted);font-size:inherit}
+.export-row small{font-size:inherit}
 .tools input,.tools select,.field-label select,.preview-controls input,.export-row select,.placeholder-row select{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:9px 10px;font:11px Inter,sans-serif;color:var(--text2)}
 .presets{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .chip{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:6px 11px;font:600 11px Inter,sans-serif;color:var(--text2);cursor:pointer}
