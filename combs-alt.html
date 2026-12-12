@@ -28,7 +28,7 @@ body{background:var(--bg);color:var(--text)}
 [data-theme=acid] h1{font-size:46px;letter-spacing:-2px;transform:rotate(-1.5deg);text-shadow:4px 4px 0 #ff00a8;display:inline-block}
 [data-theme=acid] .stat-card:nth-child(2n){transform:rotate(.8deg)}
 [data-theme=acid] .stat-card:nth-child(2n+1){transform:rotate(-.6deg)}
-[data-theme=acid] .stat-card strong{font-size:44px}
+[data-theme=acid] .stat-card strong{font-size:34px}
 [data-theme=acid] .glyph-cell:hover,[data-theme=acid] .pcell:hover{transform:rotate(-2deg) scale(1.04);background:#c8ff00}
 [data-theme=acid] .glyph-cell.chosen{background:#f3ffbe}
 [data-theme=acid] .font-card{background:#000!important;box-shadow:5px 5px 0 #c8ff00}
@@ -115,10 +115,11 @@ button,input,select{font-family:inherit}
 .font-pill{border:1px solid var(--line);background:var(--panel);padding:8px 11px;border-radius:20px;font-size:10px;color:var(--text2);display:flex;gap:8px;align-items:center;white-space:nowrap}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:17px}
 .stat-card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:9px}
-.stat-card{padding:17px 18px}
-.stat-card span{font-size:11px;color:var(--muted)}
-.stat-card strong{display:block;font-size:27px;letter-spacing:-1px;margin:8px 0 1px}
-.stat-card small{color:var(--muted);font-size:10px}
+/* compact: the number on the left, label and note beside it */
+.stat-card{padding:10px 14px;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
+.stat-card span{font-size:11px;color:var(--text);grid-column:2;align-self:end}
+.stat-card strong{grid-row:1/3;grid-column:1;font-size:26px;letter-spacing:-1px;line-height:1;min-width:1.2em}
+.stat-card small{color:var(--muted);font-size:10px;grid-column:2;align-self:start;line-height:1.35}
 .green{color:var(--green)!important}.red{color:var(--red)!important}.amber{color:var(--amber)!important}.blue{color:var(--blue)!important}
 .overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .overview-grid>.panel{padding:20px}
