@@ -44,7 +44,113 @@ from fontTools.ttLib.tables import otTables as ot
 from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphCoordinates
 from fontTools.ttLib.tables import ttProgram
 
-VERSION = "0.6.0"
+# ---------------------------------------------------------------------------------------------
+# Language of messages: the page sets LANG ("en" or "ru"); the terminal stays Russian
+# ---------------------------------------------------------------------------------------------
+LANG = "ru"
+EN = {
+    " (та же форма)": " (same shape)",
+    " без юникода": " without a code point",
+    " — в разложенном тексте там будет обычная метка": " — decomposed text gets the regular mark there",
+    "%s: +%d lookup, фичи %s во всех языковых системах (%d)": "%s: +%d lookups, features %s in all language systems (%d)",
+    "%s: создана таблица (%d lookup)": "%s: table created (%d lookups)",
+    "), но ни к чему не крепится — добавятся только якоря, рисунок не меняется": "), but attached to nothing — only anchors are added, the drawing stays",
+    ": отличаются ": ": differ ",
+    "DSIG — цифровая подпись, после любой правки недействительна": "DSIG — digital signature, invalid after any change",
+    "GDEF: новые метки добавлены в класс Mark": "GDEF: new marks added to the Mark class",
+    "GDEF: создана; буквы — Base, новые метки — Mark": "GDEF: created; letters — Base, new marks — Mark",
+    "LTSH — посимвольная таблица растра, без записей для новых знаков; необязательная": "LTSH — per-glyph raster table with no entries for new glyphs; optional",
+    "OS/2: добавлены биты диапазонов юникода %s": "OS/2: Unicode range bits added %s",
+    "OTF с CID-ключами (CJK) пока не поддерживается.": "CID-keyed OTF (CJK) is not supported yet.",
+    "cmap: +%d юникодов в %d подтаблицах": "cmap: +%d code points in %d subtables",
+    "glyf/hmtx: +%d знаков в конце списка (ширина 0): %s": "glyf/hmtx: +%d glyphs at the end of the list (width 0): %s",
+    "hdmx — посимвольные ширины для растра, без записей для новых знаков; необязательная": "hdmx — per-glyph raster widths with no entries for new glyphs; optional",
+    "head.flags как в исходнике": "head.flags as in the source",
+    "kern: в шрифте кернинг только в старой таблице kern — %d пар скопированы в GPOS (фича kern), чтобы Windows не потерял кернинг; таблица kern оставлена как была": "kern: the font kerns only in the old kern table — %d pairs copied to GPOS (kern feature) so Windows keeps the kerning; the kern table is left as it was",
+    "В шрифте есть таблицы, которые перечисляют каждый знак и не дописываются: %s. Такие шрифты пока не поддерживаются.": "The font has tables that list every glyph and cannot be extended: %s. Such fonts are not supported yet.",
+    "В шрифте уже есть метки (%s). Новые метки встанут на буквы, но стопки «старая метка + новая» отдельно не настраиваются.": "The font already has marks (%s). New marks will sit on letters, but stacks of an old and a new mark are not tuned separately.",
+    "Вариативный OTF (CFF2). Пока поддерживаются статичные TTF и OTF и вариативные TTF.": "Variable OTF (CFF2). Supported for now: static TTF and OTF, and variable TTF.",
+    "Вариативный шрифт без gvar — такой пока не поддерживается.": "A variable font without gvar is not supported yet.",
+    "Весь Latin Extended-A: польский, венгерский, румынский, турецкий, балтийские и др. Плюс й и ё.": "All of Latin Extended-A: Polish, Hungarian, Romanian, Turkish, Baltic and more. Plus й and ё.",
+    "Всё без изменений": "Everything as is",
+    "Всё возможное": "Everything possible",
+    "Всё, что можно перенести из шрифта как есть.": "Everything that can be taken from the font as it is.",
+    "Вьетнамский": "Vietnamese",
+    "Для U+%04X нет источника %s": "No source %s for U+%04X",
+    "Западная Европа и чешский: французский, немецкий, испанский, португальский, итальянский, скандинавские, чешский. Плюс ё через диэрезис. Этого хватает для имён файлов на Mac и текста из PDF.": "Western Europe and Czech: French, German, Spanish, Portuguese, Italian, Scandinavian, Czech. Plus ё via the diaeresis. Enough for Mac file names and text from PDFs.",
+    "Как есть и с изменениями.": "As is and modified.",
+    "Латиница Европы": "European Latin",
+    "Минимальный минимум": "Bare minimum",
+    "Нет ни glyf, ни CFF: это не шрифт с контурами.": "Neither glyf nor CFF: this is not an outline font.",
+    "Нет пресета %r; есть: %s": "No preset %r; available: %s",
+    "Ничего не выбрано.": "Nothing selected.",
+    "Ошибка в сгенерированных фичах: %s\n%s": "Error in the generated features: %s\n%s",
+    "Пять тонов, ă â ê ô ơ ư и стопки меток.": "Five tones, ă â ê ô ơ ư and stacked marks.",
+    "Сдвиг: нет группы %r": "Shift: no group %r",
+    "без хинтов: %s — в шрифте нет хинтованного знака с точно такими контурами (форма изменена, собрана из частей или вынута из составного знака)": "no hints: %s — the font has no hinted glyph with exactly these outlines (the shape is modified, assembled, or cut out of a composite)",
+    "вариативный шрифт, мастеров: %d; новые метки — составные знаки из %s, поэтому меняются по мастерам вместе с ними; якоря посчитаны в каждом мастере, %d координат меняются (дельты в GDEF); метка над меткой — по основному мастеру": "variable font, masters: %d; new marks are composites of %s, so they vary with them; anchors measured at every master, %d coordinates vary (deltas in GDEF); mark-on-mark follows the default master",
+    "вариативный шрифт: нет отдельного знака с этой формой, а форма, вынутая из буквы или изменённая, не будет меняться по мастерам": "variable font: no separate glyph with this shape, and a shape cut out of a letter or modified would not vary across masters",
+    "вариации старых знаков (gvar) не изменились%s": "variations of old glyphs (gvar) unchanged%s",
+    "версия шрифта: %.3f → %.3f": "font version: %.3f → %.3f",
+    "версия: %.3f → %s (head.fontRevision%s)": "version: %.3f → %s (head.fontRevision%s)",
+    "все буквы": "all letters",
+    "греческий": "Greek",
+    "два acute": "two acutes",
+    "два grave": "two graves",
+    "две точки dotaccent": "two dots from dotaccent",
+    "диэрезис под буквой": "diaeresis below the letter",
+    "добавлен %s без юникода — контуры %s без точки, для ccmp (%s + верхняя метка)": "added %s without a code point — outlines of %s without the dot, for ccmp (%s + top mark)",
+    "докреплены к остальным буквам метки, которые крепились не ко всем: %s (старые крепления, рисунок и ширина не менялись)": "marks attached to only some letters now reach the rest: %s (old attachments, drawing and width unchanged)",
+    "зеркальный acute": "mirrored acute",
+    "зеркальный grave": "mirrored grave",
+    "знак ": "glyph ",
+    "извлечено из ": "taken from ",
+    "кернинг через метки: в шрифте нет GPOS-кернинга": "kerning through marks: the font has no GPOS kerning",
+    "кернинг через метки: флаг IgnoreMarks у %d lookup кернинга": "kerning through marks: IgnoreMarks flag on %d kerning lookups",
+    "кириллица": "Cyrillic",
+    "кольцо под буквой": "ring below the letter",
+    "латиница": "Latin",
+    "макрон под буквой": "macron below the letter",
+    "новые юникоды на месте (%d)": "new code points present (%d)",
+    "особая форма в ": "special form in ",
+    "оставлены как были: %s — исходники хинтинга VTT; при отрисовке не используются, но новых знаков в них нет: если открывать шрифт в VTT, их надо пересобрать": "left as they were: %s — VTT hinting sources; not used for rendering, but they lack the new glyphs: rebuild them if you open the font in VTT",
+    "остальные таблицы скопированы байт в байт (%s)%s": "other tables copied byte for byte (%s)%s",
+    "перевёрнутое breve": "flipped breve",
+    "перевёрнутое inverted breve": "flipped inverted breve",
+    "перевёрнутый caron": "flipped caron",
+    "перевёрнутый circumflex": "flipped circumflex",
+    "пробельный акцент ": "spacing accent ",
+    "прописные": "uppercase",
+    "ручные сдвиги: правил %d, сдвинуто положений %d (только посчитанные; снятые с готовых букв не трогаются)": "manual shifts: %d rules, %d positions moved (estimated only; measured ones stay)",
+    "слито с буквой в ": "fused with the letter in ",
+    "старые знаки на своих местах (%d)": "old glyphs in their places (%d)",
+    "старые знаки не изменились — байт в байт, с хинтами (%d)%s": "old glyphs unchanged — byte for byte, hints included (%d)%s",
+    "старые юникоды на месте": "old code points present",
+    "строчные": "lowercase",
+    "строчные с выносным": "lowercase with ascender",
+    "точка (как dotaccent)": "dot (as dotaccent)",
+    "точка i": "dot of i",
+    "у новых меток ширина 0": "new marks have width 0",
+    "удалена ": "removed ",
+    "уже есть (": "already in the font (",
+    "уже есть (%s) и крепится к %d буквам; докрепится к %s — старые крепления, рисунок и ширина не меняются": "already in the font (%s), attached to %d letters; will also attach to %s — old attachments, drawing and width stay",
+    "уже есть в шрифте (": "already in the font (",
+    "уменьшенная запятая": "reduced comma",
+    "упакован обратно в %s и читается (%d КБ)": "packed back into %s and readable (%d KB)",
+    "формат: %s на входе — %s на выходе; сверка выше — на распакованном шрифте": "format: %s in — %s out; the checks above ran on the unpacked font",
+    "хинты новых меток совпадают с хинтами исходных знаков (%d)": "hints of new marks match the source glyphs (%d)",
+    "хинты перенесены на %d из %d новых меток: %s — те же контуры и положение, что у знака шрифта, программа скопирована как есть": "hints transferred to %d of %d new marks: %s — same outlines and position as the font's glyph, program copied as is",
+    "хинты: составные метки вариативного шрифта используют хинты знаков, на которые ссылаются": "hints: composite marks of a variable font use the hints of the glyphs they reference",
+    "ширина метки %d, не 0: ширину не меняю, HarfBuzz её обнулит сам": "mark width %d, not 0: width left as is, HarfBuzz zeroes it",
+    "ширины и поля старых знаков не изменились": "widths and sidebearings of old glyphs unchanged",
+    "якоря и позиционирование для меток, которые уже были, но ни к чему не крепились: %s (рисунок и ширина не менялись)": "anchors and positioning for marks that existed but were attached to nothing: %s (drawing and width unchanged)"
+}
+
+
+def L(s):
+    return EN.get(s, s) if LANG == "en" else s
+
+VERSION = "0.6.1"
 
 # --------------------------------------------------------------------------------------------
 # Catalog
@@ -604,7 +710,7 @@ class Analysis:
             if mcp in self.cmap:
                 gname = self.cmap[mcp]
                 it["status"] = "present"
-                it["source"] = "уже есть в шрифте (" + gname + ")"
+                it["source"] = L("уже есть в шрифте (") + gname + ")"
                 sh = self.contours(gname)
                 if sh:  # its shape can still feed the marks made from it (dot below from dot above)
                     r = ref_point(sh, zone)
@@ -614,11 +720,11 @@ class Analysis:
                         it["status"] = "attach"
                         it["existing"] = gname
                         it["existing_ref"] = r
-                        it["source"] = ("уже есть (" + gname + "), но ни к чему не крепится — "
-                                        "добавятся только якоря, рисунок не меняется")
+                        it["source"] = (L("уже есть (") + gname + L("), но ни к чему не крепится — "
+                                        "добавятся только якоря, рисунок не меняется"))
                         w = self.font["hmtx"][gname][0]
                         if w:
-                            it["note"] = "ширина метки %d, не 0: ширину не меняю, HarfBuzz её обнулит сам" % w
+                            it["note"] = L("ширина метки %d, не 0: ширину не меняю, HarfBuzz её обнулит сам") % w
                         fm = self.forms.get(mcp)
                         if fm:
                             for ctx, k in fm["ctx"].items():
@@ -626,45 +732,48 @@ class Analysis:
                                     it["variants"][ctx] = fm["shapes"][k]
                     elif gname in self.attached and zone in ("top", "bottom", "ogonek"):
                         # positioned on some letters only: anchors for the others, the old ones stay
-                        cov = self.covered.get(gname, set())
-                        miss = [cp for cp, n in self.letters() if n not in cov and not self.dotted_skip(cp, n, zone)]
-                        if miss and len(miss) >= 3:
+                        miss = self.extend_missing(gname, mcp, zone)
+                        if miss:
+                            cov = self.covered_any(gname)
                             it["status"] = "extend"
                             it["existing"] = gname
                             it["existing_ref"] = r
+                            it["extend_glyphs"] = sorted({n for _, n in miss})
                             it["covered_n"] = len({n for cp, n in self.letters() if n in cov})
-                            it["source"] = ("уже есть (%s) и крепится к %d буквам; докрепится к остальным — "
-                                            "старые крепления, рисунок и ширина не меняются" % (gname, it["covered_n"]))
+                            letters = "".join(chr(cp) for cp, _ in miss)
+                            it["source"] = (L("уже есть (%s) и крепится к %d буквам; докрепится к %s — "
+                                            "старые крепления, рисунок и ширина не меняются") % (
+                                                gname, it["covered_n"], letters if len(letters) <= 40 else letters[:40] + "…"))
                 continue
             fm = self.forms.get(mcp)
             if fm:
                 shapes = fm["shapes"]
                 it["status"] = "as_is"
                 letters = "".join(sorted({chr(s["letter"]) for s in self.samples[mcp] if not s.get("outlier")}))
-                it["source"] = "извлечено из " + letters
+                it["source"] = L("извлечено из ") + letters
                 it["shape"] = shapes[fm["default"]]
                 for ctx, k in fm["ctx"].items():
                     if k != fm["default"]:
                         it["variants"][ctx] = shapes[k]
                 if fm["outliers"]:
-                    it["note"] = ("особая форма в " + "".join(sorted(set(fm["outliers"]))) +
-                                  " — в разложенном тексте там будет обычная метка")
+                    it["note"] = (L("особая форма в ") + "".join(sorted(set(fm["outliers"]))) +
+                                  L(" — в разложенном тексте там будет обычная метка"))
                 continue
             un = self.unmapped_mark_glyph(mcp)
             if un:
                 sh = self.contours(un)
                 r = ref_point(sh, zone)
-                it.update(status="as_is", source="знак " + un + " без юникода", shape=shift(sh, -r[0], -r[1]))
+                it.update(status="as_is", source=L("знак ") + un + L(" без юникода"), shape=shift(sh, -r[0], -r[1]))
                 continue
             sn, sh = self.spacing_shape(mcp)
             if sh:
                 r = ref_point(sh, zone)
-                it.update(status="as_is", source="пробельный акцент " + sn, shape=shift(sh, -r[0], -r[1]))
+                it.update(status="as_is", source=L("пробельный акцент ") + sn, shape=shift(sh, -r[0], -r[1]))
                 continue
         # same shape, other place
-        moved = [(0x0307, None, "точка i"), (0x0323, 0x0307, "точка (как dotaccent)"),
-                 (0x0324, 0x0308, "диэрезис под буквой"), (0x0325, 0x030A, "кольцо под буквой"),
-                 (0x0331, 0x0304, "макрон под буквой")]
+        moved = [(0x0307, None, L("точка i")), (0x0323, 0x0307, L("точка (как dotaccent)")),
+                 (0x0324, 0x0308, L("диэрезис под буквой")), (0x0325, 0x030A, L("кольцо под буквой")),
+                 (0x0331, 0x0304, L("макрон под буквой"))]
         for mcp, src, why in moved:
             it = items[mcp]
             if it["status"] != "none":
@@ -673,13 +782,13 @@ class Analysis:
                 dot = self.idot()
                 if dot:
                     r = ref_point(dot, "top")
-                    it.update(status="as_is", source="точка i", shape=shift(dot, -r[0], -r[1]))
+                    it.update(status="as_is", source=L("точка i"), shape=shift(dot, -r[0], -r[1]))
                 continue
             s = items[src]
             if s.get("shape"):
                 sh = s["shape"]
                 r = ref_point(sh, it["zone"])
-                it.update(status="as_is", source=why + " (та же форма)", shape=shift(sh, -r[0], -r[1]),
+                it.update(status="as_is", source=why + L(" (та же форма)"), shape=shift(sh, -r[0], -r[1]),
                           from_cp=src)
         # derived, with changes
         for tgt, src, op, why in DERIVED:
@@ -697,7 +806,7 @@ class Analysis:
                 s = max(0.4, min(1.0, target_h / max(1, b[3] - b[1])))
                 sh = scale(sh, s, b[0], b[3])
                 r = ref_point(sh, "bottom")
-                it.update(status="modified", source=why + " (×%.2f)" % s, shape=shift(sh, -r[0], -r[1]), op=op)
+                it.update(status="modified", source=L(why) + " (×%.2f)" % s, shape=shift(sh, -r[0], -r[1]), op=op)
                 continue
             s = items[src]
             if not s.get("shape") or s["status"] not in ("as_is", "present", "attach", "extend"):
@@ -717,17 +826,17 @@ class Analysis:
             else:
                 continue
             r = ref_point(new, it["zone"])
-            it.update(status="modified", source=why, shape=shift(new, -r[0], -r[1]), op=op, from_cp=src)
+            it.update(status="modified", source=L(why), shape=shift(new, -r[0], -r[1]), op=op, from_cp=src)
         self.collect_sources(items)
         # notes about fused marks
         for mcp, letters in self.merged.items():
             it = items[mcp]
-            msg = "слито с буквой в " + "".join(letters[:8]) + ("…" if len(letters) > 8 else "")
+            msg = L("слито с буквой в ") + "".join(letters[:8]) + ("…" if len(letters) > 8 else "")
             it["note"] = (it.get("note", "") + "; " + msg).strip("; ")
         present = [MARKS[cp][0] for cp, it in items.items() if it["status"] == "present"]
         if present:
-            self.warnings.append("В шрифте уже есть метки (%s). Новые метки встанут на буквы, но стопки "
-                                 "«старая метка + новая» отдельно не настраиваются." % ", ".join(present))
+            self.warnings.append(L("В шрифте уже есть метки (%s). Новые метки встанут на буквы, но стопки "
+                                 "«старая метка + новая» отдельно не настраиваются.") % ", ".join(present))
         self.items = items
         return items
 
@@ -762,10 +871,10 @@ class Analysis:
             for b in bases:
                 if b in self.rev and self.rev[b] == mcp:
                     continue
-                add(b, "знак " + b)
+                add(b, L("знак ") + b)
                 for g in names:
                     if g.startswith(b + "."):
-                        add(g, "знак " + g)
+                        add(g, L("знак ") + g)
             it["sources"] = srcs
 
     def choose(self, cp, sid):
@@ -856,6 +965,82 @@ class Analysis:
                    for (a, fa), (b, fb) in zip(shape, other)):
                 return n, dx, dy
         return None
+
+    def mark_forms(self, gname):
+        """The mark glyph and the forms the font itself swaps it for (uni0308.case on capitals,
+        .narrow, .cy…): by GSUB single substitution, and by name."""
+        out = {gname}
+        if "GSUB" in self.font and self.font["GSUB"].table.LookupList:
+            for lk in self.font["GSUB"].table.LookupList.Lookup:
+                for st in lk.SubTable:
+                    typ = lk.LookupType
+                    if typ == 7:
+                        typ, st = st.ExtensionLookupType, st.ExtSubTable
+                    if typ == 1 and gname in getattr(st, "mapping", {}):
+                        out.add(st.mapping[gname])
+                    elif typ == 3 and gname in getattr(st, "alternates", {}):
+                        out.update(st.alternates[gname])
+        out.update(n for n in self.order if n.startswith(gname + "."))
+        return out
+
+    def covered_any(self, gname):
+        cov = set()
+        for f in self.mark_forms(gname):
+            cov |= self.covered.get(f, set())
+        return cov
+
+    def extend_missing(self, gname, mcp, zone):
+        """Letters the font promises with this mark (see needs) that neither the mark nor any of its own
+        forms is attached to. Letters nobody writes with it (б̈, ш́, ß́), pairs the font has no letter
+        for (Ȧ in a font without Ȧ), precomposed letters, ligatures and ª º do not count: a font
+        that leaves them out does it on purpose."""
+        cov = self.covered_any(gname)
+        out = []
+        for cp, n in self.letters():
+            if unicodedata.decomposition(chr(cp)):
+                continue  # precomposed, compatibility (ﬁ ª) or a stand-in for another letter (U+1FBE ι)
+            if cp in (0x131, 0x237):
+                continue  # dotless i/j stand in for i/j below
+            g = n
+            dk = DOTTED.get(cp)
+            if zone == "top" and dk and self.dotless.get(dk):
+                g = self.dotless[dk]  # ccmp makes i + ◌̈ into ı + ◌̈
+            if g in cov or not self.needs(cp, mcp):
+                continue
+            if any((n, f) in self.lig_pairs() for f in self.mark_forms(gname)):
+                continue  # the font's GSUB glues letter + mark into the ready letter (Brill: ι + ◌̀ → ὶ)
+            out.append((cp, g))
+        return out
+
+    def lig_pairs(self):
+        """(letter glyph, mark glyph) pairs some GSUB ligature turns into one glyph."""
+        if getattr(self, "_lig_pairs", None) is None:
+            pairs = set()
+            if "GSUB" in self.font and self.font["GSUB"].table.LookupList:
+                for lk in self.font["GSUB"].table.LookupList.Lookup:
+                    for st in lk.SubTable:
+                        typ = lk.LookupType
+                        if typ == 7:
+                            typ, st = st.ExtensionLookupType, st.ExtSubTable
+                        if typ == 4:
+                            for first, ligs in st.ligatures.items():
+                                for lig in ligs:
+                                    if len(lig.Component) == 1:
+                                        pairs.add((first, lig.Component[0]))
+            self._lig_pairs = pairs
+        return self._lig_pairs
+
+    def needs(self, cp, mcp):
+        """The font itself promises this letter with this mark: it has the precomposed letter (ӛ, Ă),
+        or the pair is written only decomposed (stress а́) in a script the font has an alphabet for.
+        Then the decomposed spelling must work too."""
+        nfc = unicodedata.normalize("NFC", chr(cp) + chr(mcp))
+        if len(nfc) == 1:
+            return ord(nfc) in self.cmap
+        if (cp, mcp) in LANG_DECOMPOSED:
+            sc = script_of(cp)
+            return sum(1 for c in self.cmap if script_of(c) == sc and unicodedata.category(chr(c)) == "Ll") >= 20
+        return False
 
     def dotted_skip(self, cp, n, zone):
         dk = DOTTED.get(cp)
@@ -992,8 +1177,9 @@ class Analysis:
         for mcp in selected:
             it = self.items[mcp]
             if it["status"] == "extend":
-                cov = self.covered.get(it["existing"], set())
-                for key in [k for k in res if k[0] == mcp and k[1] in cov]:
+                # only the letters that need it; everything else stays as the font has it
+                need = set(it.get("extend_glyphs", ()))
+                for key in [k for k in res if k[0] == mcp and k[1] not in need]:
                     del res[key]
         self.apply_adjust(res, letters)
         return res
@@ -1048,8 +1234,8 @@ def var_filter(an):
         src = an.find_source(it.get("shape"), cp) if it["status"] == "as_is" else None
         if not src:
             it["status"] = "none"
-            it["note"] = ("вариативный шрифт: нет отдельного знака с этой формой, а форма, вынутая из буквы "
-                          "или изменённая, не будет меняться по мастерам")
+            it["note"] = (L("вариативный шрифт: нет отдельного знака с этой формой, а форма, вынутая из буквы "
+                          "или изменённая, не будет меняться по мастерам"))
             it.pop("sources", None)
             continue
         it["var_src"] = {None: src}
@@ -1257,7 +1443,7 @@ def norm_adjust(adjust):
         mark = "*" if m in ("*", None, "") else (int(m, 16) if isinstance(m, str) else int(m))
         g = r.get("group", "all")
         if g not in GROUPS and not (isinstance(g, str) and g.startswith("cp:")):
-            raise ValueError("Сдвиг: нет группы %r" % g)
+            raise ValueError(L("Сдвиг: нет группы %r") % g)
         dx, dy = int(r.get("dx", 0)), int(r.get("dy", 0))
         if dx or dy:
             out.append({"mark": mark, "group": g, "dx": dx, "dy": dy})
@@ -1348,13 +1534,13 @@ def attached_marks(font):
 
 def check_font(font):
     if "CFF2" in font:
-        raise Unsupported("Вариативный OTF (CFF2). Пока поддерживаются статичные TTF и OTF и вариативные TTF.")
+        raise Unsupported(L("Вариативный OTF (CFF2). Пока поддерживаются статичные TTF и OTF и вариативные TTF."))
     if "glyf" not in font and "CFF " not in font:
-        raise Unsupported("Нет ни glyf, ни CFF: это не шрифт с контурами.")
+        raise Unsupported(L("Нет ни glyf, ни CFF: это не шрифт с контурами."))
     if "CFF " in font and hasattr(font["CFF "].cff.topDictIndex[0], "FDArray"):
-        raise Unsupported("OTF с CID-ключами (CJK) пока не поддерживается.")
+        raise Unsupported(L("OTF с CID-ключами (CJK) пока не поддерживается."))
     if "fvar" in font and "gvar" not in font:
-        raise Unsupported("Вариативный шрифт без gvar — такой пока не поддерживается.")
+        raise Unsupported(L("Вариативный шрифт без gvar — такой пока не поддерживается."))
 
 
 def mark_glyph_layout(an, shape, zone):
@@ -1488,7 +1674,7 @@ def report(an):
         elif it.get("shape"):
             e["glyph"] = {"d": svg_d(it["shape"]), "bbox": bbox(it["shape"])}
         items.append(e)
-    return {"version": VERSION, "font": font_facts(an), "items": items, "presets": PRESETS,
+    return {"version": VERSION, "font": font_facts(an), "items": items, "presets": [dict(p, title=L(p["title"]), about=L(p["about"])) for p in PRESETS],
             "warnings": an.warnings, "tall": an.tall, "tall_letters": tall_letters(an)}
 
 
@@ -1595,7 +1781,7 @@ def build_fea(an, plan, anchors, mkmk, lss):
             if dl and an.cmap.get(cp) and an.cmap[cp] != dl:
                 # a mark the font already attaches to this dotted letter keeps its own way (ї = ї in hhsans)
                 tml = [g for p in plan if p["zone"] == "top" for g, _ in p["glyphs"].values()
-                       if not (p.get("extend") and an.cmap[cp] in an.covered.get(g, ()))]
+                       if not (p.get("extend") and an.cmap[cp] in an.covered_any(g))]
                 if tml:
                     gsub.append("    sub \\%s' %s by \\%s;" % (an.cmap[cp], fea_glyphs(tml), dl))
     variant_lookups = []
@@ -1675,7 +1861,7 @@ def merge_layout(font, tmp, tag, log):
         return
     if tag not in font:
         font[tag] = tmp[tag]
-        log.append("%s: создана таблица (%d lookup)" % (tag, len(src.LookupList.Lookup)))
+        log.append(L("%s: создана таблица (%d lookup)") % (tag, len(src.LookupList.Lookup)))
         return
     dst = font[tag].table
     if dst.LookupList is None:
@@ -1758,7 +1944,7 @@ def merge_layout(font, tmp, tag, log):
         ls.FeatureIndex = sorted(remap[i] for i in ls.FeatureIndex)
         if getattr(ls, "ReqFeatureIndex", 0xFFFF) != 0xFFFF:
             ls.ReqFeatureIndex = remap[ls.ReqFeatureIndex]
-    log.append("%s: +%d lookup, фичи %s во всех языковых системах (%d)" % (
+    log.append(L("%s: +%d lookup, фичи %s во всех языковых системах (%d)") % (
         tag, len(src.LookupList.Lookup), ", ".join(sorted(ours)), len(set(added_to))))
 
 
@@ -1786,14 +1972,14 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
     for cp, sid in (choices or {}).items():
         cp = int(cp)
         if cp in an.items and sid != "auto" and not an.choose(cp, sid):
-            raise ValueError("Для U+%04X нет источника %s" % (cp, sid))
+            raise ValueError(L("Для U+%04X нет источника %s") % (cp, sid))
     # The font that gets written is opened separately and only the tables we change are decompiled;
     # every other table is copied byte for byte (fontTools writes undecompiled tables raw).
     font = TTFont(io.BytesIO(data), recalcBBoxes=False)
     blockers = [t for t in DEPENDS_ON_GLYPH_COUNT if t in font]
     if blockers:
-        raise ValueError("В шрифте есть таблицы, которые перечисляют каждый знак и не дописываются: %s. "
-                         "Такие шрифты пока не поддерживаются." % ", ".join(blockers))
+        raise ValueError(L("В шрифте есть таблицы, которые перечисляют каждый знак и не дописываются: %s. "
+                         "Такие шрифты пока не поддерживаются.") % ", ".join(blockers))
     for t in TOUCHED:
         if t in font:
             font[t]  # decompile before the glyph order changes
@@ -1803,7 +1989,7 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
     vtt = [t for t in VTT_SOURCES if t in font]
     selected = [cp for cp in selected if cp in an.items and an.items[cp]["status"] in SELECTABLE]
     if not selected:
-        raise ValueError("Ничего не выбрано.")
+        raise ValueError(L("Ничего не выбрано."))
     log = []
     is_cff = "CFF " in font
     glyf = font["glyf"] if not is_cff else None
@@ -1890,23 +2076,23 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
     if hinted:
         made = [n for n in new_names]
         if hint_from:
-            log.append("хинты перенесены на %d из %d новых меток: %s — те же контуры и положение, что у знака шрифта, "
-                       "программа скопирована как есть" % (len(hint_from), len(made),
+            log.append(L("хинты перенесены на %d из %d новых меток: %s — те же контуры и положение, что у знака шрифта, "
+                       "программа скопирована как есть") % (len(hint_from), len(made),
                                                            ", ".join("%s ← %s" % kv for kv in sorted(hint_from.items()))))
         rest = [n for n in made if n not in hint_from and n not in var_mark_src]
         if var_mark_src:
-            log.append("хинты: составные метки вариативного шрифта используют хинты знаков, на которые ссылаются")
+            log.append(L("хинты: составные метки вариативного шрифта используют хинты знаков, на которые ссылаются"))
         if rest:
-            log.append("без хинтов: %s — в шрифте нет хинтованного знака с точно такими контурами "
-                       "(форма изменена, собрана из частей или вынута из составного знака)" % ", ".join(rest))
+            log.append(L("без хинтов: %s — в шрифте нет хинтованного знака с точно такими контурами "
+                       "(форма изменена, собрана из частей или вынута из составного знака)") % ", ".join(rest))
     attached_now = [e["glyphs"][None][0] for e in plan if e.get("attach") and not e.get("extend")]
     extended_now = [e["glyphs"][None][0] for e in plan if e.get("extend")]
     if extended_now:
-        log.append("докреплены к остальным буквам метки, которые крепились не ко всем: %s "
-                   "(старые крепления, рисунок и ширина не менялись)" % ", ".join(extended_now))
+        log.append(L("докреплены к остальным буквам метки, которые крепились не ко всем: %s "
+                   "(старые крепления, рисунок и ширина не менялись)") % ", ".join(extended_now))
     if attached_now:
-        log.append("якоря и позиционирование для меток, которые уже были, но ни к чему не крепились: %s "
-                   "(рисунок и ширина не менялись)" % ", ".join(attached_now))
+        log.append(L("якоря и позиционирование для меток, которые уже были, но ни к чему не крепились: %s "
+                   "(рисунок и ширина не менялись)") % ", ".join(attached_now))
     # dotless i/j made from i/j, when the font has none and a top mark is added
     synth_added = []
     if any(e["zone"] == "top" for e in plan):
@@ -1917,7 +2103,7 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
                 hmtx.metrics[name] = (hmtx[src][0], b[0] if b else 0)
                 new_names.append(name)
                 synth_added.append(name)
-                log.append("добавлен %s без юникода — контуры %s без точки, для ccmp (%s + верхняя метка)" % (
+                log.append(L("добавлен %s без юникода — контуры %s без точки, для ccmp (%s + верхняя метка)") % (
                     name, src, src))
                 continue
             g = make_glyph(an.contours(name), glyf)
@@ -1925,7 +2111,7 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
             hmtx.metrics[name] = (hmtx[src][0], g.xMin)
             new_names.append(name)
             synth_added.append(name)
-            log.append("добавлен %s без юникода — контуры %s без точки, для ccmp (%s + верхняя метка)" % (
+            log.append(L("добавлен %s без юникода — контуры %s без точки, для ccmp (%s + верхняя метка)") % (
                 name, src, src))
     order = base_order + new_names
     font.setGlyphOrder(order)
@@ -1935,7 +2121,7 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
         vh = font["vhea"].advanceHeightMax if "vhea" in font else an.upm
         for gn in new_names:
             font["vmtx"].metrics[gn] = (vh, 0)
-    log.append("glyf/hmtx: +%d знаков в конце списка (ширина 0): %s" % (len(new_names), ", ".join(new_names)))
+    log.append(L("glyf/hmtx: +%d знаков в конце списка (ширина 0): %s") % (len(new_names), ", ".join(new_names)))
     # cmap
     n_sub = 0
     for t in font["cmap"].tables:
@@ -1944,7 +2130,7 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
                 if not e.get("attach"):
                     t.cmap[e["cp"]] = e["glyphs"][None][0]
             n_sub += 1
-    log.append("cmap: +%d юникодов в %d подтаблицах" % (sum(1 for e in plan if not e.get("attach")), n_sub))
+    log.append(L("cmap: +%d юникодов в %d подтаблицах") % (sum(1 for e in plan if not e.get("attach")), n_sub))
     # mark-to-mark
     mkmk = defaultdict(list)
     top_new = [(gn, v) for gn, v in mark_shapes.items() if v[1] in ("top", "bottom")]
@@ -1978,8 +2164,8 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
     if kern_pairs:
         rows = "\n".join("        pos \\%s \\%s %d;" % (l, r, v) for (l, r), v in sorted(kern_pairs.items()))
         fea += "feature kern {\n    lookup combs_kern {\n%s\n    } combs_kern;\n} kern;\n" % rows
-        log.append("kern: в шрифте кернинг только в старой таблице kern — %d пар скопированы в GPOS (фича kern), "
-                   "чтобы Windows не потерял кернинг; таблица kern оставлена как была" % len(kern_pairs))
+        log.append(L("kern: в шрифте кернинг только в старой таблице kern — %d пар скопированы в GPOS (фича kern), "
+                   "чтобы Windows не потерял кернинг; таблица kern оставлена как была") % len(kern_pairs))
     # Feature syntax cannot spell every glyph name (fontTools calls a duplicate "Ohm#1", and # starts
     # a comment). The tables are compiled on a scratch font with safe aliases; compiled tables hold
     # glyph ids, so decompiling them against the real font brings the real names back.
@@ -1997,7 +2183,7 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
         import re
         m = re.search(r":(\d+):\d+:", str(e))
         line = fea.split("\n")[int(m.group(1)) - 1] if m else ""
-        raise ValueError("Ошибка в сгенерированных фичах: %s\n%s" % (e, line[:300]))
+        raise ValueError(L("Ошибка в сгенерированных фичах: %s\n%s") % (e, line[:300]))
     for tag in ("GSUB", "GPOS"):
         if tag in tmp:
             blob = tmp[tag].compile(tmp)
@@ -2012,9 +2198,9 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
         nv, nm = vary_anchors(font, font["GPOS"].table.LookupList.Lookup[n_before:], plan, anchors, masters, selected,
                               var_mark_src)
         hvar_extend(font, new_names)
-        log.append("вариативный шрифт, мастеров: %d; новые метки — составные знаки из %s, поэтому меняются по мастерам "
+        log.append(L("вариативный шрифт, мастеров: %d; новые метки — составные знаки из %s, поэтому меняются по мастерам "
                    "вместе с ними; якоря посчитаны в каждом мастере, %d координат меняются (дельты в GDEF); "
-                   "метка над меткой — по основному мастеру" % (
+                   "метка над меткой — по основному мастеру") % (
                        nm, ", ".join(sorted({v[0] for k, v in var_mark_src.items() if k != v[0]})) or "—", nv))
     if kern_ignore_marks:
         log.append(kern_flags(font))
@@ -2027,22 +2213,22 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
         bits = before | {6}
         os2.setUnicodeRanges(bits)
         if bits != before:
-            log.append("OS/2: добавлены биты диапазонов юникода %s" % sorted(bits - before))
+            log.append(L("OS/2: добавлены биты диапазонов юникода %s") % sorted(bits - before))
     dropped = []
     for t in ("DSIG", "hdmx", "LTSH"):
         if t in font:
             del font[t]
             dropped.append(t)
     if vtt:
-        log.append("оставлены как были: %s — исходники хинтинга VTT; при отрисовке не используются, "
-                   "но новых знаков в них нет: если открывать шрифт в VTT, их надо пересобрать" % ", ".join(vtt))
-    why = {"DSIG": "DSIG — цифровая подпись, после любой правки недействительна",
-           "hdmx": "hdmx — посимвольные ширины для растра, без записей для новых знаков; необязательная",
-           "LTSH": "LTSH — посимвольная таблица растра, без записей для новых знаков; необязательная"}
+        log.append(L("оставлены как были: %s — исходники хинтинга VTT; при отрисовке не используются, "
+                   "но новых знаков в них нет: если открывать шрифт в VTT, их надо пересобрать") % ", ".join(vtt))
+    why = {"DSIG": L("DSIG — цифровая подпись, после любой правки недействительна"),
+           "hdmx": L("hdmx — посимвольные ширины для растра, без записей для новых знаков; необязательная"),
+           "LTSH": L("LTSH — посимвольная таблица растра, без записей для новых знаков; необязательная")}
     for t in dropped:
-        log.append("удалена " + why[t])
+        log.append(L("удалена ") + why[t])
     if an.adjust:
-        log.append("ручные сдвиги: правил %d, сдвинуто положений %d (только посчитанные; снятые с готовых букв не трогаются)"
+        log.append(L("ручные сдвиги: правил %d, сдвинуто положений %d (только посчитанные; снятые с готовых букв не трогаются)")
                    % (len(an.adjust), len(an.adjusted)))
     if bump_version:
         log.append(bump_font_version(font))
@@ -2061,15 +2247,15 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
     if hint_from:
         gg = TTFont(io.BytesIO(out))["glyf"]
         okh = all(gg[n].program.getBytecode() == gg[src].program.getBytecode() for n, src in hint_from.items())
-        verify["checks"].append({"ok": okh, "text": "хинты новых меток совпадают с хинтами исходных знаков (%d)" % len(hint_from)})
+        verify["checks"].append({"ok": okh, "text": L("хинты новых меток совпадают с хинтами исходных знаков (%d)") % len(hint_from)})
         verify["ok"] = verify["ok"] and okh
     if flavor:
         out = wrap(out, flavor)
         back, _ = unwrap(out)
         same = TTFont(io.BytesIO(back))["maxp"].numGlyphs == TTFont(io.BytesIO(data))["maxp"].numGlyphs + len(new_names)
-        verify["checks"].append({"ok": same, "text": "упакован обратно в %s и читается (%d КБ)" % (flavor.upper(), len(out) // 1024)})
+        verify["checks"].append({"ok": same, "text": L("упакован обратно в %s и читается (%d КБ)") % (flavor.upper(), len(out) // 1024)})
         verify["ok"] = verify["ok"] and same
-        log.append("формат: %s на входе — %s на выходе; сверка выше — на распакованном шрифте" % (flavor.upper(), flavor.upper()))
+        log.append(L("формат: %s на входе — %s на выходе; сверка выше — на распакованном шрифте") % (flavor.upper(), flavor.upper()))
     return out, {"log": log, "fea": fea, "verify": verify, "new_glyphs": new_names, "hint_from": hint_from,
                  "estimated": dict(an.estimated),
                  "exact": sum(1 for _, ex in anchors.values() if ex), "samples": live_samples(an, [e["cp"] for e in plan]),
@@ -2252,9 +2438,9 @@ def update_gdef(font, an, marks, bases=()):
         for a in ("AttachList", "LigCaretList", "MarkAttachClassDef"):
             setattr(gdef.table, a, None)
         font["GDEF"] = gdef
-        made = "GDEF: создана; буквы — Base, новые метки — Mark"
+        made = L("GDEF: создана; буквы — Base, новые метки — Mark")
     else:
-        made = "GDEF: новые метки добавлены в класс Mark"
+        made = L("GDEF: новые метки добавлены в класс Mark")
         if font["GDEF"].table.GlyphClassDef is None:
             cd = ot.GlyphClassDef()
             cd.classDefs = {}
@@ -2269,7 +2455,7 @@ def update_gdef(font, an, marks, bases=()):
 
 def kern_flags(font):
     if "GPOS" not in font:
-        return "кернинг через метки: в шрифте нет GPOS-кернинга"
+        return L("кернинг через метки: в шрифте нет GPOS-кернинга")
     t = font["GPOS"].table
     idx = set()
     for fr in t.FeatureList.FeatureRecord:
@@ -2282,7 +2468,7 @@ def kern_flags(font):
         if typ == 2 and not lk.LookupFlag & 0x8:
             lk.LookupFlag |= 0x8
             n += 1
-    return "кернинг через метки: флаг IgnoreMarks у %d lookup кернинга" % n
+    return L("кернинг через метки: флаг IgnoreMarks у %d lookup кернинга") % n
 
 
 def bump_font_version(font):
@@ -2315,7 +2501,7 @@ def bump_font_version(font):
                     changed.append(3)
                     break
     ids = sorted(set(changed))
-    return "версия: %.3f → %s (head.fontRevision%s)" % (old, new_s, "".join(", name ID %d" % i for i in ids))
+    return L("версия: %.3f → %s (head.fontRevision%s)") % (old, new_s, "".join(", name ID %d" % i for i in ids))
 
 
 def verify_output(orig, out, plan, also_touched=()):
@@ -2329,34 +2515,34 @@ def verify_output(orig, out, plan, also_touched=()):
             res["ok"] = False
 
     oa, ob = a.getGlyphOrder(), b.getGlyphOrder()
-    check(ob[:len(oa)] == oa, "старые знаки на своих местах (%d)" % len(oa))
+    check(ob[:len(oa)] == oa, L("старые знаки на своих местах (%d)") % len(oa))
     if "glyf" in a:
         ra, rb = raw_glyphs(a), raw_glyphs(b)
         changed = [oa[i] for i in range(len(oa)) if i >= len(rb) or not same_glyph_bytes(ra[i], rb[i])]
     else:
         ca_, cb_ = a["CFF "].cff.topDictIndex[0].CharStrings, b["CFF "].cff.topDictIndex[0].CharStrings
         changed = [n for n in oa if ca_[n].bytecode != cb_[n].bytecode]
-    check(not changed, "старые знаки не изменились — байт в байт, с хинтами (%d)%s" % (
-        len(oa), (": отличаются " + ", ".join(changed[:10])) if changed else ""))
-    check(all(a["hmtx"][n] == b["hmtx"][n] for n in oa), "ширины и поля старых знаков не изменились")
+    check(not changed, L("старые знаки не изменились — байт в байт, с хинтами (%d)%s") % (
+        len(oa), (L(": отличаются ") + ", ".join(changed[:10])) if changed else ""))
+    check(all(a["hmtx"][n] == b["hmtx"][n] for n in oa), L("ширины и поля старых знаков не изменились"))
     if "gvar" in a:
         va, vb = a["gvar"].variations, b["gvar"].variations
         moved = [n for n in oa if va.get(n, []) != vb.get(n, [])]
-        check(not moved, "вариации старых знаков (gvar) не изменились%s" % ((": " + ", ".join(moved[:10])) if moved else ""))
+        check(not moved, L("вариации старых знаков (gvar) не изменились%s") % ((": " + ", ".join(moved[:10])) if moved else ""))
     ca, cb = a.getBestCmap(), b.getBestCmap()
-    check(all(cb.get(k) == v for k, v in ca.items()), "старые юникоды на месте")
-    check(all(e["cp"] in cb for e in plan), "новые юникоды на месте (%d)" % len(plan))
-    check(all(b["hmtx"][cb[e["cp"]]][0] == 0 for e in plan if not e.get("attach")), "у новых меток ширина 0")
-    check(b["head"].flags == a["head"].flags, "head.flags как в исходнике")
+    check(all(cb.get(k) == v for k, v in ca.items()), L("старые юникоды на месте"))
+    check(all(e["cp"] in cb for e in plan), L("новые юникоды на месте (%d)") % len(plan))
+    check(all(b["hmtx"][cb[e["cp"]]][0] == 0 for e in plan if not e.get("attach")), L("у новых меток ширина 0"))
+    check(b["head"].flags == a["head"].flags, L("head.flags как в исходнике"))
     if "name" in also_touched:
         ra_, rb_ = round(a["head"].fontRevision, 3), round(b["head"].fontRevision, 3)
-        check(round(rb_ - ra_, 3) == 0.001, "версия шрифта: %.3f → %.3f" % (ra_, rb_))
+        check(round(rb_ - ra_, 3) == 0.001, L("версия шрифта: %.3f → %.3f") % (ra_, rb_))
     untouched = [t for t in a.reader.keys() if t not in TOUCHED and t not in DROPPED and t not in also_touched]
     differ = [t for t in untouched if t in b.reader.keys() and a.reader[t] != b.reader[t]]
     gone = [t for t in untouched if t not in b.reader.keys()]
-    check(not differ and not gone, "остальные таблицы скопированы байт в байт (%s)%s" % (
+    check(not differ and not gone, L("остальные таблицы скопированы байт в байт (%s)%s") % (
         ", ".join(t.strip() for t in sorted(untouched)),
-        (": отличаются " + ", ".join(differ + gone)) if differ or gone else ""))
+        (L(": отличаются ") + ", ".join(differ + gone)) if differ or gone else ""))
     return res
 
 
@@ -2444,7 +2630,7 @@ def proof_json(data, selected, tall="center", adjust=None, choices=None, with_gl
         marks.append({"cp": mcp, "hex": "%04X" % mcp, "char": "◌" + chr(mcp), "name": it["name"], "zone": zone,
                       "shapes": shapes, "at": at})
     adj = [dict(r, mark="*" if r["mark"] == "*" else "%04X" % r["mark"]) for r in an.adjust]
-    out = {"letters": rows, "marks": marks, "groups": GROUPS, "adjust": adj,
+    out = {"letters": rows, "marks": marks, "groups": {k: L(v) for k, v in GROUPS.items()}, "adjust": adj,
            "asc": an.font["hhea"].ascent, "desc": an.font["hhea"].descent, "upm": an.upm}
     if with_glyphs:
         out["glyphs"] = {g: {"d": svg_d(an.contours(g)), "adv": an.advance(g)} for g in glyphs}
@@ -2455,7 +2641,7 @@ def preset_marks(items, preset):
     """Mark codepoints a preset selects in this font: only what is copied as is, except "all"."""
     p = next((p for p in PRESETS if p["id"] == preset), None)
     if p is None:
-        raise ValueError("Нет пресета %r; есть: %s" % (preset, ", ".join(x["id"] for x in PRESETS)))
+        raise ValueError(L("Нет пресета %r; есть: %s") % (preset, ", ".join(x["id"] for x in PRESETS)))
     out = []
     for cp, it in sorted(items.items()):
         st = it["status"]

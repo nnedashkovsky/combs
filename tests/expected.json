@@ -1,5 +1,5 @@
 {
- "version": "0.5.0",
+ "version": "0.6.0",
  "fonttools": "4.56.0",
  "date": "2026-12-12",
  "fixtures": {
@@ -22,7 +22,7 @@
     "0327",
     "0331"
    ],
-   "seconds": 0.84,
+   "seconds": 0.62,
    "new_glyphs": [
     "uni0300",
     "uni0300.case",
@@ -103,7 +103,7 @@
     "0327",
     "0331"
    ],
-   "seconds": 0.61,
+   "seconds": 0.57,
    "new_glyphs": [
     "uni0300",
     "uni0300.case",
@@ -187,7 +187,7 @@
     "0328",
     "0331"
    ],
-   "seconds": 1.29,
+   "seconds": 0.99,
    "new_glyphs": [
     "uni0300",
     "uni0301",
@@ -269,7 +269,7 @@
     "0328",
     "0331"
    ],
-   "seconds": 1.12,
+   "seconds": 1.14,
    "new_glyphs": [
     "uni0300",
     "uni0301",
@@ -351,7 +351,7 @@
     "0328",
     "0331"
    ],
-   "seconds": 1.51,
+   "seconds": 1.0,
    "new_glyphs": [
     "uni0300",
     "uni0301",
@@ -430,7 +430,7 @@
     "0328",
     "0331"
    ],
-   "seconds": 1.32,
+   "seconds": 1.2,
    "new_glyphs": [
     "uni0300",
     "uni0300.case",
@@ -501,16 +501,12 @@
   "hhsans": {
    "sha_in": "11935b46acae1161",
    "added": [
-    "0306",
-    "0307",
-    "0308",
     "0311",
     "0323",
     "0324",
-    "0326",
-    "0327"
+    "0326"
    ],
-   "seconds": 0.31,
+   "seconds": 0.24,
    "new_glyphs": [
     "uni0311",
     "uni0323",
@@ -538,11 +534,11 @@
    },
    "ct": {
     "checked": 302,
-    "same": 302,
+    "same": 176,
     "differ": "",
     "glyphs": "",
     "fallback": "",
-    "unattached": ""
+    "unattached": "Ä ä ÿ Ă ă Ċ Ģ ģ Ķ ķ Ļ ļ Ņ ņ Ŗ ŗ Ţ ţ Ÿ Ż ż Ȧ ȧ Ȩ ȩ Ў ў Ӂ ӂ Ӑ ӑ Ӓ ӓ Ӛ ӛ Ӝ ӝ Ӟ ӟ Ӭ ӭ Ӱ ӱ Ӵ ӵ Ӹ ӹ Ḃ ḃ Ḋ ḋ Ḑ ḑ Ḟ ḟ Ḣ ḣ Ḧ ḧ ḩ Ṁ ṁ Ṅ ṅ Ṗ ṗ Ṙ ṙ ṡ Ṫ ṫ Ẅ ẅ Ẇ ẇ Ẋ ẋ Ẍ ẍ Ẏ ẏ ẗ b̆ d̆ h̆ k̆ n̆ x̆ y̆ H̆ K̆ B̆ D̆ б̆ в̆ Б̆ k̇ K̇ а̇ б̇ в̇ Б̇ b̈ d̈ k̈ n̈ K̈ B̈ D̈ б̈ в̈ Б̈ a̧ b̧ o̧ x̧ y̧ A̧ O̧ B̧ а̧ б̧ в̧ и̧ Б̧ И̧"
    },
    "ct_kern": {
     "pairs": 0,
@@ -569,7 +565,7 @@
     "0327",
     "0331"
    ],
-   "seconds": 1.46,
+   "seconds": 1.32,
    "new_glyphs": [
     "uni0300",
     "uni0300.case",
@@ -650,7 +646,7 @@
     "0327",
     "0331"
    ],
-   "seconds": 0.64,
+   "seconds": 0.6,
    "new_glyphs": [
     "uni0300",
     "uni0300.case",
@@ -731,7 +727,7 @@
     "0327",
     "0331"
    ],
-   "seconds": 0.72,
+   "seconds": 0.73,
    "new_glyphs": [
     "uni0300",
     "uni0300.case",
@@ -808,7 +804,7 @@
     "030C",
     "0327"
    ],
-   "seconds": 1.04,
+   "seconds": 0.96,
    "new_glyphs": [
     "uni0300",
     "uni0300.case",
