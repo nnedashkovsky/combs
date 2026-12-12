@@ -3,109 +3,156 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Комб-акценты — рабочее место</title>
+<script>document.documentElement.dataset.theme = localStorage.getItem("combs-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* Design: diacritic-web prototype. Functionality: tools/combs core. */
+/* Design:diacritic-web prototype. Functionality: tools/combs core. */
 *{box-sizing:border-box}
-:root{--bg:#f6f7f8;--panel:#fff;--line:#e7e9ec;--text:#202328;--muted:#858b94;--green:#20865d;--green-soft:#eaf5ef;--red:#c64b4b;--amber:#ad7926;--amber-soft:#fbf3e6;--blue:#567ca5;--blue-soft:#eef3f8}
+:root{--bg:#f6f7f8;--panel:#fff;--soft:#f3f4f5;--line:#e7e9ec;--line-strong:#cfd4d8;--text:#202328;--text2:#555d65;--muted:#858b94;--ink:#202328;--on-ink:#fff;--green:#20865d;--green-mid:#9fd4bb;--green-soft:#eaf5ef;--red:#c64b4b;--red-soft:#fceeee;--amber:#ad7926;--amber-soft:#fbf3e6;--blue:#567ca5;--blue-soft:#eef3f8;--radius:9px;--font:Inter,-apple-system,BlinkMacSystemFont,sans-serif}
+[data-theme=dark]{--bg:#121417;--panel:#1b1e22;--soft:#23272c;--line:#2b3036;--line-strong:#3b4249;--text:#e9ebee;--text2:#b5bcc4;--muted:#848c95;--ink:#e9ebee;--on-ink:#121417;--green:#3fc28c;--green-mid:#2e7d5c;--green-soft:#173326;--red:#ef6b6b;--red-soft:#3a1f20;--amber:#e2a54a;--amber-soft:#3a2d17;--blue:#7ea6d6;--blue-soft:#1b2a3b;color-scheme:dark}
+[data-theme=acid]{--bg:#c8ff00;--panel:#fff;--soft:#f3ffbe;--line:#000;--line-strong:#000;--text:#000;--text2:#1a1a1a;--muted:#4b4b4b;--ink:#ff00a8;--on-ink:#fff;--green:#0038ff;--green-mid:#6f8bff;--green-soft:#d8e0ff;--red:#ff0033;--red-soft:#ffd6de;--amber:#ff6a00;--amber-soft:#ffe1cc;--blue:#8a00ff;--blue-soft:#ecd6ff;--radius:0}
+[data-theme=brutal]{--bg:#fff;--panel:#fff;--soft:#fff;--line:#000;--line-strong:#000;--text:#000;--text2:#000;--muted:#555;--ink:#000;--on-ink:#fff;--green:#007a00;--green-mid:#007a00;--green-soft:#fff;--red:#d00000;--red-soft:#fff;--amber:#a55a00;--amber-soft:#fff;--blue:#0000ee;--blue-soft:#fff;--radius:0;--font:ui-monospace,Menlo,Consolas,monospace}
+body{background:var(--bg);color:var(--text)}
+/* acid: loud, crooked, hard shadows */
+[data-theme=acid] body{font-family:var(--font)}
+[data-theme=acid] .panel,[data-theme=acid] .stat-card,[data-theme=acid] .font-card,[data-theme=acid] .glyph-cell,[data-theme=acid] .pcell,[data-theme=acid] .btn,[data-theme=acid] .chip,[data-theme=acid] .tab{border:2px solid #000!important;border-radius:0!important;box-shadow:5px 5px 0 #000}
+[data-theme=acid] .sidebar{background:#ff00a8;color:#fff;border-right:3px solid #000}
+[data-theme=acid] .sidebar *{color:#fff}
+[data-theme=acid] .nav-item.active{background:#c8ff00;color:#000!important;box-shadow:4px 4px 0 #000}
+[data-theme=acid] .nav-item.active *{color:#000!important}
+[data-theme=acid] .topbar{background:#000;color:#c8ff00;border-bottom:3px solid #ff00a8}
+[data-theme=acid] .topbar *{color:#c8ff00}
+[data-theme=acid] .topbar .btn-dark,[data-theme=acid] .topbar .lang button.on{background:#c8ff00;color:#000!important}
+[data-theme=acid] .topbar .lang button.on *{color:#000}
+[data-theme=acid] h1{font-size:46px;letter-spacing:-2px;transform:rotate(-1.5deg);text-shadow:4px 4px 0 #ff00a8;display:inline-block}
+[data-theme=acid] .stat-card:nth-child(2n){transform:rotate(.8deg)}
+[data-theme=acid] .stat-card:nth-child(2n+1){transform:rotate(-.6deg)}
+[data-theme=acid] .stat-card strong{font-size:44px}
+[data-theme=acid] .glyph-cell:hover,[data-theme=acid] .pcell:hover{transform:rotate(-2deg) scale(1.04);background:#c8ff00}
+[data-theme=acid] .glyph-cell.chosen{background:#f3ffbe}
+[data-theme=acid] .font-card{background:#000!important;box-shadow:5px 5px 0 #c8ff00}
+[data-theme=acid] .font-card *{color:#c8ff00!important}
+[data-theme=acid] .font-icon{background:#ff00a8!important;color:#fff!important}
+[data-theme=acid] .topbar .lang,[data-theme=acid] .topbar .themes{border-color:#c8ff00}
+[data-theme=acid] .topbar .lang button,[data-theme=acid] .topbar .themes button{background:#000;color:#c8ff00}
+[data-theme=acid] .topbar .themes button.on{background:#ff00a8}
+[data-theme=acid] .toast{background:#ff00a8;border:2px solid #000;box-shadow:4px 4px 0 #000}
+[data-theme=acid] .eyebrow{color:#ff00a8;letter-spacing:4px}
+/* brutal: no design at all */
+[data-theme=brutal] *{border-radius:0!important;box-shadow:none!important;transition:none!important;text-shadow:none!important}
+[data-theme=brutal] body,[data-theme=brutal] button,[data-theme=brutal] input,[data-theme=brutal] select{font-family:var(--font)!important}
+[data-theme=brutal] .panel,[data-theme=brutal] .stat-card,[data-theme=brutal] .font-card,[data-theme=brutal] .glyph-cell,[data-theme=brutal] .pcell,[data-theme=brutal] .btn{border:1px solid #000!important}
+[data-theme=brutal] .sidebar,[data-theme=brutal] .topbar{border-color:#000}
+[data-theme=brutal] .btn-dark,[data-theme=brutal] .nav-item.active{background:#000!important;color:#fff!important}
+[data-theme=brutal] .nav-item.active *{color:#fff!important}
+[data-theme=brutal] .ico,[data-theme=brutal] .brandmark{display:none!important}
+[data-theme=brutal] h1{font-weight:400;text-transform:uppercase}
+[data-theme=brutal] .eyebrow{display:none}
+[data-theme=brutal] a{color:#0000ee!important;text-decoration:underline}
+/* theme switch */
+.themes{display:flex;flex-shrink:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-right:10px}
+.themes button{border:0;background:var(--panel);padding:6px 8px;cursor:pointer;display:grid;place-items:center}
+.themes button i{display:block;width:12px;height:12px;border-radius:50%;border:1px solid var(--line-strong)}
+.themes button.on{background:var(--soft)}
+.themes button.on i{outline:2px solid var(--text);outline-offset:1px}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 button,input,select{font-family:inherit}
 .app{min-height:100vh;display:flex}
-.sidebar{width:238px;background:#fff;border-right:1px solid var(--line);padding:25px 16px;display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh}
+.sidebar{width:238px;background:var(--panel);border-right:1px solid var(--line);padding:25px 16px;display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:1.5px;font-size:13px;margin:0 8px 30px}
 .brandmark{font-size:30px;font-weight:400}
-.brand small{display:block;color:#9aa0a8;font-size:9px;letter-spacing:2px;margin-top:2px}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px;margin-top:2px}
 .font-list{margin:-18px 0 22px;display:flex;flex-direction:column;gap:2px}
-.font-list .fl{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:7px;cursor:pointer;font-size:11px;color:#3c4249}
-.font-list .fl:hover{background:#f3f4f5}
-.font-list .fl.on{background:#202328;color:#fff}
+.font-list .fl{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:7px;cursor:pointer;font-size:11px;color:var(--text)}
+.font-list .fl:hover{background:var(--soft)}
+.font-list .fl.on{background:var(--ink);color:var(--on-ink)}
 .font-list .fl span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .font-list .fl small{font-size:9px;opacity:.65}
 .font-list .fl button{border:0;background:none;color:inherit;opacity:.5;cursor:pointer;font-size:13px;padding:0 2px}
 .font-list .fl button:hover{opacity:1}
-.font-card{display:flex;align-items:center;gap:10px;background:#f7f8f9;border:1px solid var(--line);padding:11px;border-radius:9px;margin-bottom:26px}
-.font-icon{width:34px;height:34px;background:#e9ecef;border-radius:6px;display:grid;place-items:center;font:20px Georgia}
+.font-card{display:flex;align-items:center;gap:10px;background:var(--soft);border:1px solid var(--line);padding:11px;border-radius:9px;margin-bottom:26px}
+.font-icon{width:34px;height:34px;background:var(--soft);border-radius:6px;display:grid;place-items:center;font:20px Georgia}
 .font-meta{min-width:0;flex:1}
 .font-meta b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .font-meta small,.sidebar-bottom small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
-.status-dot,.dot{width:7px;height:7px;background:#c2c7cc;border-radius:50%;flex-shrink:0}
-.status-dot.on,.dot.on{background:#2b9a6b}
-.nav-item{border:0;background:transparent;width:100%;text-align:left;padding:11px 12px;border-radius:7px;color:#69717b;font:500 13px inherit;display:flex;align-items:center;gap:12px;cursor:pointer;margin:2px 0}
+.status-dot,.dot{width:7px;height:7px;background:var(--line-strong);border-radius:50%;flex-shrink:0}
+.status-dot.on,.dot.on{background:var(--green)}
+.nav-item{border:0;background:transparent;width:100%;text-align:left;padding:11px 12px;border-radius:7px;color:var(--text2);font:500 13px inherit;display:flex;align-items:center;gap:12px;cursor:pointer;margin:2px 0}
 .nav-item span{font-size:17px;width:19px;text-align:center}
 .nav-item .ico{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px}
 .lang{display:flex;flex-shrink:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-right:10px}
-.lang button{border:0;background:#fff;padding:7px 9px;font:600 10px Inter,sans-serif;color:#858b94;cursor:pointer;letter-spacing:.5px}
-.lang button.on{background:#202328;color:#fff}
-.nav-item.active{background:#f0f2f3;color:#202328;font-weight:650}
-.nav-item i{font-style:normal;margin-left:auto;background:#fceeee;color:var(--red);border-radius:10px;padding:2px 7px;font-size:10px}
+.lang button{border:0;background:var(--panel);padding:7px 9px;font:600 10px Inter,sans-serif;color:var(--muted);cursor:pointer;letter-spacing:.5px}
+.lang button.on{background:var(--ink);color:var(--on-ink)}
+.nav-item.active{background:var(--soft);color:var(--text);font-weight:650}
+.nav-item i{font-style:normal;margin-left:auto;background:var(--red-soft);color:var(--red);border-radius:10px;padding:2px 7px;font-size:10px}
 .nav-item i.blue{background:var(--blue-soft);color:var(--blue)}
 .nav-item i.amber{background:var(--amber-soft);color:var(--amber)}
 .nav-item i:empty{display:none}
 .sidebar-bottom{margin-top:auto;border-top:1px solid var(--line);padding:18px 7px 0}
-.mini-label,.eyebrow{font-size:9px;letter-spacing:1.5px;color:#969da5;font-weight:700;text-transform:uppercase}
+.mini-label,.eyebrow{font-size:9px;letter-spacing:1.5px;color:var(--muted);font-weight:700;text-transform:uppercase}
 .workspace-name{font-size:12px;font-weight:650;margin:10px 0 3px}
 .main{flex:1;min-width:0}
-.topbar{height:66px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 38px;position:sticky;top:0;z-index:5}
-.crumb,.slash{color:#9ba1a9}.slash{margin:0 10px}.topbar b{font-size:12px}
+.topbar{height:66px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 38px;position:sticky;top:0;z-index:5}
+.crumb,.slash{color:var(--muted)}.slash{margin:0 10px}.topbar b{font-size:12px}
 .top-actions{display:flex;align-items:center;gap:17px}
-.saved{font-size:10px;color:#7c858d}.saved::first-letter{color:#269b69}
-.btn{border:1px solid var(--line);border-radius:6px;padding:9px 13px;font:600 11px Inter,sans-serif;cursor:pointer;background:#fff;color:#3c4249}
-.btn-dark{background:#24282d;color:#fff;border-color:#24282d}
-.btn-dark:hover{background:#3b4148}.btn-dark:disabled{opacity:.35;cursor:default}
-.btn-quiet:hover{background:#f3f4f5}
+.saved{font-size:10px;color:var(--muted)}.saved::first-letter{color:var(--green)}
+.btn{border:1px solid var(--line);border-radius:6px;padding:9px 13px;font:600 11px Inter,sans-serif;cursor:pointer;background:var(--panel);color:var(--text)}
+.btn-dark{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.btn-dark:hover{background:var(--ink)}.btn-dark:disabled{opacity:.35;cursor:default}
+.btn-quiet:hover{background:var(--soft)}
 .upload-label{position:relative;overflow:hidden}
 .upload-label input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .content{max-width:1440px;margin:auto;padding:34px 38px 110px}
 .page-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:26px;gap:20px}
 .page-head h1{font-size:27px;letter-spacing:-.8px;margin:6px 0 3px}
 .page-head p,.panel-head p{margin:0;color:var(--muted);font-size:12px}
-.font-pill{border:1px solid var(--line);background:#fff;padding:8px 11px;border-radius:20px;font-size:10px;color:#656c74;display:flex;gap:8px;align-items:center;white-space:nowrap}
+.font-pill{border:1px solid var(--line);background:var(--panel);padding:8px 11px;border-radius:20px;font-size:10px;color:var(--text2);display:flex;gap:8px;align-items:center;white-space:nowrap}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:17px}
 .stat-card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:9px}
 .stat-card{padding:17px 18px}
-.stat-card span{font-size:11px;color:#737b84}
+.stat-card span{font-size:11px;color:var(--muted)}
 .stat-card strong{display:block;font-size:27px;letter-spacing:-1px;margin:8px 0 1px}
-.stat-card small{color:#a0a6ad;font-size:10px}
+.stat-card small{color:var(--muted);font-size:10px}
 .green{color:var(--green)!important}.red{color:var(--red)!important}.amber{color:var(--amber)!important}.blue{color:var(--blue)!important}
 .overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .overview-grid>.panel{padding:20px}
 .panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .panel h2{font-size:14px;margin:0 0 4px}
 .tag{font-size:9px;font-weight:700;padding:5px 8px;border-radius:4px;letter-spacing:.2px;text-transform:uppercase;white-space:nowrap}
-.tag-green{background:var(--green-soft);color:var(--green)}.tag-gray{background:#f0f1f2;color:#707780}.tag-amber{background:var(--amber-soft);color:var(--amber)}.tag-blue{background:var(--blue-soft);color:var(--blue)}.tag-red{background:#fceeee;color:var(--red)}
-.progress{height:7px;background:#edf0f1;border-radius:10px;margin:25px 0 10px;overflow:hidden;display:flex}
+.tag-green{background:var(--green-soft);color:var(--green)}.tag-gray{background:var(--soft);color:var(--muted)}.tag-amber{background:var(--amber-soft);color:var(--amber)}.tag-blue{background:var(--blue-soft);color:var(--blue)}.tag-red{background:var(--red-soft);color:var(--red)}
+.progress{height:7px;background:var(--soft);border-radius:10px;margin:25px 0 10px;overflow:hidden;display:flex}
 .progress span{display:block;height:100%}
-.progress .p1{background:#26966a}.progress .p2{background:#9fd4bb}
-.progress-legend{display:flex;gap:16px;color:#8c939b;font-size:10px;flex-wrap:wrap}
+.progress .p1{background:var(--green)}.progress .p2{background:var(--green-mid)}
+.progress-legend{display:flex;gap:16px;color:var(--muted);font-size:10px;flex-wrap:wrap}
 .progress-legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
-.legend-green{background:#26966a}.legend-light{background:#9fd4bb}.legend-gray{background:#d8dde0}.legend-amber{background:var(--amber)}.legend-blue{background:var(--blue)}
+.legend-green{background:var(--green)}.legend-light{background:var(--green-mid)}.legend-gray{background:var(--soft)}.legend-amber{background:var(--amber)}.legend-blue{background:var(--blue)}
 .coverage-bottom{display:flex;gap:40px;border-top:1px solid var(--line);margin-top:23px;padding-top:16px}
 .coverage-bottom b{display:block;font-size:16px}
-.coverage-bottom small{font-size:10px;color:#9299a1}
+.coverage-bottom small{font-size:10px;color:var(--muted)}
 .issue-list{margin-top:14px}
-.issue-list button{width:100%;display:flex;align-items:center;gap:10px;padding:12px 0;border:0;border-top:1px solid #f0f1f2;background:none;text-align:left;cursor:pointer}
+.issue-list button{width:100%;display:flex;align-items:center;gap:10px;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer}
 .issue-list button>span:nth-child(2){flex:1}
 .issue-list b{font-size:11px;display:block}
-.issue-list small{font-size:10px;color:#969da5}
-.issue-list button>span:last-child{font-size:19px;color:#aab0b6}
+.issue-list small{font-size:10px;color:var(--muted)}
+.issue-list button>span:last-child{font-size:19px;color:var(--muted)}
 .issue-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:6px}
-.red-bg{background:#fbefef;color:var(--red)}.amber-bg{background:#fbf4e9;color:var(--amber)}.blue-bg{background:#eef3f8;color:var(--blue)}.green-bg{background:var(--green-soft);color:var(--green)}
+.red-bg{background:var(--red-soft);color:var(--red)}.amber-bg{background:var(--amber-soft);color:var(--amber)}.blue-bg{background:var(--blue-soft);color:var(--blue)}.green-bg{background:var(--green-soft);color:var(--green)}
 .next-panel{margin-top:15px;padding:20px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .next-panel h2{margin:7px 0 4px}.next-panel p{color:var(--muted);font-size:11px;margin:0}
 .view.hidden{display:none}
 .toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px;flex-wrap:wrap}
 .tabs{display:flex;gap:4px;flex-wrap:wrap}
-.tab{border:0;background:transparent;padding:9px 12px;color:#858c94;font:600 11px Inter,sans-serif;cursor:pointer;border-bottom:2px solid transparent}
-.tab.active{color:#252a2f;border-color:#30363c}
-.tab b{font-size:9px;background:#eef0f2;padding:3px 6px;border-radius:10px;margin-left:5px}
+.tab{border:0;background:transparent;padding:9px 12px;color:var(--muted);font:600 11px Inter,sans-serif;cursor:pointer;border-bottom:2px solid transparent}
+.tab.active{color:var(--text);border-color:var(--ink)}
+.tab b{font-size:9px;background:var(--soft);padding:3px 6px;border-radius:10px;margin-left:5px}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
 .placeholder-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-top:1px solid var(--line);font-size:11px}
 .placeholder-row small{color:var(--muted);font-size:10.5px}
-.tools input,.tools select,.field-label select,.preview-controls input,.export-row select,.placeholder-row select{border:1px solid var(--line);border-radius:6px;background:#fff;padding:9px 10px;font:11px Inter,sans-serif;color:#555d65}
+.tools input,.tools select,.field-label select,.preview-controls input,.export-row select,.placeholder-row select{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:9px 10px;font:11px Inter,sans-serif;color:var(--text2)}
 .presets{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 11px;font:600 11px Inter,sans-serif;color:#5b636c;cursor:pointer}
-.chip.on{background:#24282d;color:#fff;border-color:#24282d}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:6px 11px;font:600 11px Inter,sans-serif;color:var(--text2);cursor:pointer}
+.chip.on{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
 .preset-about{font-size:11px;color:var(--muted);margin:-6px 0 14px}
 .glyph-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;align-items:start}
 .glyph-panel{padding:18px}
@@ -113,71 +160,71 @@ button,input,select{font-family:inherit}
 .glyph-panel-head h2{margin:0 0 4px}
 .glyph-panel-head p{margin:0;color:var(--muted);font-size:10px}
 .glyph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:7px}
-.glyph-cell{border:1px solid var(--line);border-radius:7px;min-height:88px;background:#fff;padding:8px 5px 6px;text-align:center;cursor:pointer;position:relative;font:inherit}
-.glyph-cell:hover{border-color:#9ba4ac}
-.glyph-cell.current{border:1.5px solid #343b41;background:#f8f9f9}
-.glyph-cell.chosen{background:#f2f8f5}
+.glyph-cell{border:1px solid var(--line);border-radius:7px;min-height:88px;background:var(--panel);padding:8px 5px 6px;text-align:center;cursor:pointer;position:relative;font:inherit}
+.glyph-cell:hover{border-color:var(--line-strong)}
+.glyph-cell.current{border:1.5px solid var(--ink);background:var(--soft)}
+.glyph-cell.chosen{background:var(--green-soft)}
 .glyph-cell svg{width:100%;height:36px;display:block}
-.glyph-cell svg path{fill:#25292e}
+.glyph-cell svg path{fill:var(--text)}
 .glyph-cell .gname{font-size:9px;font-weight:650;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
-.glyph-cell .unicode{font-size:9px;color:#9ba2a9}
+.glyph-cell .unicode{font-size:9px;color:var(--muted)}
 .glyph-cell .cell-status{position:absolute;right:7px;top:7px;width:6px;height:6px;border-radius:50%}
-.glyph-cell .check{position:absolute;left:7px;top:7px;width:15px;height:15px;border:1.5px solid #cfd4d8;border-radius:4px;background:#fff;display:grid;place-items:center;font-size:10px;color:#fff;line-height:1}
+.glyph-cell .check{position:absolute;left:7px;top:7px;width:15px;height:15px;border:1.5px solid var(--line-strong);border-radius:4px;background:var(--panel);display:grid;place-items:center;font-size:10px;color:var(--on-ink);line-height:1}
 .glyph-cell.chosen .check{background:var(--green);border-color:var(--green)}
-.s-as_is{background:#26966a}.s-attach,.s-extend{background:var(--blue)}.s-modified{background:var(--amber)}.s-present{background:#c2c7cc}.s-none{background:#fff;border:1px solid #c2c7cc}
-.grid-footer{border-top:1px solid var(--line);margin-top:15px;padding-top:12px;display:flex;justify-content:space-between;color:#9299a1;font-size:10px;gap:10px;flex-wrap:wrap}
+.s-as_is{background:var(--green)}.s-attach,.s-extend{background:var(--blue)}.s-modified{background:var(--amber)}.s-present{background:var(--line-strong)}.s-none{background:var(--panel);border:1px solid var(--line-strong)}
+.grid-footer{border-top:1px solid var(--line);margin-top:15px;padding-top:12px;display:flex;justify-content:space-between;color:var(--muted);font-size:10px;gap:10px;flex-wrap:wrap}
 .legend{display:flex;gap:12px;flex-wrap:wrap}
 .legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
-.text-button{border:0;background:none;color:#5b6873;font-size:10px;cursor:pointer;padding:0}
+.text-button{border:0;background:none;color:var(--text2);font-size:10px;cursor:pointer;padding:0}
 .inspector{padding:17px;position:sticky;top:80px}
 .inspector-head{display:flex;justify-content:space-between;align-items:center}
 .glyph-large{height:112px;display:grid;place-items:center;border-bottom:1px solid var(--line);margin:10px 0}
 .glyph-large svg{width:100%;height:100px}
-.glyph-large svg .base{fill:#25292e;opacity:.85}.glyph-large svg .exact{fill:var(--green)}.glyph-large svg .estimated{fill:var(--amber)}.glyph-large svg .mark{fill:#25292e}
+.glyph-large svg .base{fill:var(--text);opacity:.85}.glyph-large svg .exact{fill:var(--green)}.glyph-large svg .estimated{fill:var(--amber)}.glyph-large svg .mark{fill:var(--text)}
 .inspector h2{font-size:15px;margin:0 0 3px}
-.inspector .unicode{font-size:9px;color:#939aa2}
+.inspector .unicode{font-size:9px;color:var(--muted)}
 .inspector-section{border-top:1px solid var(--line);margin-top:17px;padding-top:14px}
 .inspector-section h3{font-size:11px;margin:0 0 11px}
-.field-label{display:block;font-size:10px;color:#858c94}
+.field-label{display:block;font-size:10px;color:var(--muted)}
 .field-label select{display:block;width:100%;margin-top:6px}
-.hint{font-size:9.5px;color:#9ba1a8;margin-top:6px}
+.hint{font-size:9.5px;color:var(--muted);margin-top:6px}
 .note{font-size:10px;color:var(--amber);margin-top:10px}
 .property{display:flex;justify-content:space-between;font-size:10px;margin:9px 0;gap:10px}
-.property span{color:#90979f}.property b{font-weight:600;text-align:right}
+.property span{color:var(--muted)}.property b{font-weight:600;text-align:right}
 .full{width:100%;margin-top:16px}
-.sticky-action{position:fixed;left:238px;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 38px;display:flex;align-items:center;justify-content:space-between;gap:16px;z-index:5}
+.sticky-action{position:fixed;left:238px;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:12px 38px;display:flex;align-items:center;justify-content:space-between;gap:16px;z-index:5}
 .sticky-action b,.sticky-action small{display:block}
 .sticky-action b{font-size:11px}
-.sticky-action small{font-size:9px;color:#969da5;margin-top:3px}
+.sticky-action small{font-size:9px;color:var(--muted);margin-top:3px}
 .placeholder-panel,.export-panel{max-width:760px;padding:30px 35px;margin:10px auto}
 .export-panel{margin:10px 0;padding:22px 26px}
 .export-panel>p:first-child{margin-top:0}
-.placeholder-icon{font-size:34px;color:#717b84;margin-bottom:10px}
+.placeholder-icon{font-size:34px;color:var(--muted);margin-bottom:10px}
 [hidden]{display:none!important}
 .placeholder-panel>p,.export-panel>p{font-size:12px;color:var(--muted)}
 .export-row{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:14px 0;font-size:11px;gap:12px}
 .export-row:first-of-type{margin-top:16px}
 .export-row label{display:flex;gap:6px;align-items:center}
-.help-btn{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1px solid #c9ced3;background:#fff;color:#69717b;font:700 9px Inter,sans-serif;cursor:pointer;vertical-align:middle;margin:-2px 0 0 6px;padding:0;line-height:1}
-.help-btn:hover,.show-help .help-btn{background:#202328;color:#fff;border-color:#202328}
+.help-btn{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1px solid var(--line-strong);background:var(--panel);color:var(--text2);font:700 9px Inter,sans-serif;cursor:pointer;vertical-align:middle;margin:-2px 0 0 6px;padding:0;line-height:1}
+.help-btn:hover,.show-help .help-btn{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
 #anchorsPanel:not(.show-help) .hd,#proofPanel:not(.show-help) .hd{display:none}
 .panel-head .btn{white-space:nowrap;flex-shrink:0}
 .anchor-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:14px}
-.anchor-table th{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:#969da5;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
-.anchor-table td{padding:9px 10px;border-bottom:1px solid #f0f1f2;vertical-align:top}
-.anchor-table td.mk{font-size:20px;width:40px;color:#25292e}
+.anchor-table th{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+.anchor-table td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.anchor-table td.mk{font-size:20px;width:40px;color:var(--text)}
 .anchor-table td small{color:var(--muted)}
-.bar-mini{display:flex;height:6px;border-radius:6px;overflow:hidden;background:#edf0f1;width:120px;margin-top:4px}
-.bar-mini span:first-child{background:#26966a}.bar-mini span:last-child{background:var(--amber)}
+.bar-mini{display:flex;height:6px;border-radius:6px;overflow:hidden;background:var(--soft);width:120px;margin-top:4px}
+.bar-mini span:first-child{background:var(--green)}.bar-mini span:last-child{background:var(--amber)}
 .preview-work{padding:22px}
-.specimen{background:#f6f7f8;border-radius:8px;padding:30px;text-align:center;font-size:42px;line-height:1.7;margin-top:20px;overflow-wrap:anywhere;min-height:120px}
+.specimen{background:var(--soft);border-radius:8px;padding:30px;text-align:center;font-size:42px;line-height:1.7;margin-top:20px;overflow-wrap:anywhere;min-height:120px}
 .specimen.empty{font:12px Inter,sans-serif;color:var(--muted);display:grid;place-items:center}
 .preview-controls{display:flex;gap:10px;align-items:flex-end;margin-top:15px;flex-wrap:wrap}
-.preview-controls label{flex:1;font-size:10px;color:#858c94;min-width:240px}
+.preview-controls label{flex:1;font-size:10px;color:var(--muted);min-width:240px}
 .preview-controls input{display:block;width:100%;margin-top:6px;font-size:13px}
 .samples{margin-top:18px}
-.sample-row{display:grid;grid-template-columns:60px 1fr;align-items:center;border-top:1px solid #f0f1f2}
-.sample-row span:first-child{font-size:9px;color:#969da5;letter-spacing:.5px}
+.sample-row{display:grid;grid-template-columns:60px 1fr;align-items:center;border-top:1px solid var(--line)}
+.sample-row span:first-child{font-size:9px;color:var(--muted);letter-spacing:.5px}
 .sample-row span:last-child{font-size:32px;line-height:1.6;word-spacing:.15em}
 .result{margin-top:18px}
 .result ul{margin:8px 0 0;padding-left:18px;font-size:11px}
@@ -186,58 +233,58 @@ button,input,select{font-family:inherit}
 .checks li::before{content:"✓ ";color:var(--green);font-weight:700}
 .checks li.bad::before{content:"✗ ";color:var(--red)}
 details summary{cursor:pointer;font-size:11px;color:var(--muted);margin-top:14px}
-pre{overflow:auto;max-height:300px;font-size:10.5px;background:#f6f7f8;padding:10px;border-radius:6px}
+pre{overflow:auto;max-height:300px;font-size:10.5px;background:var(--soft);padding:10px;border-radius:6px}
 .err{color:var(--red);white-space:pre-wrap}
-.empty-state{max-width:560px;margin:40px auto;text-align:center;padding:42px 30px;border:1.5px dashed #d5d9dd;border-radius:12px;background:#fff}
-.empty-state.over{border-color:#24282d;background:#f8f9f9}
+.empty-state{max-width:560px;margin:40px auto;text-align:center;padding:42px 30px;border:1.5px dashed var(--line-strong);border-radius:12px;background:var(--panel)}
+.empty-state.over{border-color:var(--ink);background:var(--soft)}
 .empty-state .placeholder-icon{font-size:40px}
 .empty-state h2{font-size:16px;margin:0 0 6px}
 .empty-state p{font-size:12px;color:var(--muted);margin:0 0 18px}
-.empty-state .credit{font-size:10px;color:#a0a6ad;margin-top:14px}
-.toast{position:fixed;bottom:84px;right:25px;background:#252a2f;color:white;padding:11px 16px;border-radius:7px;font-size:11px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:10}
+.empty-state .credit{font-size:10px;color:var(--muted);margin-top:14px}
+.toast{position:fixed;bottom:84px;right:25px;background:var(--ink);color:var(--on-ink);padding:11px 16px;border-radius:7px;font-size:11px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:10}
 .toast.show{opacity:1;transform:translateY(0)}
 
 /* ---------- proof sheet ---------- */
 .proof-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:start;margin-top:16px}
 .proof-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
-.proof-tools select{border:1px solid var(--line);border-radius:6px;background:#fff;padding:8px 10px;font:11px Inter,sans-serif;color:#555d65}
-.proof-tools label{font-size:11px;color:#555d65;display:flex;gap:5px;align-items:center}
+.proof-tools select{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:8px 10px;font:11px Inter,sans-serif;color:var(--text2)}
+.proof-tools label{font-size:11px;color:var(--text2);display:flex;gap:5px;align-items:center}
 .proof-marks{display:flex;gap:5px;flex-wrap:wrap}
-.proof-marks button{border:1px solid var(--line);background:#fff;border-radius:6px;min-width:38px;height:38px;font-size:18px;cursor:pointer;color:#202328;display:inline-flex;align-items:center;justify-content:center;padding:2px 4px}
-.proof-marks button.on{background:#202328;color:#fff;border-color:#202328}
+.proof-marks button{border:1px solid var(--line);background:var(--panel);border-radius:6px;min-width:38px;height:38px;font-size:18px;cursor:pointer;color:var(--text);display:inline-flex;align-items:center;justify-content:center;padding:2px 4px}
+.proof-marks button.on{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
 .proof-grid{display:flex;flex-wrap:wrap;gap:6px;padding:16px;min-height:200px}
-.pcell{border:1px solid transparent;border-radius:6px;background:#fafbfb;padding:4px 4px 2px;cursor:pointer;text-align:center}
-.pcell:hover{border-color:#d5d9dd}
-.pcell.sel{border-color:#202328;background:#fff;box-shadow:0 0 0 1px #202328}
+.pcell{border:1px solid transparent;border-radius:6px;background:var(--soft);padding:4px 4px 2px;cursor:pointer;text-align:center}
+.pcell:hover{border-color:var(--line-strong)}
+.pcell.sel{border-color:var(--ink);background:var(--panel);box-shadow:0 0 0 1px var(--ink)}
 .pcell svg{display:block;height:var(--ph,84px);width:calc(var(--ph,84px) * 1.3 / 1.62);overflow:visible}
-.pcell svg .b{fill:#202328}.pcell svg .m1{fill:var(--green)}.pcell svg .m0{fill:var(--amber)}.pcell svg .m2{fill:var(--blue)}
-.pcell small{display:block;font-size:9px;color:#969da5;margin-top:2px}
+.pcell svg .b{fill:var(--text)}.pcell svg .m1{fill:var(--green)}.pcell svg .m0{fill:var(--amber)}.pcell svg .m2{fill:var(--blue)}
+.pcell small{display:block;font-size:9px;color:var(--muted);margin-top:2px}
 .pcell.rare{opacity:.55}.pcell.rare:hover,.pcell.rare.sel{opacity:1}
-.pdiv{flex-basis:100%;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#969da5;border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
+.pdiv{flex-basis:100%;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
 .proof-side{position:sticky;top:86px;padding:18px 20px}
 #proofPanel{padding:20px 22px 18px}
-.proof-side h3{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#969da5;margin:16px 0 8px}
+.proof-side h3{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
 .proof-side h3:first-child{margin-top:0}
-.radio{display:flex;gap:6px;align-items:center;font-size:11px;margin:5px 0;color:#3c4249}
+.radio{display:flex;gap:6px;align-items:center;font-size:11px;margin:5px 0;color:var(--text)}
 .pad{display:grid;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,34px);gap:5px;margin:10px 0}
-.pad button{border:1px solid var(--line);background:#fff;border-radius:6px;font-size:15px;cursor:pointer}
-.pad button:hover{background:#202328;color:#fff}
+.pad button{border:1px solid var(--line);background:var(--panel);border-radius:6px;font-size:15px;cursor:pointer}
+.pad button:hover{background:var(--ink);color:var(--on-ink)}
 .pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}
 .rules{list-style:none;padding:0;margin:0;font-size:11px}
-.rules li{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid #f0f1f2}
-.rules li button{border:0;background:none;color:#969da5;cursor:pointer;font-size:14px}
+.rules li{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line)}
+.rules li button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px}
 .rules li button:hover{color:var(--red)}
-.legend-dots{display:flex;gap:14px;font-size:10px;color:#69717b;flex-wrap:wrap}
+.legend-dots{display:flex;gap:14px;font-size:10px;color:var(--text2);flex-wrap:wrap}
 .legend-dots i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
 #printArea{display:none}
 @media print{
-  body{background:#fff}
+  body{background:var(--panel)}
   .app,#toast,.sticky-action{display:none!important}
-  #printArea{display:block;font:10px Inter,sans-serif;color:#202328}
+  #printArea{display:block;font:10px Inter,sans-serif;color:var(--text)}
   #printArea h1{font-size:14px;margin:0 0 4px}
   #printArea h2{font-size:12px;margin:14px 0 6px;break-after:avoid}
   #printArea .proof-grid{padding:0;gap:4px}
-  #printArea .pcell{background:none;border:1px solid #eee;break-inside:avoid}
+  #printArea .pcell{background:none;border:1px solid var(--line);break-inside:avoid}
   #printArea .pcell svg{height:56px}
   .print-mark{break-before:page}.print-mark:first-of-type{break-before:auto}
 }
@@ -261,7 +308,7 @@ pre{overflow:auto;max-height:300px;font-size:10.5px;background:#f6f7f8;padding:1
     <div class="sidebar-bottom"><div class="mini-label">Сессия</div><div class="workspace-name" id="engine">combs</div><small>Шрифт не покидает компьютер: всё считается в браузере</small><small style="margin-top:8px"><a href="https://github.com/nnedashkovsky/combs/blob/main/docs/REFERENCES.md" target="_blank" rel="noopener" style="color:inherit">Источники</a> · <a href="https://github.com/nnedashkovsky/combs" target="_blank" rel="noopener" style="color:inherit">GitHub</a></small></div>
   </aside>
   <main class="main">
-    <header class="topbar"><div><span class="crumb" id="crumbFont">Шрифт</span><span class="slash">/</span><b id="pageTitle">Обзор</b></div><div class="top-actions"><div class="lang" id="langSw"><button data-lang="en">EN</button><button data-lang="ru">RU</button></div><span class="saved" id="saved">● Исходный файл не меняется</span><label class="btn btn-dark upload-label">＋ Открыть шрифт<input id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2" multiple></label></div></header>
+    <header class="topbar"><div><span class="crumb" id="crumbFont">Шрифт</span><span class="slash">/</span><b id="pageTitle">Обзор</b></div><div class="top-actions"><div class="themes" id="themeSw"><button data-t="light" title="Светлая"><i style="background:#fff"></i></button><button data-t="dark" title="Тёмная"><i style="background:#1b1e22"></i></button><button data-t="acid" title="Кислотная"><i style="background:linear-gradient(135deg,#c8ff00 50%,#ff00a8 50%)"></i></button><button data-t="brutal" title="Брутализм"><i style="background:linear-gradient(90deg,#000 50%,#fff 50%)"></i></button></div><div class="lang" id="langSw"><button data-lang="en">EN</button><button data-lang="ru">RU</button></div><span class="saved" id="saved">● Исходный файл не меняется</span><label class="btn btn-dark upload-label">＋ Открыть шрифт<input id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2" multiple></label></div></header>
     <section class="content">
       <div class="page-head"><div><div class="eyebrow" id="eyebrow">Разбор шрифта</div><h1 id="heading">Обзор</h1><p id="subheading">Какие комбинируемые метки можно добавить из контуров самого шрифта.</p></div><div class="font-pill"><span class="dot" id="pillDot"></span><span id="headFont">шрифт не открыт</span></div></div>
 
@@ -504,7 +551,7 @@ EN = {
 def L(s):
     return EN.get(s, s) if LANG == "en" else s
 
-VERSION = "0.7.2"
+VERSION = "0.8.0"
 
 # --------------------------------------------------------------------------------------------
 # Catalog
@@ -3049,7 +3096,7 @@ let built = null;
 
 
 /* ---------- interface language: English by default, Russian on request ---------- */
-const UI_EN = {"Щёлкни буквы, чтобы выделить их, и двигай стрелками справа или с клавиатуры (Shift — по 1 единице). Сдвиг можно применить к выделенным буквам или ко всей группе из фильтра, к одной метке или ко всем. Зелёные положения не сдвигаются: они повторяют готовые буквы шрифта.": "Click letters to select them and move with the arrows on the right or the keyboard (Shift — 1 unit). A shift applies to the selected letters or the whole filtered group, to one mark or all. Green positions don't move: they repeat the font's ready-made letters.", "Метки добавляются в копию: исходный файл не меняется. После сборки файл перечитывается и сверяется с исходником; если сверка нашла расхождения, он не скачивается сам.": "Marks are added to a copy: the source file is not changed. After the build the file is read back and checked against the source; if the check finds differences, it is not downloaded automatically.", "«По расчёту» — готовой буквы нет (b̀, ѐ, D̀…), положение посчитано по форме буквы и по тому, как шрифт ставит метки на похожие буквы, их стоит посмотреть в превью.": "“Estimated” — there is no ready-made letter (b̀, ѐ, D̀…); the position is computed from the letter's shape and how the font places marks on similar letters. Worth a look in the preview.", "«По образцу» — если в шрифте есть готовая буква с этой меткой (например, À для grave), положение снято с неё.": "“Measured” — the font has a ready-made letter with this mark (e.g. À for grave); the position is taken from it.", "Есть готовая буква в Юникоде (á, ǹ) или сочетание пишется в языке разложенным (а́ — ударение, ą́ — литовский)": "Unicode has a ready-made letter (á, ǹ), or a language writes the pair decomposed (а́ — stress, ą́ — Lithuanian)", "Перетащи один или несколько файлов сюда или нажми «Открыть шрифт». TTF, OTF, WOFF, WOFF2, вариативные TTF.": "Drop one or more files here or click “Open font”. TTF, OTF, WOFF, WOFF2, variable TTF.", "Метки берутся из готовых букв и пробельных акцентов шрифта, затем — проверка якорей и набора.": "Marks are taken from the font's precomposed letters and spacing accents; then check anchors and typesetting.", "Строка набирается шрифтом, собранным в памяти с выбранными метками, — ещё до скачивания.": "The string is set in the font built in memory with the selected marks — before any download.", "Где встаёт каждая метка на каждой букве. Посчитанные положения можно сдвинуть вручную.": "Where every mark lands on every letter. Estimated positions can be shifted by hand.", "Сдвиги попадают в экспорт. Файл можно применить к другим начертаниям или в терминале:": "Shifts go into the export. Apply the file to other styles or in the terminal:", "Выбери метки и источник формы. Пресет расставляет галочки, их можно поправить.": "Choose marks and their shape source. A preset ticks the boxes; adjust as you like.", "Есть варианты с изменением формы из частей шрифта — посмотри, подходят ли.": "There are modified shapes made from parts of the font — see if they fit.", "· зелёный — по образцу, оранжевый — по расчёту, синий — сдвинуто · combs": "· green — measured, orange — estimated, blue — shifted · combs", "(архив .zip с отчётом; шрифт, не прошедший сверку, в архив не попадает)": "(a .zip with a report; a font that fails the check is left out)", "Это заготовка страницы. Открой combs-alt.html (её собирает ./combs.sh).": "This is a page template. Open combs-alt.html (built by ./combs.sh).", "буква + метка, для которых в шрифте нет готовой буквы — проверь набором": "letter + mark with no ready-made letter in the font — check them by typing", "Какие комбинируемые метки можно добавить из контуров самого шрифта.": "Which combining marks can be added from the font's own outlines.", "— к остальным буквам добавятся якоря, старые крепления не меняются": "— anchors will be added for the other letters, old attachments stay", "Все метки каталога уже есть или в шрифте нет для них источника.": "Every mark in the catalogue is already there or the font has no source for it.", "Где измерены, а где оценены точки крепления меток к буквам.": "Where mark attachment points are measured and where estimated.", "(mkmk — пары меток, вторая ставится на первую: ấ = â + ́)": "(mkmk — mark pairs, the second sits on the first: ấ = â + ́)", "Копия шрифта с метками, обновлёнными таблицами и сверкой.": "A copy of the font with the marks, updated tables and a check.", "Шрифт не покидает компьютер: всё считается в браузере": "Your font never leaves your computer: everything runs in the browser", "(+0.001 к версии шрифта: head и «Version …» в именах)": "(+0.001 to the font version: head and “Version …” in names)", "· сейчас системным шрифтом, после сборки — этим": "· in a system font now, in this font after the build", "дальше — возможные, но в языках не встречаются": "below — possible, but not used in any language", "22 метки, которые умеет добавлять инструмент (": "22 marks the tool can add (", "(Á V кернится как A V; меняет кернинг шрифта)": "(Á V kerns like A V; changes the font's kerning)", "· щелчок — подробности, квадратик — добавить": "· click — details, checkbox — add", "Будут добавлены в копию шрифта при экспорте": "Will be added to a copy of the font on export", "умеет добавлять инструмент (U+0300–U+0331)": "the tool can add (U+0300–U+0331)", "— положение снято с готовой буквы шрифта,": "— position taken from a ready-made letter of the font,", "Выбери метки или пресет в разделе «Метки»": "Choose marks or a preset in “Marks”", "Своя строка, набранная собранным шрифтом.": "Your own string, set in the built font.", "Разложить готовые буквы на букву и метку": "Split ready-made letters into letter + mark", ", СВЕРКА НЕ ПРОЙДЕНА — файл не в архиве": ", CHECK FAILED — file left out of the archive", "можно взять из контуров шрифта как есть": "can be taken from the font's outlines as is", "Сочетания без готовых букв в шрифте ·": "Pairs without ready-made letters in the font ·", "тот же выбор меток и сдвиги для всех": "same marks and shifts for all", ". Выбранный знак ставится везде, без": ". The chosen glyph is used everywhere, without", "нарисованы, но ни к чему не крепятся": "are drawn but attached to nothing", "Выдели буквы или выбери «вся группа»": "Select letters or choose “whole group”", "(_top, _bottom… — точка самой метки)": "(_top, _bottom… — the mark's own point)", "собрать в памяти и посмотреть строку": "build in memory and look at a string", "(top, bottom… — куда садится метка)": "(top, bottom… — where the mark lands)", "Нужен интернет при первом открытии.": "An internet connection is needed the first time.", "— в шрифте нет готовых букв с ними": "— no ready-made letters with them in the font", "Дополни набор комбинируемых меток": "Complete the set of combining marks", "файла — список на первой странице": "files — see the list on the first page", "особые формы, слитые метки и пр.": "special forms, fused marks etc.", "Метки крепятся не ко всем буквам": "Marks attach to only some letters", "(имя шрифта внутри не меняется)": "(the font name inside stays)", "— посчитано и сдвинуто вручную.": "— estimated and shifted by hand.", "— из частей шрифта, по желанию": "— from parts of the font, optional", "Ничего не подходит под фильтр.": "Nothing matches the filter.", "только встречающиеся в языках": "only those used in languages", "файл не скачан автоматически.": "the file was not downloaded automatically.", "Не удалось загрузить Python:": "Could not load Python:", "меток стоят только по оценке": "marks are placed by estimate only", "Нажми «Собрать и показать».": "Click “Build and show”.", "у всех меток якоря измерены": "all marks have measured anchors", "из контуров шрифта как есть": "from the font's outlines as is", "● Исходный файл не меняется": "● The source file stays unchanged", "— остальные смотри в отчёте": "— see the report for the rest", "Метки, которых нет в шрифте": "Marks missing from the font", "пропущен: нечего добавлять": "skipped: nothing to add", "крепятся не ко всем буквам": "attach to only some letters", "по центру буквы, как Brill": "centred on the base glyph, like Brill", "Не выбрано ни одной метки.": "No marks selected.", "Не удалось прочитать файл:": "Could not read the file:", "Как читать лист и сдвигать": "How to read the sheet and shift", "Исходный файл не изменён.": "The source file is unchanged.", "Только с изменением формы": "Only with a modified shape", "Нет букв под этот фильтр.": "No letters match this filter.", "Сверка нашла расхождения": "The check found differences", "(если готовой буквы нет)": "(when there is no ready-made letter)", "Разложено: буква + метка": "Split: letter + mark", "Как есть добавить нечего": "Nothing to add as is", "Метки, которые уже есть": "Marks already present", "Непроверенные сочетания": "Unchecked combinations", "Сгенерированный код фич": "Generated feature code", "⌕  Поиск: имя, U+, знак": "⌕  Search: name, U+, glyph", "Нет комбинируемых меток": "Combining marks missing", "Все видимые уже выбраны": "All visible are already selected", "нет, всё автоматически": "none, all automatic", "в шрифте, не трогаются": "in the font, left alone", "Рекомендуемое действие": "Recommended action", "Нет источника в шрифте": "No source in the font", "Что изменилось в файле": "What changed in the file", "прикрепить / докрепить": "attach / extend", "Якоря только по оценке": "Anchors by estimate only", "Якоря выбранных меток": "Anchors of the selected marks", "Комб-меток в каталоге": "Comb marks in catalogue", "Сначала открой шрифт": "Open a font first", "Готово: открой шрифт": "Ready: open a font", "Сначала выбери метки": "Select marks first", "Огонэк, справа снизу": "Ogonek, bottom right", "Python не загрузился": "Python failed to load", "Файл собран и скачан": "File built and downloaded", ", только посчитанные": ", estimated only", "Что требует внимания": "Needs attention", "выделенные буквы (0)": "selected letters (0)", "Не берётся как есть:": "Not available as is:", "Метки над b d h k l": "Marks over b d h k l", "Комбинируемая метка": "Combining mark", ", знаков добавлено:": ", glyphs added:", "все буквы в фильтре": "all letters in the filter", "Кернинг через метки": "Kerning through marks", "Строчные с выносным": "Lowercase with ascender", "строчные с выносным": "lowercase with ascender", "Свой источник формы": "Custom shape source", "над стойкой, как SF": "over the stem, like SF", "Все открытые шрифты": "All open fonts", "Сверка с исходником": "Check against the source", "все выбранные метки": "all selected marks", "останутся без меток": "will stay without marks", "Покрытие комб-меток": "Comb mark coverage", "Все метки каталога": "All catalogue marks", "Добавлено в выбор:": "Added to selection:", "Убрать из экспорта": "Remove from export", "выделенные буквы (": "selected letters (", "Меток к добавлению": "Marks to add", "Рог, справа сверху": "Horn, top right", "Добавить в экспорт": "Add to export", "собрано · сверка ✓": "built · check ✓", "только посчитанные": "estimated only", "Собрать и показать": "Build and show", "Собираю в памяти…": "Building in memory…", "Загружено правил:": "Rules loaded:", "Ничего не выбрано": "Nothing selected", "ничего не выбрано": "nothing selected", "Собрать и скачать": "Build and download", "В архиве шрифтов:": "Fonts in the archive:", "Якоря на проверку": "Anchors to review", "Добавлено знаков:": "Glyphs added:", "Собрать все → zip": "Build all → zip", "Все буквы × метки": "All letters × marks", "% после экспорта": "% after export", "Посмотреть метки": "Review marks", "Метки без якорей": "Marks without anchors", "Метка над меткой": "Mark over mark", "Открыть превью →": "Open preview →", "только эта метка": "this mark only", "Открыто шрифтов:": "Fonts opened:", "Позиционирование": "Positioning", "· над выносными:": "· over ascenders:", "По центру буквы:": "Centred on the base glyph:", "Убрать из списка": "Remove from the list", "Что значат числа": "What the numbers mean", "Проверка набором": "Typesetting check", "Добавлять нечего": "Nothing to add", "Загружаю Python…": "Loading Python…", "＋ Открыть шрифт": "＋ Open font", "На каких буквах": "On which letters", "Шрифт не открыт": "No font open", "шрифт не открыт": "no font open", "по центру буквы": "centred on the base glyph", "Сдвиги сброшены": "Shifts reset", "Якоря на буквах": "Anchors on letters", "— буквы × метки": "— letters × marks", "Обновить версию": "Bump the version", "Порядок Юникода": "Unicode order", "Снять выделение": "Clear selection", "будут добавлены": "will be added", "Тестовая строка": "Test string", "— с изменением": "— modified", "Экспорт шрифта": "Export font", "добавить _comb": "add _comb", "— как исходник": "— same as the source", "Источник формы": "Shape source", "Следующие шаги": "Next steps", "Можно добавить": "Can be added", "Архив собран.": "Archive built.", "как есть; ещё": "as is; plus", "меток выбрано": "marks selected", "метка выбрана": "mark selected", "метки выбраны": "marks selected", "Разбор шрифта": "Font analysis", "Исходный знак": "Source glyph", "автоматически": "automatic", "Архив скачан:": "Archive downloaded:", "Открой шрифты": "Open fonts", "Буквы × метка": "Letters × mark", "Превью набора": "Typesetting preview", "Это заготовка": "This is a template", "Печать / PDF": "Print / PDF", "отметь метки": "select marks", "— посчитано,": "— estimated,", "КОМБ-АКЦЕНТЫ": "COMB ACCENTS", "— вся группа": "— whole group", "С изменением": "Modified", "Над стойкой:": "Over the stem:", "с изменением": "modified", "как в шрифте": "as in the font", "как исходник": "same as the source", "Не подходит:": "Not suitable:", "по образцу ·": "measured ·", "Цвет метки:": "Mark colour:", "над стойкой": "over the stem", "Снять выбор": "Clear", "Выбрать все": "Select all", "Огонэк, рог": "Ogonek, horn", "Сдвигов нет": "No shifts", "Якоря меток": "Mark anchors", "Набор меток": "Mark set", "Не подошли": "Not suitable:", "прикрепить": "attach", "Под буквой": "Below", "по образцу": "measured", "К экспорту": "To export", "не собрано": "not built", "по расчёту": "estimated", "без якорей": "without anchors", "Над буквой": "Above", ", сверка ✓": ", check ✓", "Кириллица": "Cyrillic", "Положение": "Position", "Все буквы": "All letters", "все буквы": "all letters", "все метки": "all marks", "греческий": "Greek", "прописные": "uppercase", "Источник:": "Source:", "оранжевый": "orange", "Метки над": "Marks over", "Разложить": "Decompose", "Сохранить": "Save", "Категория": "Category", "кириллица": "Cyrillic", "докрепить": "extend", "Лист букв": "Letter sheet", "Греческий": "Greek", "Прописные": "Uppercase", "Загрузить": "Load", "Имя файла": "File name", "Источники": "Sources", "уже есть": "present", "Собираю…": "Building…", "Варианты": "Variants", "Разбираю": "Analysing", "знаков ·": "glyphs ·", "Латиница": "Latin", "Источник": "Source", "не нужно": "not needed", "латиница": "Latin", "включить": "enable", "как есть": "as is", "Свойства": "Properties", "сдвинуто": "shifted", "сверка ✗": "check ✗", "Сбросить": "Reset", "строчные": "lowercase", "выбрано:": "selected:", "Уже есть": "Present", "Строчные": "Lowercase", "Заметки": "Notes", "зелёный": "green", "Экспорт": "Export", "· хинты": "· hinted", "Пресет:": "Preset:", "Скачать": "Download", "Собираю": "Building", "ошибка:": "error:", "Готово.": "Done.", "Правила": "Rules", "средне": "medium", "у всех": "all", "только": "only", "меток:": "marks:", "Сессия": "Session", "Сборка": "Build", "Ширина": "Width", "Формат": "Format", "Пресет": "Preset", "вправо": "right", "Превью": "Preview", "крупно": "large", "Убрать": "Remove", "Метки": "Comb marks", "Якоря": "Anchors", "Сдвиг": "Shift", "метки": "marks", "0 ед.": "0 u", "Обзор": "Overview", "меток": "marks", "нечем": "no source", "Нечем": "No source", "Шрифт": "Font", "влево": "left", "вверх": "up", "Метка": "Mark", "метка": "mark", "синий": "blue", "Везде": "Everywhere", "Отчёт": "Report", "мелко": "small", "Букв": "Letters", "Лист": "Sheet", "вниз": "down", "шаг": "step", "ед.": "u", "Все": "All", "из": "of"};
+const UI_EN = {"Щёлкни буквы, чтобы выделить их, и двигай стрелками справа или с клавиатуры (Shift — по 1 единице). Сдвиг можно применить к выделенным буквам или ко всей группе из фильтра, к одной метке или ко всем. Зелёные положения не сдвигаются: они повторяют готовые буквы шрифта.": "Click letters to select them and move with the arrows on the right or the keyboard (Shift — 1 unit). A shift applies to the selected letters or the whole filtered group, to one mark or all. Green positions don't move: they repeat the font's ready-made letters.", "Метки добавляются в копию: исходный файл не меняется. После сборки файл перечитывается и сверяется с исходником; если сверка нашла расхождения, он не скачивается сам.": "Marks are added to a copy: the source file is not changed. After the build the file is read back and checked against the source; if the check finds differences, it is not downloaded automatically.", "«По расчёту» — готовой буквы нет (b̀, ѐ, D̀…), положение посчитано по форме буквы и по тому, как шрифт ставит метки на похожие буквы, их стоит посмотреть в превью.": "“Estimated” — there is no ready-made letter (b̀, ѐ, D̀…); the position is computed from the letter's shape and how the font places marks on similar letters. Worth a look in the preview.", "«По образцу» — если в шрифте есть готовая буква с этой меткой (например, À для grave), положение снято с неё.": "“Measured” — the font has a ready-made letter with this mark (e.g. À for grave); the position is taken from it.", "Есть готовая буква в Юникоде (á, ǹ) или сочетание пишется в языке разложенным (а́ — ударение, ą́ — литовский)": "Unicode has a ready-made letter (á, ǹ), or a language writes the pair decomposed (а́ — stress, ą́ — Lithuanian)", "Перетащи один или несколько файлов сюда или нажми «Открыть шрифт». TTF, OTF, WOFF, WOFF2, вариативные TTF.": "Drop one or more files here or click “Open font”. TTF, OTF, WOFF, WOFF2, variable TTF.", "Метки берутся из готовых букв и пробельных акцентов шрифта, затем — проверка якорей и набора.": "Marks are taken from the font's precomposed letters and spacing accents; then check anchors and typesetting.", "Строка набирается шрифтом, собранным в памяти с выбранными метками, — ещё до скачивания.": "The string is set in the font built in memory with the selected marks — before any download.", "Где встаёт каждая метка на каждой букве. Посчитанные положения можно сдвинуть вручную.": "Where every mark lands on every letter. Estimated positions can be shifted by hand.", "Сдвиги попадают в экспорт. Файл можно применить к другим начертаниям или в терминале:": "Shifts go into the export. Apply the file to other styles or in the terminal:", "Выбери метки и источник формы. Пресет расставляет галочки, их можно поправить.": "Choose marks and their shape source. A preset ticks the boxes; adjust as you like.", "Есть варианты с изменением формы из частей шрифта — посмотри, подходят ли.": "There are modified shapes made from parts of the font — see if they fit.", "· зелёный — по образцу, оранжевый — по расчёту, синий — сдвинуто · combs": "· green — measured, orange — estimated, blue — shifted · combs", "(архив .zip с отчётом; шрифт, не прошедший сверку, в архив не попадает)": "(a .zip with a report; a font that fails the check is left out)", "Это заготовка страницы. Открой combs-alt.html (её собирает ./combs.sh).": "This is a page template. Open combs-alt.html (built by ./combs.sh).", "буква + метка, для которых в шрифте нет готовой буквы — проверь набором": "letter + mark with no ready-made letter in the font — check them by typing", "Какие комбинируемые метки можно добавить из контуров самого шрифта.": "Which combining marks can be added from the font's own outlines.", "— к остальным буквам добавятся якоря, старые крепления не меняются": "— anchors will be added for the other letters, old attachments stay", "Все метки каталога уже есть или в шрифте нет для них источника.": "Every mark in the catalogue is already there or the font has no source for it.", "Где измерены, а где оценены точки крепления меток к буквам.": "Where mark attachment points are measured and where estimated.", "(mkmk — пары меток, вторая ставится на первую: ấ = â + ́)": "(mkmk — mark pairs, the second sits on the first: ấ = â + ́)", "Копия шрифта с метками, обновлёнными таблицами и сверкой.": "A copy of the font with the marks, updated tables and a check.", "Шрифт не покидает компьютер: всё считается в браузере": "Your font never leaves your computer: everything runs in the browser", "(+0.001 к версии шрифта: head и «Version …» в именах)": "(+0.001 to the font version: head and “Version …” in names)", "· сейчас системным шрифтом, после сборки — этим": "· in a system font now, in this font after the build", "дальше — возможные, но в языках не встречаются": "below — possible, but not used in any language", "22 метки, которые умеет добавлять инструмент (": "22 marks the tool can add (", "(Á V кернится как A V; меняет кернинг шрифта)": "(Á V kerns like A V; changes the font's kerning)", "· щелчок — подробности, квадратик — добавить": "· click — details, checkbox — add", "Будут добавлены в копию шрифта при экспорте": "Will be added to a copy of the font on export", "умеет добавлять инструмент (U+0300–U+0331)": "the tool can add (U+0300–U+0331)", "— положение снято с готовой буквы шрифта,": "— position taken from a ready-made letter of the font,", "Выбери метки или пресет в разделе «Метки»": "Choose marks or a preset in “Marks”", "Своя строка, набранная собранным шрифтом.": "Your own string, set in the built font.", "Разложить готовые буквы на букву и метку": "Split ready-made letters into letter + mark", ", СВЕРКА НЕ ПРОЙДЕНА — файл не в архиве": ", CHECK FAILED — file left out of the archive", "можно взять из контуров шрифта как есть": "can be taken from the font's outlines as is", "Сочетания без готовых букв в шрифте ·": "Pairs without ready-made letters in the font ·", "тот же выбор меток и сдвиги для всех": "same marks and shifts for all", ". Выбранный знак ставится везде, без": ". The chosen glyph is used everywhere, without", "нарисованы, но ни к чему не крепятся": "are drawn but attached to nothing", "Выдели буквы или выбери «вся группа»": "Select letters or choose “whole group”", "(_top, _bottom… — точка самой метки)": "(_top, _bottom… — the mark's own point)", "собрать в памяти и посмотреть строку": "build in memory and look at a string", "(top, bottom… — куда садится метка)": "(top, bottom… — where the mark lands)", "Нужен интернет при первом открытии.": "An internet connection is needed the first time.", "— в шрифте нет готовых букв с ними": "— no ready-made letters with them in the font", "Дополни набор комбинируемых меток": "Complete the set of combining marks", "файла — список на первой странице": "files — see the list on the first page", "особые формы, слитые метки и пр.": "special forms, fused marks etc.", "Метки крепятся не ко всем буквам": "Marks attach to only some letters", "(имя шрифта внутри не меняется)": "(the font name inside stays)", "— посчитано и сдвинуто вручную.": "— estimated and shifted by hand.", "— из частей шрифта, по желанию": "— from parts of the font, optional", "Ничего не подходит под фильтр.": "Nothing matches the filter.", "только встречающиеся в языках": "only those used in languages", "файл не скачан автоматически.": "the file was not downloaded automatically.", "Не удалось загрузить Python:": "Could not load Python:", "меток стоят только по оценке": "marks are placed by estimate only", "Нажми «Собрать и показать».": "Click “Build and show”.", "у всех меток якоря измерены": "all marks have measured anchors", "из контуров шрифта как есть": "from the font's outlines as is", "● Исходный файл не меняется": "● The source file stays unchanged", "— остальные смотри в отчёте": "— see the report for the rest", "Метки, которых нет в шрифте": "Marks missing from the font", "пропущен: нечего добавлять": "skipped: nothing to add", "крепятся не ко всем буквам": "attach to only some letters", "по центру буквы, как Brill": "centred on the base glyph, like Brill", "Не выбрано ни одной метки.": "No marks selected.", "Не удалось прочитать файл:": "Could not read the file:", "Как читать лист и сдвигать": "How to read the sheet and shift", "Исходный файл не изменён.": "The source file is unchanged.", "Только с изменением формы": "Only with a modified shape", "Нет букв под этот фильтр.": "No letters match this filter.", "Сверка нашла расхождения": "The check found differences", "(если готовой буквы нет)": "(when there is no ready-made letter)", "Разложено: буква + метка": "Split: letter + mark", "Как есть добавить нечего": "Nothing to add as is", "Метки, которые уже есть": "Marks already present", "Непроверенные сочетания": "Unchecked combinations", "Сгенерированный код фич": "Generated feature code", "⌕  Поиск: имя, U+, знак": "⌕  Search: name, U+, glyph", "Нет комбинируемых меток": "Combining marks missing", "Все видимые уже выбраны": "All visible are already selected", "нет, всё автоматически": "none, all automatic", "в шрифте, не трогаются": "in the font, left alone", "Рекомендуемое действие": "Recommended action", "Нет источника в шрифте": "No source in the font", "Что изменилось в файле": "What changed in the file", "прикрепить / докрепить": "attach / extend", "Якоря только по оценке": "Anchors by estimate only", "Якоря выбранных меток": "Anchors of the selected marks", "Комб-меток в каталоге": "Comb marks in catalogue", "Сначала открой шрифт": "Open a font first", "Готово: открой шрифт": "Ready: open a font", "Сначала выбери метки": "Select marks first", "Огонэк, справа снизу": "Ogonek, bottom right", "Python не загрузился": "Python failed to load", "Файл собран и скачан": "File built and downloaded", ", только посчитанные": ", estimated only", "Что требует внимания": "Needs attention", "выделенные буквы (0)": "selected letters (0)", "Не берётся как есть:": "Not available as is:", "Метки над b d h k l": "Marks over b d h k l", "Комбинируемая метка": "Combining mark", ", знаков добавлено:": ", glyphs added:", "все буквы в фильтре": "all letters in the filter", "Кернинг через метки": "Kerning through marks", "Строчные с выносным": "Lowercase with ascender", "строчные с выносным": "lowercase with ascender", "Свой источник формы": "Custom shape source", "над стойкой, как SF": "over the stem, like SF", "Все открытые шрифты": "All open fonts", "Сверка с исходником": "Check against the source", "все выбранные метки": "all selected marks", "останутся без меток": "will stay without marks", "Покрытие комб-меток": "Comb mark coverage", "Все метки каталога": "All catalogue marks", "Добавлено в выбор:": "Added to selection:", "Убрать из экспорта": "Remove from export", "выделенные буквы (": "selected letters (", "Меток к добавлению": "Marks to add", "Рог, справа сверху": "Horn, top right", "Добавить в экспорт": "Add to export", "собрано · сверка ✓": "built · check ✓", "только посчитанные": "estimated only", "Собрать и показать": "Build and show", "Собираю в памяти…": "Building in memory…", "Загружено правил:": "Rules loaded:", "Ничего не выбрано": "Nothing selected", "ничего не выбрано": "nothing selected", "Собрать и скачать": "Build and download", "В архиве шрифтов:": "Fonts in the archive:", "Якоря на проверку": "Anchors to review", "Добавлено знаков:": "Glyphs added:", "Собрать все → zip": "Build all → zip", "Все буквы × метки": "All letters × marks", "% после экспорта": "% after export", "Посмотреть метки": "Review marks", "Метки без якорей": "Marks without anchors", "Метка над меткой": "Mark over mark", "Открыть превью →": "Open preview →", "только эта метка": "this mark only", "Открыто шрифтов:": "Fonts opened:", "Позиционирование": "Positioning", "· над выносными:": "· over ascenders:", "По центру буквы:": "Centred on the base glyph:", "Убрать из списка": "Remove from the list", "Что значат числа": "What the numbers mean", "Проверка набором": "Typesetting check", "Добавлять нечего": "Nothing to add", "Загружаю Python…": "Loading Python…", "＋ Открыть шрифт": "＋ Open font", "На каких буквах": "On which letters", "Шрифт не открыт": "No font open", "шрифт не открыт": "no font open", "по центру буквы": "centred on the base glyph", "Сдвиги сброшены": "Shifts reset", "Якоря на буквах": "Anchors on letters", "— буквы × метки": "— letters × marks", "Обновить версию": "Bump the version", "Порядок Юникода": "Unicode order", "Снять выделение": "Clear selection", "будут добавлены": "will be added", "Тестовая строка": "Test string", "— с изменением": "— modified", "Экспорт шрифта": "Export font", "добавить _comb": "add _comb", "— как исходник": "— same as the source", "Источник формы": "Shape source", "Следующие шаги": "Next steps", "Можно добавить": "Can be added", "Архив собран.": "Archive built.", "как есть; ещё": "as is; plus", "меток выбрано": "marks selected", "метка выбрана": "mark selected", "метки выбраны": "marks selected", "Разбор шрифта": "Font analysis", "Исходный знак": "Source glyph", "автоматически": "automatic", "Архив скачан:": "Archive downloaded:", "Открой шрифты": "Open fonts", "Буквы × метка": "Letters × mark", "Превью набора": "Typesetting preview", "Это заготовка": "This is a template", "Печать / PDF": "Print / PDF", "отметь метки": "select marks", "— посчитано,": "— estimated,", "КОМБ-АКЦЕНТЫ": "COMB ACCENTS", "— вся группа": "— whole group", "С изменением": "Modified", "Над стойкой:": "Over the stem:", "с изменением": "modified", "как в шрифте": "as in the font", "как исходник": "same as the source", "Не подходит:": "Not suitable:", "по образцу ·": "measured ·", "Цвет метки:": "Mark colour:", "над стойкой": "over the stem", "Снять выбор": "Clear", "Выбрать все": "Select all", "Огонэк, рог": "Ogonek, horn", "Сдвигов нет": "No shifts", "Якоря меток": "Mark anchors", "Набор меток": "Mark set", "Не подошли": "Not suitable:", "прикрепить": "attach", "Под буквой": "Below", "по образцу": "measured", "К экспорту": "To export", "не собрано": "not built", "по расчёту": "estimated", "без якорей": "without anchors", "Над буквой": "Above", ", сверка ✓": ", check ✓", "Кириллица": "Cyrillic", "Положение": "Position", "Все буквы": "All letters", "все буквы": "all letters", "все метки": "all marks", "греческий": "Greek", "прописные": "uppercase", "Источник:": "Source:", "оранжевый": "orange", "Метки над": "Marks over", "Разложить": "Decompose", "Сохранить": "Save", "Категория": "Category", "кириллица": "Cyrillic", "докрепить": "extend", "Лист букв": "Letter sheet", "Греческий": "Greek", "Прописные": "Uppercase", "Загрузить": "Load", "Имя файла": "File name", "Источники": "Sources", "Кислотная": "Acid", "Брутализм": "Brutal", "уже есть": "present", "Собираю…": "Building…", "Варианты": "Variants", "Разбираю": "Analysing", "знаков ·": "glyphs ·", "Латиница": "Latin", "Источник": "Source", "не нужно": "not needed", "латиница": "Latin", "включить": "enable", "как есть": "as is", "Свойства": "Properties", "сдвинуто": "shifted", "сверка ✗": "check ✗", "Сбросить": "Reset", "строчные": "lowercase", "выбрано:": "selected:", "Уже есть": "Present", "Строчные": "Lowercase", "Заметки": "Notes", "зелёный": "green", "Экспорт": "Export", "· хинты": "· hinted", "Пресет:": "Preset:", "Скачать": "Download", "Собираю": "Building", "ошибка:": "error:", "Готово.": "Done.", "Правила": "Rules", "Светлая": "Light", "средне": "medium", "у всех": "all", "только": "only", "меток:": "marks:", "Сессия": "Session", "Сборка": "Build", "Ширина": "Width", "Формат": "Format", "Пресет": "Preset", "вправо": "right", "Превью": "Preview", "крупно": "large", "Убрать": "Remove", "Тёмная": "Dark", "Метки": "Comb marks", "Якоря": "Anchors", "Сдвиг": "Shift", "метки": "marks", "0 ед.": "0 u", "Обзор": "Overview", "меток": "marks", "нечем": "no source", "Нечем": "No source", "Шрифт": "Font", "влево": "left", "вверх": "up", "Метка": "Mark", "метка": "mark", "синий": "blue", "Везде": "Everywhere", "Отчёт": "Report", "мелко": "small", "Букв": "Letters", "Лист": "Sheet", "вниз": "down", "шаг": "step", "ед.": "u", "Все": "All", "из": "of"};
 let lang = localStorage.getItem("combs-lang") || "en";
 const TR = Object.keys(UI_EN).sort((a, b) => b.length - a.length)
   .map((k) => [new RegExp((/^[\p{L}]/u.test(k) ? "(?<![\\p{L}\\p{N}])" : "") + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + (/[\p{L}]$/u.test(k) ? "(?![\\p{L}])" : ""), "gu"), UI_EN[k]]);
@@ -3114,6 +3161,9 @@ async function setLang(l) {
   }
 }
 $$("#langSw button").forEach((b) => { b.onclick = () => setLang(b.dataset.lang); });
+function paintTheme() { const t = document.documentElement.dataset.theme; $$("#themeSw button").forEach((b) => b.classList.toggle("on", b.dataset.t === t)); }
+$$("#themeSw button").forEach((b) => { b.onclick = () => { document.documentElement.dataset.theme = b.dataset.t; localStorage.setItem("combs-theme", b.dataset.t); paintTheme(); }; });
+paintTheme();
 paintLang();
 trNode(document.body);
 
@@ -3404,7 +3454,7 @@ function inspect() {
   if (m.sources && m.sources.length > 1) {
     h += `<label class="field-label">Исходный знак<select id="sourceGlyph">${m.sources.map((s) => `<option value="${esc(s.id)}"${s.id === sid ? " selected" : ""}>${s.id === "auto" ? "автоматически" : esc(s.label.replace(/^знак /, ""))}</option>`).join("")}</select></label>`;
     h += `<div class="hint">${esc(src.label)}${sid !== "auto" && m.variants.length ? ". Выбранный знак ставится везде, без " + esc(m.variants.join(" ")) : ""}</div>`;
-  } else h += `<div class="hint" style="font-size:10.5px;color:#4a5159">${esc(src ? src.label : (m.source || "—"))}</div>`;
+  } else h += `<div class="hint" style="font-size:10.5px;color:var(--text2)">${esc(src ? src.label : (m.source || "—"))}</div>`;
   h += `</div><div class="inspector-section"><h3>Свойства</h3>`;
   h += `<div class="property"><span>Категория</span><b>Комбинируемая метка</b></div>`;
   h += `<div class="property"><span>Положение</span><b>${ZONE[m.zone]}</b></div>`;
