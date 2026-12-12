@@ -325,7 +325,7 @@ pre{overflow:auto;max-height:300px;font-size:10.5px;background:#f6f7f8;padding:1
       </div>
 
       <div id="view-preview" class="view hidden">
-        <article class="panel preview-work"><div class="panel-head"><div><h2>Превью набора</h2><p>Строка набирается шрифтом, собранным в памяти с выбранными метками, — ещё до скачивания.</p></div><span class="tag tag-gray" id="previewTag">не собрано</span></div>
+        <article class="panel preview-work"><div class="panel-head" style="justify-content:flex-end"><span class="tag tag-gray" id="previewTag">не собрано</span></div>
           <div class="specimen empty" id="specimen">Нажми «Собрать и показать».</div>
           <div class="preview-controls"><label>Тестовая строка<input id="testString"></label><button class="btn btn-quiet" id="decompose" title="Разложить готовые буквы на букву и метку">Разложить</button><button class="btn btn-dark" id="applyString">Собрать и показать</button></div>
           <div class="samples" id="samples"></div>
@@ -370,7 +370,7 @@ const VIEWS = {
   glyphs: ["Метки", "Набор меток", "Выбери метки и источник формы. Пресет расставляет галочки, их можно поправить."],
   anchors: ["Якоря", "Позиционирование", "Где измерены, а где оценены точки крепления меток к буквам."],
   proof: ["Лист", "Все буквы × метки", "Где встаёт каждая метка на каждой букве. Посчитанные положения можно сдвинуть вручную."],
-  preview: ["Превью", "Проверка набором", "Своя строка, набранная собранным шрифтом."],
+  preview: ["Превью набора", "Проверка набором", "Строка набирается шрифтом, собранным в памяти с выбранными метками, — ещё до скачивания."],
   export: ["Экспорт", "Сборка", "Копия шрифта с метками, обновлёнными таблицами и сверкой."],
 };
 
@@ -796,7 +796,7 @@ async function buildNow() {
 }
 function renderLive(fam) {
   const rows = liveList();
-  $("#samples").innerHTML = rows.length ? `<div class="mini-label" style="margin-bottom:6px">Сочетания без готовых букв в шрифте · ${liveCount()}${fam ? "" : " · сейчас системным шрифтом, после сборки — этим"}</div>` + rows.map((i) => `<div class="sample-row"><span>U+${i.hex}</span><span${fam ? ` style="font-family:${fam}"` : ""}>${esc(i.live)}</span></div>`).join("") : "";
+  $("#samples").innerHTML = rows.length ? `<div class="mini-label" style="margin-bottom:6px">${lang === "en" ? "Pairs without ready-made letters in the font · " + liveCount() + (fam ? "" : " · in a system font now, in this font after the build") : "Сочетания без готовых букв в шрифте · " + liveCount() + (fam ? "" : " · сейчас системным шрифтом, после сборки — этим")}</div>` + rows.map((i) => `<div class="sample-row"><span>U+${i.hex}</span><span${fam ? ` style="font-family:${fam}"` : ""}>${esc(i.live)}</span></div>`).join("") : "";
 }
 $("#decompose").onclick = () => { $("#testString").value = $("#testString").value.normalize("NFD"); toast("Разложено: буква + метка"); };
 $("#applyString").onclick = async () => {
