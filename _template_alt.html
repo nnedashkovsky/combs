@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Комб-акценты — рабочее место</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Design: diacritic-web prototype. Functionality: tools/combs core. */
+*{box-sizing:border-box}
+:root{--bg:#f6f7f8;--panel:#fff;--line:#e7e9ec;--text:#202328;--muted:#858b94;--green:#20865d;--green-soft:#eaf5ef;--red:#c64b4b;--amber:#ad7926;--amber-soft:#fbf3e6;--blue:#567ca5;--blue-soft:#eef3f8}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font-family:inherit}
+.app{min-height:100vh;display:flex}
+.sidebar{width:238px;background:#fff;border-right:1px solid var(--line);padding:25px 16px;display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:1.5px;font-size:13px;margin:0 8px 30px}
+.brandmark{font-size:30px;font-weight:400}
+.brand small{display:block;color:#9aa0a8;font-size:9px;letter-spacing:2px;margin-top:2px}
+.font-list{margin:-18px 0 22px;display:flex;flex-direction:column;gap:2px}
+.font-list .fl{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:7px;cursor:pointer;font-size:11px;color:#3c4249}
+.font-list .fl:hover{background:#f3f4f5}
+.font-list .fl.on{background:#202328;color:#fff}
+.font-list .fl span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.font-list .fl small{font-size:9px;opacity:.65}
+.font-list .fl button{border:0;background:none;color:inherit;opacity:.5;cursor:pointer;font-size:13px;padding:0 2px}
+.font-list .fl button:hover{opacity:1}
+.font-card{display:flex;align-items:center;gap:10px;background:#f7f8f9;border:1px solid var(--line);padding:11px;border-radius:9px;margin-bottom:26px}
+.font-icon{width:34px;height:34px;background:#e9ecef;border-radius:6px;display:grid;place-items:center;font:20px Georgia}
+.font-meta{min-width:0;flex:1}
+.font-meta b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.font-meta small,.sidebar-bottom small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.status-dot,.dot{width:7px;height:7px;background:#c2c7cc;border-radius:50%;flex-shrink:0}
+.status-dot.on,.dot.on{background:#2b9a6b}
+.nav-item{border:0;background:transparent;width:100%;text-align:left;padding:11px 12px;border-radius:7px;color:#69717b;font:500 13px inherit;display:flex;align-items:center;gap:12px;cursor:pointer;margin:2px 0}
+.nav-item span{font-size:17px;width:19px;text-align:center}
+.nav-item.active{background:#f0f2f3;color:#202328;font-weight:650}
+.nav-item i{font-style:normal;margin-left:auto;background:#fceeee;color:var(--red);border-radius:10px;padding:2px 7px;font-size:10px}
+.nav-item i.blue{background:var(--blue-soft);color:var(--blue)}
+.nav-item i.amber{background:var(--amber-soft);color:var(--amber)}
+.nav-item i:empty{display:none}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--line);padding:18px 7px 0}
+.mini-label,.eyebrow{font-size:9px;letter-spacing:1.5px;color:#969da5;font-weight:700;text-transform:uppercase}
+.workspace-name{font-size:12px;font-weight:650;margin:10px 0 3px}
+.main{flex:1;min-width:0}
+.topbar{height:66px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 38px;position:sticky;top:0;z-index:5}
+.crumb,.slash{color:#9ba1a9}.slash{margin:0 10px}.topbar b{font-size:12px}
+.top-actions{display:flex;align-items:center;gap:17px}
+.saved{font-size:10px;color:#7c858d}.saved::first-letter{color:#269b69}
+.btn{border:1px solid var(--line);border-radius:6px;padding:9px 13px;font:600 11px Inter,sans-serif;cursor:pointer;background:#fff;color:#3c4249}
+.btn-dark{background:#24282d;color:#fff;border-color:#24282d}
+.btn-dark:hover{background:#3b4148}.btn-dark:disabled{opacity:.35;cursor:default}
+.btn-quiet:hover{background:#f3f4f5}
+.upload-label{position:relative;overflow:hidden}
+.upload-label input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.content{max-width:1440px;margin:auto;padding:34px 38px 110px}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:26px;gap:20px}
+.page-head h1{font-size:27px;letter-spacing:-.8px;margin:6px 0 3px}
+.page-head p,.panel-head p{margin:0;color:var(--muted);font-size:12px}
+.font-pill{border:1px solid var(--line);background:#fff;padding:8px 11px;border-radius:20px;font-size:10px;color:#656c74;display:flex;gap:8px;align-items:center;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:17px}
+.stat-card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:9px}
+.stat-card{padding:17px 18px}
+.stat-card span{font-size:11px;color:#737b84}
+.stat-card strong{display:block;font-size:27px;letter-spacing:-1px;margin:8px 0 1px}
+.stat-card small{color:#a0a6ad;font-size:10px}
+.green{color:var(--green)!important}.red{color:var(--red)!important}.amber{color:var(--amber)!important}.blue{color:var(--blue)!important}
+.overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.overview-grid>.panel{padding:20px}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.panel h2{font-size:14px;margin:0 0 4px}
+.tag{font-size:9px;font-weight:700;padding:5px 8px;border-radius:4px;letter-spacing:.2px;text-transform:uppercase;white-space:nowrap}
+.tag-green{background:var(--green-soft);color:var(--green)}.tag-gray{background:#f0f1f2;color:#707780}.tag-amber{background:var(--amber-soft);color:var(--amber)}.tag-blue{background:var(--blue-soft);color:var(--blue)}.tag-red{background:#fceeee;color:var(--red)}
+.progress{height:7px;background:#edf0f1;border-radius:10px;margin:25px 0 10px;overflow:hidden;display:flex}
+.progress span{display:block;height:100%}
+.progress .p1{background:#26966a}.progress .p2{background:#9fd4bb}
+.progress-legend{display:flex;gap:16px;color:#8c939b;font-size:10px;flex-wrap:wrap}
+.progress-legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
+.legend-green{background:#26966a}.legend-light{background:#9fd4bb}.legend-gray{background:#d8dde0}.legend-amber{background:var(--amber)}.legend-blue{background:var(--blue)}
+.coverage-bottom{display:flex;gap:40px;border-top:1px solid var(--line);margin-top:23px;padding-top:16px}
+.coverage-bottom b{display:block;font-size:16px}
+.coverage-bottom small{font-size:10px;color:#9299a1}
+.issue-list{margin-top:14px}
+.issue-list button{width:100%;display:flex;align-items:center;gap:10px;padding:12px 0;border:0;border-top:1px solid #f0f1f2;background:none;text-align:left;cursor:pointer}
+.issue-list button>span:nth-child(2){flex:1}
+.issue-list b{font-size:11px;display:block}
+.issue-list small{font-size:10px;color:#969da5}
+.issue-list button>span:last-child{font-size:19px;color:#aab0b6}
+.issue-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:6px}
+.red-bg{background:#fbefef;color:var(--red)}.amber-bg{background:#fbf4e9;color:var(--amber)}.blue-bg{background:#eef3f8;color:var(--blue)}.green-bg{background:var(--green-soft);color:var(--green)}
+.next-panel{margin-top:15px;padding:20px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.next-panel h2{margin:7px 0 4px}.next-panel p{color:var(--muted);font-size:11px;margin:0}
+.view.hidden{display:none}
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{border:0;background:transparent;padding:9px 12px;color:#858c94;font:600 11px Inter,sans-serif;cursor:pointer;border-bottom:2px solid transparent}
+.tab.active{color:#252a2f;border-color:#30363c}
+.tab b{font-size:9px;background:#eef0f2;padding:3px 6px;border-radius:10px;margin-left:5px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.placeholder-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-top:1px solid var(--line);font-size:11px}
+.placeholder-row small{color:var(--muted);font-size:10.5px}
+.tools input,.tools select,.field-label select,.preview-controls input,.export-row select,.placeholder-row select{border:1px solid var(--line);border-radius:6px;background:#fff;padding:9px 10px;font:11px Inter,sans-serif;color:#555d65}
+.presets{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 11px;font:600 11px Inter,sans-serif;color:#5b636c;cursor:pointer}
+.chip.on{background:#24282d;color:#fff;border-color:#24282d}
+.preset-about{font-size:11px;color:var(--muted);margin:-6px 0 14px}
+.glyph-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;align-items:start}
+.glyph-panel{padding:18px}
+.glyph-panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
+.glyph-panel-head h2{margin:0 0 4px}
+.glyph-panel-head p{margin:0;color:var(--muted);font-size:10px}
+.glyph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px}
+.glyph-cell{border:1px solid var(--line);border-radius:7px;min-height:112px;background:#fff;padding:10px 7px 8px;text-align:center;cursor:pointer;position:relative;font:inherit}
+.glyph-cell:hover{border-color:#9ba4ac}
+.glyph-cell.current{border:1.5px solid #343b41;background:#f8f9f9}
+.glyph-cell.chosen{background:#f2f8f5}
+.glyph-cell svg{width:100%;height:48px;display:block}
+.glyph-cell svg path{fill:#25292e}
+.glyph-cell .gname{font-size:9px;font-weight:650;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.glyph-cell .unicode{font-size:9px;color:#9ba2a9}
+.glyph-cell .cell-status{position:absolute;right:7px;top:7px;width:6px;height:6px;border-radius:50%}
+.glyph-cell .check{position:absolute;left:7px;top:7px;width:15px;height:15px;border:1.5px solid #cfd4d8;border-radius:4px;background:#fff;display:grid;place-items:center;font-size:10px;color:#fff;line-height:1}
+.glyph-cell.chosen .check{background:var(--green);border-color:var(--green)}
+.s-as_is{background:#26966a}.s-attach,.s-extend{background:var(--blue)}.s-modified{background:var(--amber)}.s-present{background:#c2c7cc}.s-none{background:#fff;border:1px solid #c2c7cc}
+.grid-footer{border-top:1px solid var(--line);margin-top:15px;padding-top:12px;display:flex;justify-content:space-between;color:#9299a1;font-size:10px;gap:10px;flex-wrap:wrap}
+.legend{display:flex;gap:12px;flex-wrap:wrap}
+.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
+.text-button{border:0;background:none;color:#5b6873;font-size:10px;cursor:pointer}
+.inspector{padding:17px;position:sticky;top:80px}
+.inspector-head{display:flex;justify-content:space-between;align-items:center}
+.glyph-large{height:112px;display:grid;place-items:center;border-bottom:1px solid var(--line);margin:10px 0}
+.glyph-large svg{width:100%;height:100px}
+.glyph-large svg .base{fill:#25292e;opacity:.85}.glyph-large svg .exact{fill:var(--green)}.glyph-large svg .estimated{fill:var(--amber)}.glyph-large svg .mark{fill:#25292e}
+.inspector h2{font-size:15px;margin:0 0 3px}
+.inspector .unicode{font-size:9px;color:#939aa2}
+.inspector-section{border-top:1px solid var(--line);margin-top:17px;padding-top:14px}
+.inspector-section h3{font-size:11px;margin:0 0 11px}
+.field-label{display:block;font-size:10px;color:#858c94}
+.field-label select{display:block;width:100%;margin-top:6px}
+.hint{font-size:9.5px;color:#9ba1a8;margin-top:6px}
+.note{font-size:10px;color:var(--amber);margin-top:10px}
+.property{display:flex;justify-content:space-between;font-size:10px;margin:9px 0;gap:10px}
+.property span{color:#90979f}.property b{font-weight:600;text-align:right}
+.full{width:100%;margin-top:16px}
+.sticky-action{position:fixed;left:238px;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 38px;display:flex;align-items:center;justify-content:space-between;gap:16px;z-index:5}
+.sticky-action b,.sticky-action small{display:block}
+.sticky-action b{font-size:11px}
+.sticky-action small{font-size:9px;color:#969da5;margin-top:3px}
+.placeholder-panel,.export-panel{max-width:760px;padding:30px 35px;margin:10px auto}
+.placeholder-icon{font-size:34px;color:#717b84;margin-bottom:10px}
+.placeholder-panel>p,.export-panel>p{font-size:12px;color:var(--muted)}
+.export-row{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:14px 0;font-size:11px;gap:12px}
+.export-row:first-of-type{margin-top:16px}
+.export-row label{display:flex;gap:6px;align-items:center}
+.help-btn{width:18px;height:18px;border-radius:50%;border:1px solid #c9ced3;background:#fff;color:#69717b;font:700 11px inherit;cursor:pointer;vertical-align:2px;margin-left:6px;padding:0;line-height:16px}
+.help-btn:hover,.show-help .help-btn{background:#202328;color:#fff;border-color:#202328}
+#anchorsPanel:not(.show-help) .hd,#proofPanel:not(.show-help) .hd{display:none}
+.panel-head .btn{white-space:nowrap;flex-shrink:0}
+.anchor-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:14px}
+.anchor-table th{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:#969da5;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+.anchor-table td{padding:9px 10px;border-bottom:1px solid #f0f1f2;vertical-align:top}
+.anchor-table td.mk{font-size:20px;width:40px}
+.anchor-table td small{color:var(--muted)}
+.bar-mini{display:flex;height:6px;border-radius:6px;overflow:hidden;background:#edf0f1;width:120px;margin-top:4px}
+.bar-mini span:first-child{background:#26966a}.bar-mini span:last-child{background:var(--amber)}
+.preview-work{padding:22px}
+.specimen{background:#f6f7f8;border-radius:8px;padding:30px;text-align:center;font-size:42px;line-height:1.7;margin-top:20px;overflow-wrap:anywhere;min-height:120px}
+.specimen.empty{font:12px Inter,sans-serif;color:var(--muted);display:grid;place-items:center}
+.preview-controls{display:flex;gap:10px;align-items:flex-end;margin-top:15px;flex-wrap:wrap}
+.preview-controls label{flex:1;font-size:10px;color:#858c94;min-width:240px}
+.preview-controls input{display:block;width:100%;margin-top:6px;font-size:13px}
+.samples{margin-top:18px}
+.sample-row{display:grid;grid-template-columns:60px 1fr;align-items:center;border-top:1px solid #f0f1f2}
+.sample-row span:first-child{font-size:9px;color:#969da5;letter-spacing:.5px}
+.sample-row span:last-child{font-size:32px;line-height:1.6;word-spacing:.15em}
+.result{margin-top:18px}
+.result ul{margin:8px 0 0;padding-left:18px;font-size:11px}
+.result li{margin:4px 0}
+.checks{list-style:none;padding-left:0!important}
+.checks li::before{content:"✓ ";color:var(--green);font-weight:700}
+.checks li.bad::before{content:"✗ ";color:var(--red)}
+details summary{cursor:pointer;font-size:11px;color:var(--muted);margin-top:14px}
+pre{overflow:auto;max-height:300px;font-size:10.5px;background:#f6f7f8;padding:10px;border-radius:6px}
+.err{color:var(--red);white-space:pre-wrap}
+.empty-state{max-width:560px;margin:40px auto;text-align:center;padding:42px 30px;border:1.5px dashed #d5d9dd;border-radius:12px;background:#fff}
+.empty-state.over{border-color:#24282d;background:#f8f9f9}
+.empty-state .placeholder-icon{font-size:40px}
+.empty-state h2{font-size:16px;margin:0 0 6px}
+.empty-state p{font-size:12px;color:var(--muted);margin:0 0 18px}
+.empty-state .credit{font-size:10px;color:#a0a6ad;margin-top:14px}
+.toast{position:fixed;bottom:84px;right:25px;background:#252a2f;color:white;padding:11px 16px;border-radius:7px;font-size:11px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:10}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* ---------- proof sheet ---------- */
+.proof-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:start;margin-top:16px}
+.proof-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.proof-tools select{border:1px solid var(--line);border-radius:6px;background:#fff;padding:8px 10px;font:11px Inter,sans-serif;color:#555d65}
+.proof-tools label{font-size:11px;color:#555d65;display:flex;gap:5px;align-items:center}
+.proof-marks{display:flex;gap:5px;flex-wrap:wrap}
+.proof-marks button{border:1px solid var(--line);background:#fff;border-radius:6px;min-width:38px;height:34px;font-size:18px;cursor:pointer;color:#202328}
+.proof-marks button.on{background:#202328;color:#fff;border-color:#202328}
+.proof-grid{display:flex;flex-wrap:wrap;gap:6px;padding:16px;min-height:200px}
+.pcell{border:1px solid transparent;border-radius:6px;background:#fafbfb;padding:4px 4px 2px;cursor:pointer;text-align:center}
+.pcell:hover{border-color:#d5d9dd}
+.pcell.sel{border-color:#202328;background:#fff;box-shadow:0 0 0 1px #202328}
+.pcell svg{display:block;height:var(--ph,84px);width:calc(var(--ph,84px) * 1.3 / 1.62);overflow:visible}
+.pcell svg .b{fill:#202328}.pcell svg .m1{fill:var(--green)}.pcell svg .m0{fill:var(--amber)}.pcell svg .m2{fill:var(--blue)}
+.pcell small{display:block;font-size:9px;color:#969da5;margin-top:2px}
+.pcell.rare{opacity:.55}.pcell.rare:hover,.pcell.rare.sel{opacity:1}
+.pdiv{flex-basis:100%;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#969da5;border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
+.proof-side{position:sticky;top:86px}
+.proof-side h3{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#969da5;margin:16px 0 8px}
+.proof-side h3:first-child{margin-top:0}
+.radio{display:flex;gap:6px;align-items:center;font-size:11px;margin:5px 0;color:#3c4249}
+.pad{display:grid;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,34px);gap:5px;margin:10px 0}
+.pad button{border:1px solid var(--line);background:#fff;border-radius:6px;font-size:15px;cursor:pointer}
+.pad button:hover{background:#202328;color:#fff}
+.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}
+.rules{list-style:none;padding:0;margin:0;font-size:11px}
+.rules li{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid #f0f1f2}
+.rules li button{border:0;background:none;color:#969da5;cursor:pointer;font-size:14px}
+.rules li button:hover{color:var(--red)}
+.legend-dots{display:flex;gap:14px;font-size:10px;color:#69717b;flex-wrap:wrap}
+.legend-dots i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
+#printArea{display:none}
+@media print{
+  body{background:#fff}
+  .app,#toast,.sticky-action{display:none!important}
+  #printArea{display:block;font:10px Inter,sans-serif;color:#202328}
+  #printArea h1{font-size:14px;margin:0 0 4px}
+  #printArea h2{font-size:12px;margin:14px 0 6px;break-after:avoid}
+  #printArea .proof-grid{padding:0;gap:4px}
+  #printArea .pcell{background:none;border:1px solid #eee;break-inside:avoid}
+  #printArea .pcell svg{height:56px}
+  .print-mark{break-before:page}.print-mark:first-of-type{break-before:auto}
+}
+@media(max-width:900px){.proof-layout{grid-template-columns:1fr}.proof-side{position:static}.sidebar{width:190px}.sticky-action{left:190px}.content{padding:25px 20px 110px}.topbar{padding:0 20px}.glyph-layout{grid-template-columns:1fr}.inspector{position:static}.overview-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="brandmark">◌</span><span>КОМБ-АКЦЕНТЫ<small>NNICK’S TOOLS</small></span></div>
+    <div class="font-card"><div class="font-icon">Aa</div><div class="font-meta"><b id="fontName">Шрифт не открыт</b><small id="fontMeta">Загружаю Python…</small></div><span class="status-dot" id="fontDot"></span></div>
+    <div class="font-list" id="fontList"></div>
+    <nav>
+      <button class="nav-item active" data-view="overview"><span>◫</span> Обзор</button>
+      <button class="nav-item" data-view="glyphs"><span>▦</span> Метки <i id="navMarks"></i></button>
+      <button class="nav-item" data-view="anchors"><span>⚓</span> Якоря <i class="amber" id="navAnchors"></i></button>
+      <button class="nav-item" data-view="proof"><span>▤</span> Лист <i class="blue" id="navProof"></i></button>
+      <button class="nav-item" data-view="preview"><span>◉</span> Превью</button>
+      <button class="nav-item" data-view="export"><span>⇧</span> Экспорт</button>
+    </nav>
+    <div class="sidebar-bottom"><div class="mini-label">Сессия</div><div class="workspace-name" id="engine">combs</div><small>Шрифт не покидает компьютер: всё считается в браузере</small></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><span class="crumb">Шрифт</span><span class="slash">/</span><b id="pageTitle">Обзор</b></div><div class="top-actions"><span class="saved" id="saved">● Исходный файл не меняется</span><label class="btn btn-dark upload-label">＋ Открыть шрифт<input id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2" multiple></label></div></header>
+    <section class="content">
+      <div class="page-head"><div><div class="eyebrow" id="eyebrow">Разбор шрифта</div><h1 id="heading">Обзор</h1><p id="subheading">Какие комбинируемые метки можно добавить из контуров самого шрифта.</p></div><div class="font-pill"><span class="dot" id="pillDot"></span><span id="headFont">шрифт не открыт</span></div></div>
+
+      <div id="empty" class="empty-state"><div class="placeholder-icon">◌́</div><h2>Открой шрифты</h2><p>Перетащи один или несколько файлов сюда или нажми «Открыть шрифт». TTF, OTF, WOFF, WOFF2, вариативные TTF.</p><div class="err" id="err"></div></div>
+
+      <div id="view-overview" class="view hidden">
+        <div class="stats" id="stats"></div>
+        <div class="overview-grid">
+          <article class="panel"><div class="panel-head"><div><h2>Покрытие каталога меток</h2><p>Комбинируемые метки U+0300…, которые знает инструмент</p></div><span class="tag tag-green" id="covTag"></span></div><div class="progress" id="covBar"></div><div class="progress-legend" id="covLegend"></div><div class="coverage-bottom" id="covBottom"></div></article>
+          <article class="panel"><div class="panel-head"><div><h2>Что требует внимания</h2><p>Следующие шаги</p></div></div><div class="issue-list" id="issues"></div></article>
+        </div>
+        <article class="panel next-panel"><div><span class="eyebrow">Рекомендуемое действие</span><h2 id="nextTitle"></h2><p id="nextText"></p></div><button class="btn btn-dark" data-goto="glyphs">Посмотреть метки <span>→</span></button></article>
+      </div>
+
+      <div id="view-glyphs" class="view hidden">
+        <div class="presets" id="presets"></div>
+        <div class="preset-about" id="presetAbout"></div>
+        <div class="toolbar"><div class="tabs" id="tabs"></div><div class="tools"><input id="search" placeholder="⌕  Поиск: имя, U+, знак"><select id="zone"><option value="">Везде</option><option value="top">Над буквой</option><option value="bottom">Под буквой</option><option value="other">Огонэк, рог</option></select><button class="btn btn-quiet" id="selectAll">Выбрать все</button></div></div>
+        <div class="glyph-layout">
+          <div class="panel glyph-panel"><div class="glyph-panel-head"><div><h2 id="glyphTitle"></h2><p id="resultCount"></p></div><span class="mini-label">Порядок Юникода</span></div><div id="glyphGrid" class="glyph-grid"></div><div class="grid-footer"><span class="legend"><span><i class="s-as_is"></i>как есть</span><span><i class="s-attach"></i>прикрепить / докрепить</span><span><i class="s-modified"></i>с изменением</span><span><i class="s-present"></i>уже есть</span><span><i class="s-none"></i>нечем</span></span><span><span id="selectedCount"></span> · <button class="text-button" id="clearSelection">Снять выбор</button></span></div></div>
+          <aside class="panel inspector" id="inspector"></aside>
+        </div>
+      </div>
+
+      <div id="view-anchors" class="view hidden">
+        <article class="panel placeholder-panel" id="anchorsPanel" style="max-width:none"><div class="panel-head"><div><h2>Якоря выбранных меток <button class="help-btn" id="anchorsHelp" title="Что значат числа" aria-expanded="false">?</button></h2><p class="hd">«По образцу» — если в шрифте есть готовая буква с этой меткой (например, À для grave), положение снято с неё.<br>«По расчёту» — готовой буквы нет (b̀, ѐ, D̀…), положение посчитано по форме буквы и по тому, как шрифт ставит метки на похожие буквы, их стоит посмотреть в превью.</p></div><div style="display:flex;gap:8px"><button class="btn" data-goto="proof">Лист букв</button><button class="btn btn-dark" data-goto="preview">Открыть превью →</button></div></div>
+        <div class="placeholder-row"><span>Метки над <b id="tallLetters">b d h k l</b> <small>(если готовой буквы нет)</small></span><select class="tallSel"><option value="center">по центру буквы, как Brill</option><option value="stem">над стойкой, как SF</option></select></div><div id="anchorSummary"></div><div id="anchorTable"></div><div id="warnings"></div></article>
+      </div>
+
+      <div id="view-proof" class="view hidden">
+        <article class="panel" id="proofPanel">
+          <div class="panel-head"><div><h2>Буквы × метка <button class="help-btn" id="proofHelp" title="Как читать лист и сдвигать" aria-expanded="false">?</button></h2>
+            <p class="hd">Цвет метки: <b class="green">зелёный</b> — положение снято с готовой буквы шрифта, <b class="amber">оранжевый</b> — посчитано, <b style="color:var(--blue)">синий</b> — посчитано и сдвинуто вручную.<br>Щёлкни буквы, чтобы выделить их, и двигай стрелками справа или с клавиатуры (Shift — по 1 единице). Сдвиг можно применить к выделенным буквам или ко всей группе из фильтра, к одной метке или ко всем. Зелёные положения не сдвигаются: они повторяют готовые буквы шрифта.</p></div>
+            <div style="display:flex;gap:8px;flex-shrink:0"><button class="btn" id="proofPrint">Печать / PDF</button></div></div>
+          <div class="proof-tools"><div class="proof-marks" id="proofMarks"></div></div>
+          <div class="proof-tools">
+            <select id="proofGroup"><option value="all">Все буквы</option><option value="lower">Строчные</option><option value="upper">Прописные</option><option value="tall">Строчные с выносным</option><option value="latn">Латиница</option><option value="cyrl">Кириллица</option><option value="grek">Греческий</option></select>
+            <label><input type="checkbox" id="proofEst"> только посчитанные</label>
+            <label title="Есть готовая буква в Юникоде (á, ǹ) или сочетание пишется в языке разложенным (а́ — ударение, ą́ — литовский)"><input type="checkbox" id="proofLang"> только встречающиеся в языках</label>
+            <select id="proofSize"><option value="64">мелко</option><option value="84" selected>средне</option><option value="120">крупно</option></select>
+            <span class="legend-dots" style="margin-left:auto"><span><i style="background:var(--green)"></i>по образцу</span><span><i style="background:var(--amber)"></i>по расчёту</span><span><i style="background:var(--blue)"></i>сдвинуто</span></span>
+          </div>
+        </article>
+        <div class="proof-layout">
+          <div class="panel" style="padding:0"><div class="proof-grid" id="proofGrid"></div></div>
+          <aside class="panel proof-side">
+            <h3>Сдвиг</h3>
+            <label class="radio"><input type="radio" name="ptarget" value="sel" checked> <span id="pTargetSel">выделенные буквы (0)</span></label>
+            <label class="radio"><input type="radio" name="ptarget" value="group"> <span id="pTargetGroup">все буквы в фильтре</span></label>
+            <label class="radio"><input type="radio" name="pmark" value="one" checked> <span id="pMarkOne">только эта метка</span></label>
+            <label class="radio"><input type="radio" name="pmark" value="all"> все выбранные метки</label>
+            <div class="pad"><button class="up" data-d="0,1" title="вверх">↑</button><button class="left" data-d="-1,0" title="влево">←</button><button class="down" data-d="0,-1" title="вниз">↓</button><button class="right" data-d="1,0" title="вправо">→</button></div>
+            <label class="radio">шаг <select id="pStep"><option>1</option><option>5</option><option selected>10</option><option>20</option><option>50</option></select> ед.</label>
+            <button class="text-button" id="pClearSel" style="margin-top:6px">Снять выделение</button>
+            <h3>Правила</h3>
+            <ul class="rules" id="rules"></ul>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="rulesSave">Сохранить</button><label class="btn" style="cursor:pointer">Загрузить<input type="file" id="rulesLoad" accept=".json" hidden></label><button class="btn" id="rulesClear">Сбросить</button></div>
+            <p class="hint" style="margin-top:10px">Сдвиги попадают в экспорт. Файл можно применить к другим начертаниям или в терминале: <code>--adjust</code>.</p>
+          </aside>
+        </div>
+      </div>
+
+      <div id="view-preview" class="view hidden">
+        <article class="panel preview-work"><div class="panel-head"><div><h2>Превью набора</h2><p>Строка набирается шрифтом, собранным в памяти с выбранными метками, — ещё до скачивания.</p></div><span class="tag tag-gray" id="previewTag">не собрано</span></div>
+          <div class="specimen empty" id="specimen">Нажми «Собрать и показать».</div>
+          <div class="preview-controls"><label>Тестовая строка<input id="testString"></label><button class="btn btn-quiet" id="decompose" title="Разложить готовые буквы на букву и метку">Разложить</button><button class="btn btn-dark" id="applyString">Собрать и показать</button></div>
+          <div class="samples" id="samples"></div>
+        </article>
+      </div>
+
+      <div id="view-export" class="view hidden">
+        <article class="panel export-panel"><div class="placeholder-icon">⇧</div><h2>Экспорт шрифта</h2><p>Метки добавляются в копию: исходный файл не меняется. После сборки файл перечитывается и сверяется с исходником; если сверка нашла расхождения, он не скачивается сам.</p>
+          <div class="export-row"><span>Формат</span><b id="exFormat">как исходник</b></div>
+          <div class="export-row"><span>Меток к добавлению</span><b id="exCount"></b></div>
+          <div class="export-row"><span>Свой источник формы</span><b id="exChoices"></b></div>
+          <div class="export-row"><span>Кернинг через метки <small style="color:var(--muted)">(Á V кернится как A V; меняет кернинг шрифта)</small></span><label><input type="checkbox" id="kernmarks"> включить</label></div>
+          <div class="export-row"><span>Обновить версию <small style="color:var(--muted)">(+0.001 к версии шрифта: head и «Version …» в именах)</small></span><label><input type="checkbox" id="bumpver"> +0.001</label></div>
+          <div class="export-row"><span>Метки над b d h k l <small style="color:var(--muted)">(если готовой буквы нет)</small></span><select class="tallSel"><option value="center">по центру буквы, как Brill</option><option value="stem">над стойкой, как SF</option></select></div>
+          <div class="export-row"><span>Имя файла <small style="color:var(--muted)">(имя шрифта внутри не меняется)</small></span><label><input type="checkbox" id="addSuffix"> добавить _comb</label></div>
+          <div class="export-row" id="allRow" hidden><span>Все открытые шрифты <b id="allCount"></b> <small style="color:var(--muted)">(архив .zip с отчётом; шрифт, не прошедший сверку, в архив не попадает)</small></span><label><input type="checkbox" id="sameSel" checked> тот же выбор меток и сдвиги для всех</label></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-dark" id="exportBtn" disabled>Собрать и скачать</button><button class="btn" id="exportAll" hidden>Собрать все → zip</button></div>
+          <div class="result" id="result"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="sticky-action" id="sticky" hidden><div><b id="actionCount"></b><small id="actionSub"></small></div><button class="btn btn-dark" id="toExport">К экспорту <span>→</span></button></div>
+<div id="toast" class="toast"></div>
+
+<script type="text/x-python" id="core">/*CORE*/</script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pyodide.js"></script>
+<script>
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2400); }
+const tick = () => new Promise((r) => setTimeout(r, 30));
+const plural = (n, a, b, c) => (n % 10 === 1 && n % 100 !== 11) ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? b : c;
+
+const ADDABLE = ["as_is", "attach", "extend", "modified"];
+const LABEL = { as_is: "как есть", attach: "прикрепить", extend: "докрепить", modified: "с изменением", present: "уже есть", none: "нечем" };
+const TAGCLS = { as_is: "tag-green", attach: "tag-blue", extend: "tag-blue", modified: "tag-amber", present: "tag-gray", none: "tag-gray" };
+const ZONE = { top: "Над буквой", bottom: "Под буквой", ogonek: "Огонэк, справа снизу", horn: "Рог, справа сверху" };
+const VIEWS = {
+  overview: ["Обзор", "Разбор шрифта", "Какие комбинируемые метки можно добавить из контуров самого шрифта."],
+  glyphs: ["Метки", "Набор меток", "Выбери метки и источник формы. Пресет расставляет галочки, их можно поправить."],
+  anchors: ["Якоря", "Позиционирование", "Где измерены, а где оценены точки крепления меток к буквам."],
+  proof: ["Лист", "Все буквы × метки", "Где встаёт каждая метка на каждой букве. Посчитанные положения можно сдвинуть вручную."],
+  preview: ["Превью", "Проверка набором", "Своя строка, набранная собранным шрифтом."],
+  export: ["Экспорт", "Сборка", "Копия шрифта с метками, обновлёнными таблицами и сверкой."],
+};
+
+let py, rep, fontBytes, fontName, view = "overview";
+let selected = new Set(), choices = {}, current = null, filter = "add", preset = localStorage.getItem("combs-preset") || "as_is";
+let built = null;
+
+const pyReady = (async () => {
+  if ($("#core").textContent.trim() === "/*" + "CORE*/") throw new Error("Это заготовка страницы. Открой combs-alt.html (её собирает ./combs.sh).");
+  py = await loadPyodide();
+  await py.loadPackage(["fonttools", "brotli"]);
+  py.FS.writeFile("/combs.py", $("#core").textContent);
+  py.runPython("import sys; sys.path.insert(0, '/'); import combs");
+  $("#engine").textContent = "combs " + py.runPython("combs.VERSION");
+  $("#fontMeta").textContent = "Готово: открой шрифт";
+})().catch((e) => { $("#fontMeta").textContent = "Python не загрузился"; $("#err").textContent = e.message.startsWith("Это заготовка") ? e.message : "Не удалось загрузить Python: " + e.message + "\nНужен интернет при первом открытии."; });
+
+/* ---------- navigation ---------- */
+function navigate(v) {
+  if (!rep && v !== "overview") { toast("Сначала открой шрифт"); return; }
+  view = v;
+  $$(".view").forEach((x) => x.classList.add("hidden"));
+  if (rep) $("#view-" + v).classList.remove("hidden");
+  $$(".nav-item").forEach((x) => x.classList.toggle("active", x.dataset.view === v));
+  const [t, eb, sub] = VIEWS[v];
+  $("#pageTitle").textContent = t; $("#heading").textContent = t; $("#eyebrow").textContent = eb; $("#subheading").textContent = sub;
+  if (repDirty && v !== "proof") refreshReport();
+  if (v === "anchors") renderAnchors();
+  if (v === "proof") openProof();
+  if (v === "preview" && !$("#specimen").style.fontFamily) renderLive("");
+  if (v === "export") renderExport();
+  window.scrollTo(0, 0);
+}
+$$(".nav-item").forEach((b) => b.onclick = () => navigate(b.dataset.view));
+document.addEventListener("click", (e) => { const g = e.target.closest("[data-goto]"); if (g) { if (g.dataset.filter) { filter = g.dataset.filter; } navigate(g.dataset.goto); if (g.dataset.goto === "glyphs") renderGrid(); } });
+$("#toExport").onclick = () => navigate("export");
+
+/* ---------- open ---------- */
+$("#fontFile").onchange = (e) => { addFiles([...e.target.files]); e.target.value = ""; };
+document.addEventListener("dragover", (e) => { e.preventDefault(); $("#empty").classList.add("over"); });
+document.addEventListener("dragleave", (e) => { if (!e.relatedTarget) $("#empty").classList.remove("over"); });
+document.addEventListener("drop", (e) => { e.preventDefault(); $("#empty").classList.remove("over"); addFiles([...e.dataTransfer.files]); });
+
+function pyError(e) { const m = String(e.message || e).trim().split("\n").filter(Boolean); return (m[m.length - 1] || "").replace(/^\w+(Error|Unsupported): /, ""); }
+
+/* ---------- several fonts: each keeps its own analysis, selection, sources, shifts and proof ---------- */
+const fonts = []; let cur = -1;
+const MIME = { ttf: "font/ttf", otf: "font/otf", woff: "font/woff", woff2: "font/woff2" };
+const extOf = (n) => (n.match(/\.([^.]+)$/) || [, "ttf"])[1].toLowerCase();
+function analyzeFont(bytes) {
+  py.globals.set("TALL", tall); py.globals.set("ADJ", "[]"); py.globals.set("DATA", bytes);
+  return JSON.parse(py.runPython("combs.analyze_json(bytes(DATA.to_py()), TALL, ADJ)"));
+}
+async function addFiles(files) {
+  await pyReady;
+  const first = fonts.length, bad = [];
+  for (const f of files) {
+    toast("Разбираю " + f.name + "…"); await tick();
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    try { fonts.push({ name: f.name, bytes, rep: analyzeFont(bytes), fresh: true }); }
+    catch (e) { bad.push(f.name + ": " + pyError(e)); }
+  }
+  $("#err").textContent = bad.join("\n");
+  if (fonts.length > first) activate(first);
+  if (bad.length) toast(bad.length === 1 ? "Не подходит: " + bad[0] : "Не подошли " + bad.length + " файла — список на первой странице");
+  else if (files.length > 1) toast("Открыто шрифтов: " + (fonts.length - first));
+}
+function stash() {
+  if (cur < 0 || !fonts[cur]) return;
+  Object.assign(fonts[cur], { rep, selected: new Set(selected), choices: { ...choices }, adjust: adjust.map((r) => ({ ...r })),
+    built, proof, proofDirty, repDirty, fresh: false });
+}
+function activate(i) {
+  stash();
+  cur = i; const f = fonts[i];
+  rep = f.rep; fontBytes = f.bytes; fontName = f.name;
+  selected = new Set(f.selected || []); choices = { ...(f.choices || {}) }; adjust = (f.adjust || []).map((r) => ({ ...r }));
+  built = f.built || null; proof = f.proof || null; proofDirty = f.proofDirty ?? true; repDirty = f.repDirty || false; proofSel.clear();
+  if (rep.tall !== tall) { built = null; proofDirty = true; try { py.globals.set("DATA", fontBytes); py.globals.set("TALL", tall); py.globals.set("ADJ", JSON.stringify(adjust)); rep = JSON.parse(py.runPython("combs.analyze_json(bytes(DATA.to_py()), TALL, ADJ)")); } catch (e) { toast(pyError(e)); } }
+  $("#empty").style.display = "none";
+  $("#fontName").textContent = rep.font.name; $("#headFont").textContent = rep.font.name;
+  $("#fontMeta").textContent = `${extOf(f.name).toUpperCase()} · ${rep.font.glyphs} знаков · ${rep.font.upm} UPM${rep.font.hinted ? " · хинты" : ""}`;
+  $("#fontDot").classList.add("on"); $("#pillDot").classList.add("on");
+  $("#exFormat").textContent = { ttf: "TrueType (.ttf)", otf: "OpenType (.otf)", woff: "WOFF (.woff)", woff2: "WOFF2 (.woff2)" }[extOf(f.name)] + " — как исходник";
+  current = (rep.items.find((it) => ADDABLE.includes(it.status)) || rep.items[0]).cp;
+  filter = rep.items.some((it) => it.status === "as_is" || it.status === "attach" || it.status === "extend") ? "add" : "all";
+  $("#result").innerHTML = ""; $("#samples").innerHTML = "";
+  $("#specimen").className = "specimen empty"; $("#specimen").textContent = "Нажми «Собрать и показать»."; $("#previewTag").textContent = "не собрано";
+  $("#testString").value = defaultTest();
+  renderPresets();
+  if (f.fresh) { applyPreset(preset, true); f.fresh = false; } else changed();
+  $("#sticky").hidden = false;
+  $("#tallLetters").textContent = rep.tall_letters.split("").join(" ");
+  renderFontList();
+  navigate(view && view !== "overview" && fonts.length > 1 ? view : "overview");
+}
+function renderFontList() {
+  const many = fonts.length > 1;
+  $("#fontList").innerHTML = many ? fonts.map((f, i) => `<div class="fl${i === cur ? " on" : ""}" data-i="${i}" title="${esc(f.name)}"><span>${esc(f.rep.font.name)}<br><small>${esc(f.name)}</small></span><button data-x="${i}" title="Убрать из списка">×</button></div>`).join("") : "";
+  $$("#fontList .fl").forEach((el) => { el.onclick = (e) => { if (e.target.dataset.x !== undefined) return; const i = +el.dataset.i; if (i !== cur) activate(i); }; });
+  $$("#fontList button").forEach((b) => { b.onclick = () => removeFont(+b.dataset.x); });
+  $("#allRow").hidden = !many; $("#exportAll").hidden = !many; $("#allCount").textContent = many ? "(" + fonts.length + ")" : "";
+}
+function removeFont(i) {
+  stash();
+  fonts.splice(i, 1);
+  if (!fonts.length) { location.reload(); return; }
+  cur = -1;
+  activate(Math.min(i, fonts.length - 1));
+}
+function buildFor(f, sel, ch, adj) {
+  py.globals.set("DATA", f.bytes); py.globals.set("SEL", JSON.stringify(sel)); py.globals.set("CH", JSON.stringify(ch));
+  py.globals.set("KM", $("#kernmarks").checked); py.globals.set("BV", $("#bumpver").checked); py.globals.set("TALL", tall); py.globals.set("ADJ", JSON.stringify(adj));
+  const res = py.runPython("import json\nr = combs.build_json(bytes(DATA.to_py()), json.loads(SEL), bool(KM), json.loads(CH), bool(BV), str(TALL), ADJ)\nr");
+  const pair = res.toJs(); res.destroy();
+  return { out: pair[0], info: JSON.parse(pair[1]) };
+}
+$("#exportAll").onclick = async () => {
+  stash();
+  const same = $("#sameSel").checked, baseSel = [...selected], baseAdj = adjust;
+  const names = [], blobs = [], lines = [];
+  $("#exportAll").disabled = true;
+  for (const f of fonts) {
+    toast("Собираю " + f.name + "…"); await tick();
+    const ok = new Set(f.rep.items.filter((it) => ADDABLE.includes(it.status)).map((it) => it.cp));
+    const sel = same ? baseSel.filter((cp) => ok.has(cp)) : [...(f.selected || [])];
+    lines.push("== " + f.name + " — " + f.rep.font.name);
+    if (!sel.length) { lines.push("   пропущен: нечего добавлять"); continue; }
+    try {
+      const { out, info } = buildFor(f, sel, f.choices || {}, same ? baseAdj : (f.adjust || []));
+      lines.push("   меток: " + sel.length + ", знаков добавлено: " + info.new_glyphs.length + (info.verify.ok ? ", сверка ✓" : ", СВЕРКА НЕ ПРОЙДЕНА — файл не в архиве"));
+      info.log.forEach((l) => lines.push("   · " + l));
+      info.verify.checks.forEach((c) => lines.push("   " + (c.ok ? "✓ " : "✗ ") + c.text));
+      if (info.verify.ok) { names.push(withSuffix(f.name)); blobs.push(out); }
+    } catch (e) { lines.push("   ошибка: " + pyError(e)); }
+  }
+  py.globals.set("ZN", JSON.stringify(names)); py.globals.set("ZB", blobs); py.globals.set("ZR", lines.join("\n") + "\n");
+  const z = py.runPython("import zipfile, io, json\nb = io.BytesIO()\nz = zipfile.ZipFile(b, 'w', zipfile.ZIP_DEFLATED)\nfor n, d in zip(json.loads(ZN), ZB):\n    z.writestr(n, bytes(d.to_py()))\nz.writestr('combs-report.txt', ZR)\nz.close()\nb.getvalue()");
+  const zb = z.toJs(); z.destroy();
+  const pre = fonts.map((f) => f.rep.font.name).reduce((a, b) => { let k = 0; while (k < a.length && a[k] === b[k]) k++; return a.slice(0, k); }).trim().replace(/[^\p{L}\p{N} _-]+/gu, "").replace(/\s+/g, "-") || "fonts";
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([zb], { type: "application/zip" })); a.download = pre + "-combs.zip"; a.click();
+  $("#result").innerHTML = `<div class="export-row" style="margin-top:16px"><span><b class="green">Архив собран.</b> В архиве шрифтов: ${names.length} из ${fonts.length}${names.length < fonts.length ? " — остальные смотри в отчёте" : ""}.</span></div><details open><summary>Отчёт</summary><pre>${esc(lines.join("\n"))}</pre></details>`;
+  toast("Архив скачан: " + names.length + " из " + fonts.length);
+  $("#exportAll").disabled = false;
+};
+
+/* ---------- counts ---------- */
+const cnt = (sts) => rep.items.filter((i) => sts.includes(i.status)).length;
+function anchorTotals() { let ex = 0, es = 0; for (const i of rep.items) if (selected.has(i.cp) && i.anchors) { ex += i.anchors.exact; es += i.anchors.estimated; } return [ex, es]; }
+// marks with no measured anchor at all: placed only by estimate, the ones worth a look in the preview
+const unmeasured = () => rep.items.filter((i) => selected.has(i.cp) && i.anchors && !i.anchors.exact);
+
+/* ---------- stacks & live samples ---------- */
+// mark over mark (mkmk): measured where the font already stacks the pair (ấ = â + ́), estimated otherwise
+function stackInfo(i) {
+  if (!i.stack) return null;
+  const same = rep.items.filter((j) => selected.has(j.cp) && j.zone === i.zone && j.stack);
+  const m = same.filter((j) => i.stack.includes(j.cp)).length;
+  return { exact: m, estimated: same.length - m };
+}
+function stackTotals() {
+  let e = 0, x = 0;
+  rep.items.filter((i) => selected.has(i.cp)).forEach((i) => { const s = stackInfo(i); if (s) { e += s.exact; x += s.estimated; } });
+  return { exact: e, estimated: x };
+}
+// letter + mark pairs the font has no ready-made letter for: nothing to compare them with, so the eye checks them
+function liveList() { return rep.items.filter((i) => selected.has(i.cp) && i.live); }
+function liveCount() { return liveList().reduce((n, i) => n + i.live.split(" ").filter(Boolean).length, 0); }
+
+/* ---------- overview ---------- */
+function renderOverview() {
+  const total = rep.items.length, present = cnt(["present"]), att = cnt(["attach"]), ext = cnt(["extend"]), asis = cnt(["as_is"]), mod = cnt(["modified"]), none = cnt(["none"]);
+  const um = unmeasured().length;
+  $("#stats").innerHTML = [
+    ["Метки в каталоге", total, "", "U+0300… которые знает инструмент"],
+    ["Уже есть", present + att + ext, "green", att || ext ? [att ? `${att} без якорей` : "", ext ? `${ext} крепятся не ко всем буквам` : ""].filter(Boolean).join(", ") : "в шрифте, не трогаются"],
+    ["Можно добавить", asis + att + ext, "red", mod ? `как есть; ещё ${mod} — с изменением` : "из контуров шрифта как есть"],
+    ["Якоря на проверку", um, "amber", selected.size ? (um ? "меток стоят только по оценке" : "у всех меток якоря измерены") : "отметь метки"],
+  ].map(([t, n, c, s]) => `<article class="stat-card"><span>${t}</span><strong class="${c}">${n}</strong><small>${s}</small></article>`).join("");
+  const sel = selected.size, base = present, after = Math.min(total, present + sel);
+  $("#covTag").textContent = Math.round(after / total * 100) + "% после экспорта";
+  $("#covBar").innerHTML = `<span class="p1" style="width:${base / total * 100}%"></span><span class="p2" style="width:${sel / total * 100}%"></span>`;
+  $("#covLegend").innerHTML = `<span><i class="legend-green"></i>${present} уже есть</span><span><i class="legend-light"></i>${sel} будут добавлены</span><span><i class="legend-gray"></i>${total - present - sel} останутся без меток</span>`;
+  $("#covBottom").innerHTML = `<div><b>${total}</b><small>Меток в каталоге</small></div><div><b>${asis + att + ext + mod}</b><small>Можно добавить</small></div><div><b>${none}</b><small>Нечем</small></div>`;
+  const issues = [];
+  if (asis) issues.push(["red-bg", "◌", "Нет комбинируемых меток", `${asis} можно взять из контуров шрифта как есть`, asis, "red", "glyphs", "add"]);
+  if (att) issues.push(["blue-bg", "⚓", "Метки без якорей", `${att} нарисованы, но ни к чему не крепятся`, att, "blue", "glyphs", "add"]);
+  if (ext) issues.push(["blue-bg", "⚓", "Метки крепятся не ко всем буквам", rep.items.filter((i) => i.status === "extend").map((i) => i.char).join(" ") + " — к остальным буквам добавятся якоря, старые крепления не меняются", ext, "blue", "glyphs", "add"]);
+  if (mod) issues.push(["amber-bg", "✎", "Только с изменением формы", `${mod} — из частей шрифта, по желанию`, mod, "amber", "glyphs", "modified"]);
+  if (um) issues.push(["amber-bg", "⚓", "Якоря только по оценке", unmeasured().map((i) => i.char).join(" ") + " — в шрифте нет готовых букв с ними", um, "amber", "anchors", ""]);
+  const notes = rep.items.filter((i) => i.note).length + rep.warnings.length;
+  if (notes) issues.push(["blue-bg", "!", "Заметки", "особые формы, слитые метки и пр.", notes, "", "anchors", ""]);
+  const lc = liveCount();
+  issues.push(["blue-bg", "Aa", "Непроверенные сочетания", lc ? "буква + метка, для которых в шрифте нет готовой буквы — проверь набором" : "собрать в памяти и посмотреть строку", lc || "", "", "preview", ""]);
+  $("#issues").innerHTML = issues.map(([bg, ic, t, s, n, c, go, f]) => `<button data-goto="${go}"${f ? ` data-filter="${f}"` : ""}><span class="issue-icon ${bg}">${ic}</span><span><b>${t}</b><small>${s}</small></span><strong class="${c}">${n}</strong><span>›</span></button>`).join("");
+  if (asis + att) { $("#nextTitle").textContent = "Дополни набор комбинируемых меток"; $("#nextText").textContent = "Метки берутся из готовых букв и пробельных акцентов шрифта, затем — проверка якорей и набора."; }
+  else if (mod) { $("#nextTitle").textContent = "Как есть добавить нечего"; $("#nextText").textContent = "Есть варианты с изменением формы из частей шрифта — посмотри, подходят ли."; }
+  else { $("#nextTitle").textContent = "Добавлять нечего"; $("#nextText").textContent = "Все метки каталога уже есть или в шрифте нет для них источника."; }
+}
+
+/* ---------- presets ---------- */
+function renderPresets() {
+  $("#presets").innerHTML = `<span class="mini-label" style="margin-right:6px">Пресет</span>` + rep.presets.map((p) => `<button class="chip" data-id="${p.id}">${esc(p.title)}</button>`).join("");
+  $$("#presets .chip").forEach((b) => b.onclick = () => applyPreset(b.dataset.id));
+}
+function applyPreset(id, quiet) {
+  preset = id; localStorage.setItem("combs-preset", id);
+  const p = rep.presets.find((x) => x.id === id) || rep.presets[0];
+  $$("#presets .chip").forEach((b) => b.classList.toggle("on", b.dataset.id === p.id));
+  selected = new Set();
+  for (const it of rep.items) {
+    const inP = p.marks === "all" || p.marks === "as_is" || p.marks.includes(it.cp);
+    if (inP && (it.status === "as_is" || it.status === "attach" || it.status === "extend" || (p.marks === "all" && it.status === "modified"))) selected.add(it.cp);
+  }
+  let about = p.about;
+  if (Array.isArray(p.marks)) {
+    const miss = p.marks.filter((cp) => { const it = rep.items.find((i) => i.cp === cp); return it && !["as_is", "attach", "extend", "present"].includes(it.status); });
+    if (miss.length) about += " Не берётся как есть: " + miss.map((cp) => "◌" + String.fromCodePoint(cp)).join(" ") + ".";
+  }
+  $("#presetAbout").textContent = about;
+  if (!quiet) toast("Пресет: " + p.title);
+  changed();
+}
+
+/* ---------- glyphs ---------- */
+const TABS = [["add", "Можно добавить", ["as_is", "attach", "extend"]], ["modified", "С изменением", ["modified"]], ["present", "Уже есть", ["present"]], ["none", "Нечем", ["none"]], ["all", "Все", null]];
+const TITLES = { add: "Метки, которых нет в шрифте", modified: "Только с изменением формы", present: "Метки, которые уже есть", none: "Нет источника в шрифте", all: "Все метки каталога" };
+function visible() {
+  const q = $("#search").value.trim().toLowerCase(), z = $("#zone").value, sts = TABS.find((t) => t[0] === filter)[2];
+  return rep.items.filter((i) => (!sts || sts.includes(i.status))
+    && (!z || (z === "other" ? ["ogonek", "horn"].includes(i.zone) : i.zone === z))
+    && (!q || i.name.includes(q) || i.hex.toLowerCase().includes(q.replace(/^u\+?/, "")) || i.char.includes(q) || (i.uname || "").toLowerCase().includes(q)));
+}
+function cellSvg(g) {
+  if (!g || !g.bbox) return `<svg viewBox="0 0 10 10"></svg>`;
+  const [x0, y0, x1, y1] = g.bbox, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const s = Math.max(rep.font.upm * 0.6, (x1 - x0) * 1.3, (y1 - y0) * 2.2);
+  return `<svg viewBox="${cx - s / 2} ${-cy - s * 0.27} ${s} ${s * 0.54}"><g transform="scale(1,-1)"><path d="${g.d}"/></g></svg>`;
+}
+function renderGrid() {
+  $("#tabs").innerHTML = TABS.map(([id, t, sts]) => `<button class="tab${filter === id ? " active" : ""}" data-filter="${id}">${t} <b>${sts ? cnt(sts) : rep.items.length}</b></button>`).join("");
+  $$("#tabs .tab").forEach((b) => b.onclick = () => { filter = b.dataset.filter; renderGrid(); });
+  const list = visible();
+  $("#glyphTitle").textContent = TITLES[filter];
+  $("#resultCount").textContent = `${list.length} ${plural(list.length, "метка", "метки", "меток")} · щелчок — подробности, квадратик — добавить`;
+  $("#glyphGrid").innerHTML = list.map((m) => {
+    const can = ADDABLE.includes(m.status), on = selected.has(m.cp);
+    return `<button class="glyph-cell${m.cp === current ? " current" : ""}${on ? " chosen" : ""}" data-cp="${m.cp}" title="${esc(m.uname)}">${can ? `<span class="check" data-chk>${on ? "✓" : ""}</span>` : ""}<i class="cell-status s-${m.status}"></i>${cellSvg(m.glyph)}<span class="gname">${m.char}&nbsp; ${m.name}</span><span class="unicode">U+${m.hex}</span></button>`;
+  }).join("") || '<p class="hint">Ничего не подходит под фильтр.</p>';
+  $$(".glyph-cell").forEach((el) => el.onclick = (e) => {
+    const cp = +el.dataset.cp;
+    if (e.target.closest("[data-chk]")) { toggle(cp); return; }
+    current = cp; renderGrid(); inspect();
+  });
+  const n = selected.size;
+  $("#selectedCount").textContent = `выбрано: ${n}`;
+}
+function toggle(cp) { selected.has(cp) ? selected.delete(cp) : selected.add(cp); changed(); }
+$("#search").oninput = renderGrid; $("#zone").onchange = renderGrid;
+$("#selectAll").onclick = () => { let k = 0; visible().forEach((m) => { if (ADDABLE.includes(m.status) && !selected.has(m.cp)) { selected.add(m.cp); k++; } }); changed(); toast(k ? `Добавлено в выбор: ${k}` : "Все видимые уже выбраны"); };
+$("#clearSelection").onclick = () => { selected.clear(); changed(); };
+
+function bigSvg(p) {
+  const h = p.asc - p.desc, pad = h * 0.08;
+  return `<svg viewBox="${-pad} ${-p.asc - pad} ${p.w + 2 * pad} ${h + 2 * pad}" preserveAspectRatio="xMidYMid meet"><g transform="scale(1,-1)">` + p.paths.map((x) => `<path class="${x.kind}" d="${x.d}"/>`).join("") + `</g></svg>`;
+}
+function inspect() {
+  const m = rep.items.find((x) => x.cp === current);
+  if (!m) { $("#inspector").innerHTML = ""; return; }
+  const can = ADDABLE.includes(m.status), sid = choices[m.cp] || "auto";
+  const src = (m.sources || []).find((s) => s.id === sid) || (m.sources || [])[0];
+  const st = src ? src.status : m.status, prev = src ? src.preview : m.preview;
+  let h = `<div class="inspector-head"><span class="mini-label">Метка</span><span class="tag ${TAGCLS[st]}">${LABEL[st]}</span></div>`;
+  h += `<div class="glyph-large">${prev ? bigSvg(prev) : cellSvg(m.glyph).replace("<path", '<path class="mark"')}</div>`;
+  h += `<h2>${m.char}&nbsp; ${m.name}</h2><div class="unicode">U+${m.hex} · ${esc(m.uname)}</div>`;
+  h += `<div class="inspector-section"><h3>Источник формы</h3>`;
+  if (m.sources && m.sources.length > 1) {
+    h += `<label class="field-label">Исходный знак<select id="sourceGlyph">${m.sources.map((s) => `<option value="${esc(s.id)}"${s.id === sid ? " selected" : ""}>${s.id === "auto" ? "автоматически" : esc(s.label.replace(/^знак /, ""))}</option>`).join("")}</select></label>`;
+    h += `<div class="hint">${esc(src.label)}${sid !== "auto" && m.variants.length ? ". Выбранный знак ставится везде, без " + esc(m.variants.join(" ")) : ""}</div>`;
+  } else h += `<div class="hint" style="font-size:10.5px;color:#4a5159">${esc(src ? src.label : (m.source || "—"))}</div>`;
+  h += `</div><div class="inspector-section"><h3>Свойства</h3>`;
+  h += `<div class="property"><span>Категория</span><b>Комбинируемая метка</b></div>`;
+  h += `<div class="property"><span>Положение</span><b>${ZONE[m.zone]}</b></div>`;
+  if (can) h += `<div class="property"><span>Ширина</span><b>${m.status === "attach" || m.status === "extend" ? "как в шрифте" : "0 ед."}</b></div>`;
+  if (m.variants.length && sid === "auto") h += `<div class="property"><span>Варианты</span><b>${esc(m.variants.join(" "))}</b></div>`;
+  if (m.anchors) h += `<div class="property"><span>Букв</span><b><span class="green">${m.anchors.exact} по образцу</span> · <span class="amber">${m.anchors.estimated} по расчёту</span></b></div>`;
+  h += `</div>`;
+  if (m.note) h += `<div class="note">${esc(m.note)}</div>`;
+  if (can) h += `<button class="btn ${selected.has(m.cp) ? "" : "btn-dark"} full" id="toggleOne">${selected.has(m.cp) ? "Убрать из экспорта" : "Добавить в экспорт"}</button>`;
+  $("#inspector").innerHTML = h;
+  const sg = $("#sourceGlyph"); if (sg) sg.onchange = () => { if (sg.value === "auto") delete choices[m.cp]; else choices[m.cp] = sg.value; if (!selected.has(m.cp)) selected.add(m.cp); changed(); toast("Источник: " + sg.options[sg.selectedIndex].text); };
+  const tb = $("#toggleOne"); if (tb) tb.onclick = () => toggle(m.cp);
+}
+
+/* ---------- anchors ---------- */
+function stackCell(i) {
+  const s = stackInfo(i);
+  if (!s) return `<small>не нужно</small>`;
+  const t = s.exact + s.estimated || 1;
+  return `<span class="green">${s.exact} по образцу</span> · <span class="amber">${s.estimated} по расчёту</span><div class="bar-mini"><span style="width:${s.exact / t * 100}%"></span><span style="width:${s.estimated / t * 100}%"></span></div>`;
+}
+document.getElementById("anchorsHelp").onclick = (e) => {
+  const on = document.getElementById("anchorsPanel").classList.toggle("show-help");
+  e.currentTarget.setAttribute("aria-expanded", on);
+};
+function renderAnchors() {
+  const sel = rep.items.filter((i) => selected.has(i.cp) && i.anchors);
+  const ex = sel.reduce((n, i) => n + i.anchors.exact, 0), es = sel.reduce((n, i) => n + i.anchors.estimated, 0), st = stackTotals();
+  const tag = (a, b) => b ? `<b class="tag tag-amber">${a} по образцу · ${b} по расчёту</b>` : `<b class="tag tag-green">${a} по образцу</b>`;
+  $("#anchorSummary").innerHTML = sel.length ? `<div class="placeholder-row"><span>Якоря на буквах <small class="hd">(top, bottom… — куда садится метка)</small></span>${tag(ex, es)}</div>
+    <div class="placeholder-row"><span>Якоря меток <small class="hd">(_top, _bottom… — точка самой метки)</small></span><b class="tag tag-green">у всех ${sel.length}</b></div>
+    <div class="placeholder-row"><span>Метка над меткой <small class="hd">(mkmk — пары меток, вторая ставится на первую: ấ = â + ́)</small></span>${st.exact + st.estimated ? tag(st.exact, st.estimated) : '<b class="tag tag-gray">не нужно</b>'}</div>` : "";
+  const rows = rep.items.filter((i) => selected.has(i.cp) && i.anchors);
+  $("#anchorTable").innerHTML = rows.length ? `<table class="anchor-table"><tr><th></th><th>Метка</th><th>Источник</th><th>На каких буквах</th><th>Метка над меткой</th><th>Заметки</th></tr>` + rows.map((i) => {
+    const t = i.anchors.exact + i.anchors.estimated || 1, src = ((i.sources || []).find((s) => s.id === (choices[i.cp] || "auto")) || {}).label || i.source;
+    return `<tr><td class="mk">${i.char}</td><td><b>${i.name}</b><br><small>U+${i.hex}</small></td><td>${esc(src)}</td><td><span class="green">${i.anchors.exact} по образцу</span> · <span class="amber">${i.anchors.estimated} по расчёту</span><div class="bar-mini"><span style="width:${i.anchors.exact / t * 100}%"></span><span style="width:${i.anchors.estimated / t * 100}%"></span></div></td><td>${stackCell(i)}</td><td><small>${esc(i.note || "")}</small></td></tr>`;
+  }).join("") + `</table>` : `<p class="hint" style="margin-top:16px">Не выбрано ни одной метки.</p>`;
+  $("#warnings").innerHTML = rep.warnings.map((w) => `<p class="note">${esc(w)}</p>`).join("");
+}
+
+/* ---------- preview ---------- */
+function defaultTest() {
+  const top = rep.items.filter((i) => ADDABLE.includes(i.status) && i.zone === "top").slice(0, 6).map((i) => String.fromCodePoint(i.cp));
+  const below = rep.items.filter((i) => ADDABLE.includes(i.status) && i.zone === "bottom").slice(0, 2).map((i) => String.fromCodePoint(i.cp));
+  return [...top.flatMap((m) => ["n" + m, "H" + m]), ...below.map((m) => "b" + m)].join(" ");
+}
+async function buildNow() {
+  const key = JSON.stringify([[...selected].sort(), choices, $("#kernmarks").checked, $("#bumpver").checked, tall, adjust]);
+  if (built && built.key === key) return built;
+  py.globals.set("TALL", tall); py.globals.set("ADJ", JSON.stringify(adjust)); py.globals.set("DATA", fontBytes); py.globals.set("SEL", JSON.stringify([...selected])); py.globals.set("CH", JSON.stringify(choices)); py.globals.set("KM", $("#kernmarks").checked); py.globals.set("BV", $("#bumpver").checked);
+  const res = py.runPython("import json\nr = combs.build_json(bytes(DATA.to_py()), json.loads(SEL), bool(KM), json.loads(CH), bool(BV), str(TALL), ADJ)\nr");
+  const pair = res.toJs(); res.destroy();
+  const out = pair[0], info = JSON.parse(pair[1]);
+  const fam = "combs-" + Math.random().toString(36).slice(2, 8);
+  const ff = new FontFace(fam, out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength));
+  await ff.load(); document.fonts.add(ff);
+  return (built = { key, out, info, fam });
+}
+function renderLive(fam) {
+  const rows = liveList();
+  $("#samples").innerHTML = rows.length ? `<div class="mini-label" style="margin-bottom:6px">Сочетания без готовых букв в шрифте · ${liveCount()}${fam ? "" : " · сейчас системным шрифтом, после сборки — этим"}</div>` + rows.map((i) => `<div class="sample-row"><span>U+${i.hex}</span><span${fam ? ` style="font-family:${fam}"` : ""}>${esc(i.live)}</span></div>`).join("") : "";
+}
+$("#decompose").onclick = () => { $("#testString").value = $("#testString").value.normalize("NFD"); toast("Разложено: буква + метка"); };
+$("#applyString").onclick = async () => {
+  if (!selected.size) { toast("Сначала выбери метки"); return; }
+  toast("Собираю в памяти…"); await tick();
+  try {
+    const b = await buildNow();
+    const sp = $("#specimen"); sp.className = "specimen"; sp.style.fontFamily = b.fam; sp.textContent = $("#testString").value || defaultTest();
+    $("#previewTag").textContent = b.info.verify.ok ? "собрано · сверка ✓" : "сверка ✗";
+    $("#previewTag").className = "tag " + (b.info.verify.ok ? "tag-green" : "tag-red");
+    renderLive(b.fam);
+  } catch (e) { toast(pyError(e)); }
+};
+$("#testString").onkeydown = (e) => { if (e.key === "Enter") $("#applyString").click(); };
+
+/* ---------- export ---------- */
+function renderExport() {
+  const n = selected.size, mod = rep.items.filter((i) => selected.has(i.cp) && i.status === "modified").length, att = rep.items.filter((i) => selected.has(i.cp) && (i.status === "attach" || i.status === "extend")).length;
+  $("#exCount").textContent = n ? `${n}${att ? ` · ${att} только прикрепить` : ""}${mod ? ` · ${mod} с изменением формы` : ""}` : "ничего не выбрано";
+  const ch = Object.keys(choices);
+  $("#exChoices").textContent = ch.length ? ch.map((cp) => "U+" + (+cp).toString(16).toUpperCase().padStart(4, "0") + " ← " + choices[cp].replace("glyph:", "")).join(", ") : "нет, всё автоматически";
+  $("#exportBtn").disabled = !n;
+}
+$("#kernmarks").onchange = () => { built = null; };
+$("#bumpver").onchange = () => { built = null; };
+$("#exportBtn").onclick = async () => {
+  $("#exportBtn").disabled = true; toast("Собираю…"); await tick();
+  let b;
+  try { b = await buildNow(); } catch (e) { $("#result").innerHTML = `<p class="err">${esc(pyError(e))}</p>`; $("#exportBtn").disabled = false; return; }
+  const { out, info } = b, fname = withSuffix(fontName);
+  const url = URL.createObjectURL(new Blob([out], { type: MIME[extOf(fontName)] || "font/ttf" }));
+  $("#result").innerHTML = `<div class="export-row" style="margin-top:16px"><span>${info.verify.ok ? `<b class="green">Готово.</b> Добавлено знаков: ${info.new_glyphs.length}. Исходный файл не изменён.` : `<b class="red">Сверка нашла расхождения</b> — файл не скачан автоматически.`}</span><a class="btn" id="dl" href="${url}" download="${esc(fname)}">Скачать ${esc(fname)}</a></div>
+    <div class="mini-label" style="margin-top:14px">Что изменилось в файле</div><ul>${info.log.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>
+    <div class="mini-label" style="margin-top:14px">Сверка с исходником</div><ul class="checks">${info.verify.checks.map((c) => `<li class="${c.ok ? "" : "bad"}">${esc(c.text)}</li>`).join("")}</ul>
+    <details><summary>Сгенерированный код фич</summary><pre>${esc(info.fea)}</pre></details>`;
+  if (info.verify.ok) $("#dl").click();
+  toast(info.verify.ok ? "Файл собран и скачан" : "Сверка нашла расхождения");
+  $("#exportBtn").disabled = false;
+};
+
+/* ---------- selection changed ---------- */
+
+/* ---------- marks over b d h k l: centre (Brill) or stem (SF) ---------- */
+let tall = "center";
+async function setTall(v) {
+  tall = v; document.querySelectorAll(".tallSel").forEach((s) => { s.value = v; });
+  if (!rep) return;
+  try { py.globals.set("DATA", fontBytes); py.globals.set("TALL", tall); py.globals.set("ADJ", JSON.stringify(adjust)); rep = JSON.parse(py.runPython("combs.analyze_json(bytes(DATA.to_py()), TALL, ADJ)")); }
+  catch (e) { toast(pyError(e)); return; }
+  built = null; proofDirty = true; changed(); $("#tallLetters").textContent = rep.tall_letters.split("").join(" ");
+  toast((v === "center" ? "По центру буквы: " : "Над стойкой: ") + rep.tall_letters.split("").join(" "));
+}
+document.querySelectorAll(".tallSel").forEach((s) => { s.onchange = () => setTall(s.value); });
+
+const withSuffix = (n) => document.getElementById("addSuffix").checked ? n.replace(/(\.[^.]+)?$/, (e) => "_comb" + (e || "")) : n;
+
+/* ---------- proof sheet: every letter × the chosen mark, with manual shifts ---------- */
+let adjust = [], proof = null, proofDirty = true, repDirty = false, pMark = null;
+const proofSel = new Set();
+const GROUP_NAMES = { all: "все буквы", lower: "строчные", upper: "прописные", tall: "строчные с выносным", latn: "латиница", cyrl: "кириллица", grek: "греческий" };
+function refreshReport() {
+  try { py.globals.set("DATA", fontBytes); py.globals.set("TALL", tall); py.globals.set("ADJ", JSON.stringify(adjust)); rep = JSON.parse(py.runPython("combs.analyze_json(bytes(DATA.to_py()), TALL, ADJ)")); }
+  catch (e) { toast(pyError(e)); return; }
+  repDirty = false; changed();
+}
+function loadProof(withGlyphs) {
+  py.globals.set("DATA", fontBytes); py.globals.set("SEL", JSON.stringify([...selected])); py.globals.set("CH", JSON.stringify(choices));
+  py.globals.set("TALL", tall); py.globals.set("ADJ", JSON.stringify(adjust)); py.globals.set("WG", !!withGlyphs);
+  const r = JSON.parse(py.runPython("import json\ncombs.proof_json(bytes(DATA.to_py()), json.loads(SEL), TALL, ADJ, json.loads(CH), bool(WG))"));
+  if (!withGlyphs && proof) r.glyphs = proof.glyphs;
+  return r;
+}
+function openProof() {
+  if (!rep) return;
+  if (!selected.size) { $("#proofGrid").innerHTML = '<p class="hint">Не выбрано ни одной метки.</p>'; $("#proofMarks").innerHTML = ""; return; }
+  if (proofDirty || !proof) {
+    try { proof = loadProof(true); } catch (e) { toast(pyError(e)); return; }
+    proofDirty = false;
+  }
+  if (!proof.marks.some((m) => m.cp === pMark)) pMark = proof.marks[0].cp;
+  renderProof();
+}
+function cellSvgProof(m, l, a) {
+  const g = proof.glyphs[a[0]]; if (!g) return "";
+  // one box for every cell and every font, in ems: cells never change size, letters never jump
+  // when switching between styles; the letter is centred in it
+  const u = proof.upm, W = u * 1.3, top = u * 1.2, bot = -u * 0.42;
+  const d = m.shapes[a[4]] || m.shapes[""];
+  return `<svg viewBox="${-(W - g.adv) / 2} ${-top} ${W} ${top - bot}"><g transform="scale(1,-1)"><path class="b" d="${g.d}"/><path class="m${a[3]}" transform="translate(${a[1]} ${a[2]})" d="${d}"/></g></svg>`;
+}
+function proofRows(m, group, onlyEst) {
+  const onlyLang = $("#proofLang").checked;
+  // letters some language writes with this mark first, then the merely possible ones
+  return proof.letters.filter((l) => {
+    const a0 = m.at[l.cp]; if (a0 && onlyLang && !a0[5]) return false;
+    const a = m.at[l.cp]; if (!a) return false;
+    if (onlyEst && a[3] === 1) return false;
+    if (group === "all") return true;
+    if (group === "lower" || group === "upper") return l.case === group;
+    if (group === "tall") return l.tall;
+    return l.script === group;
+  }).map((l, i) => [l, i]).sort((p, q) => (m.at[q[0].cp][5] - m.at[p[0].cp][5]) || (p[1] - q[1])).map((p) => p[0]);
+}
+function proofCells(m, rows, sel) {
+  let out = "", divided = false;
+  rows.forEach((l) => {
+    const a = m.at[l.cp];
+    if (!a[5] && !divided) { divided = true; if (out) out += `<div class="pdiv">дальше — возможные, но в языках не встречаются</div>`; }
+    out += `<div class="pcell${sel && proofSel.has(l.cp) ? " sel" : ""}${a[5] ? "" : " rare"}" data-cp="${l.cp}" title="${esc(l.ch)} U+${l.cp.toString(16).toUpperCase().padStart(4, "0")}${a[5] ? " · встречается в языках" : " · в языках не встречается"}">${cellSvgProof(m, l, a)}<small>${esc(l.ch)}</small></div>`;
+  });
+  return out;
+}
+function renderProof() {
+  const m = proof.marks.find((x) => x.cp === pMark);
+  $("#proofMarks").innerHTML = proof.marks.map((x) => `<button class="${x.cp === pMark ? "on" : ""}" data-cp="${x.cp}" title="U+${x.hex} ${x.name}">${x.char}</button>`).join("");
+  $$("#proofMarks button").forEach((b) => { b.onclick = () => { pMark = +b.dataset.cp; renderProof(); }; });
+  const group = $("#proofGroup").value, onlyEst = $("#proofEst").checked;
+  $("#proofGrid").style.setProperty("--ph", $("#proofSize").value + "px");
+  const rows = proofRows(m, group, onlyEst);
+  $("#proofGrid").innerHTML = proofCells(m, rows, true) || '<p class="hint">Нет букв под этот фильтр.</p>';
+  $$("#proofGrid .pcell").forEach((c) => { c.onclick = () => { const cp = +c.dataset.cp; proofSel.has(cp) ? proofSel.delete(cp) : proofSel.add(cp); c.classList.toggle("sel"); sideInfo(); }; });
+  sideInfo(); renderRules();
+}
+function sideInfo() {
+  const m = proof && proof.marks.find((x) => x.cp === pMark);
+  $("#pTargetSel").textContent = `выделенные буквы (${proofSel.size})`;
+  $("#pTargetGroup").textContent = `${GROUP_NAMES[$("#proofGroup").value]} — вся группа`;
+  $("#pMarkOne").textContent = m ? `только ${m.char} ${m.name}` : "только эта метка";
+}
+function groupLabel(g) { return g.startsWith("cp:") ? String.fromCodePoint(parseInt(g.slice(3), 16)) : GROUP_NAMES[g] || g; }
+function renderRules() {
+  $("#rules").innerHTML = adjust.length ? adjust.map((r, i) => {
+    const mk = r.mark === "*" ? "все метки" : "◌" + String.fromCodePoint(parseInt(r.mark, 16));
+    const mv = [r.dx ? (r.dx > 0 ? "→" : "←") + Math.abs(r.dx) : "", r.dy ? (r.dy > 0 ? "↑" : "↓") + Math.abs(r.dy) : ""].filter(Boolean).join(" ");
+    return `<li><span>${esc(mk)} · ${esc(groupLabel(r.group))} · <b>${mv}</b></span><button data-i="${i}" title="Убрать">×</button></li>`;
+  }).join("") : '<li><span class="hint">Сдвигов нет</span></li>';
+  $$("#rules button").forEach((b) => { b.onclick = () => { adjust.splice(+b.dataset.i, 1); afterAdjust(); }; });
+  $("#navProof").textContent = adjust.length || "";
+}
+function nudge(dx, dy) {
+  if (!proof) return;
+  const step = +$("#pStep").value;
+  const target = document.querySelector('input[name="ptarget"]:checked').value;
+  const mk = document.querySelector('input[name="pmark"]:checked').value === "one" ? pMark.toString(16).toUpperCase().padStart(4, "0") : "*";
+  let groups;
+  if (target === "sel") {
+    if (!proofSel.size) { toast("Выдели буквы или выбери «вся группа»"); return; }
+    groups = [...proofSel].map((cp) => "cp:" + cp.toString(16).toUpperCase().padStart(4, "0"));
+  } else groups = [$("#proofGroup").value];
+  for (const g of groups) {
+    let r = adjust.find((x) => x.mark === mk && x.group === g);
+    if (!r) { r = { mark: mk, group: g, dx: 0, dy: 0 }; adjust.push(r); }
+    r.dx += dx * step; r.dy += dy * step;
+  }
+  adjust = adjust.filter((r) => r.dx || r.dy);
+  afterAdjust();
+}
+function afterAdjust() {
+  built = null; repDirty = true;
+  try { const scroll = window.scrollY; proof = loadProof(false); window.scrollTo(0, scroll); } catch (e) { toast(pyError(e)); return; }
+  renderProof();
+}
+$$(".pad button").forEach((b) => { b.onclick = () => { const [dx, dy] = b.dataset.d.split(",").map(Number); nudge(dx, dy); }; });
+document.addEventListener("keydown", (e) => {
+  if (view !== "proof" || !proof || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement.type !== "radio" && document.activeElement.type !== "checkbox") return;
+  const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+  if (!k) return;
+  e.preventDefault();
+  if (e.shiftKey) { const s = $("#pStep").value; $("#pStep").value = "1"; nudge(k[0], k[1]); $("#pStep").value = s; } else nudge(k[0], k[1]);
+});
+["proofGroup", "proofEst", "proofLang", "proofSize"].forEach((id) => { $("#" + id).onchange = () => { if (proof) renderProof(); }; });
+$("#pClearSel").onclick = () => { proofSel.clear(); if (proof) renderProof(); };
+$("#proofHelp").onclick = (e) => { const on = $("#proofPanel").classList.toggle("show-help"); e.currentTarget.setAttribute("aria-expanded", on); };
+$("#rulesSave").onclick = () => {
+  const blob = new Blob([JSON.stringify({ tool: "combs", version: rep.version, font: rep.font.name, tall, rules: adjust }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fontName.replace(/\.[^.]+$/, "") + "-combs-shifts.json"; a.click();
+};
+$("#rulesLoad").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text()); const rules = Array.isArray(j) ? j : j.rules || [];
+    adjust = rules.map((r) => ({ mark: r.mark === "*" ? "*" : String(r.mark).toUpperCase().padStart(4, "0"), group: r.group, dx: +r.dx || 0, dy: +r.dy || 0 }));
+    afterAdjust(); toast("Загружено правил: " + adjust.length);
+  } catch (err) { toast("Не удалось прочитать файл: " + (err.message || err)); }
+  e.target.value = "";
+};
+$("#rulesClear").onclick = () => { if (!adjust.length) return; adjust = []; afterAdjust(); toast("Сдвиги сброшены"); };
+$("#proofPrint").onclick = () => {
+  if (!proof) return;
+  const group = $("#proofGroup").value, onlyEst = $("#proofEst").checked;
+  $("#printArea").innerHTML = `<h1>${esc(rep.font.name)} — буквы × метки</h1><div>${esc(GROUP_NAMES[group])}${onlyEst ? ", только посчитанные" : ""} · над выносными: ${tall === "center" ? "по центру буквы" : "над стойкой"} · зелёный — по образцу, оранжевый — по расчёту, синий — сдвинуто · combs ${rep.version}</div>` +
+    proof.marks.map((m) => `<section class="print-mark"><h2>${m.char} U+${m.hex} ${esc(m.name)}</h2><div class="proof-grid">${proofCells(m, proofRows(m, group, onlyEst), false)}</div></section>`).join("");
+  window.print();
+};
+
+function changed() {
+  built = null; proofDirty = true;
+  renderOverview(); renderGrid(); inspect();
+  if (view === "anchors") renderAnchors();
+  if (view === "export") renderExport();
+  const n = selected.size;
+  $("#navMarks").textContent = cnt(["as_is", "attach", "extend"]) || "";
+  $("#navAnchors").textContent = unmeasured().length || "";
+  $("#actionCount").textContent = n ? `${n} ${plural(n, "метка выбрана", "метки выбраны", "меток выбрано")}` : "Ничего не выбрано";
+  $("#actionSub").textContent = n ? "Будут добавлены в копию шрифта при экспорте" : "Выбери метки или пресет в разделе «Метки»";
+  $("#toExport").disabled = !n; $("#toExport").classList.toggle("btn-dark", !!n);
+}
+</script>
+<div id="printArea"></div>
+</body>
+</html>

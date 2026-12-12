@@ -1,0 +1,58 @@
+[
+ {
+  "id": "golos-regular",
+  "path": "fixtures/GolosText-Regular.ttf",
+  "about": "кириллица, варианты .cy.case, GPOS с kern"
+ },
+ {
+  "id": "golos-bold",
+  "path": "fixtures/GolosText-Bold.ttf",
+  "about": "то же семейство — проверка согласованности"
+ },
+ {
+  "id": "golos-otf",
+  "path": "fixtures/GolosText-Regular.otf",
+  "about": "Golos с контурами CFF (tests/make_otf_fixture.py): разбор и сборка OTF"
+ },
+ {
+  "id": "golos-vf",
+  "path": "fixtures/GolosText-VF-test.ttf",
+  "about": "вариативный (wght 400–700) из Golos Regular + Bold (tests/make_vf_fixture.py): составные метки, якоря по мастерам, HVAR; часть готовых букв без вариаций — на 700 «только ширина» ожидаемо"
+ },
+ {
+  "id": "golos-woff2",
+  "path": "fixtures/GolosText-Regular.woff2",
+  "about": "тот же Golos в WOFF2: распаковка, сборка, упаковка обратно"
+ },
+ {
+  "id": "golos-woff",
+  "path": "fixtures/GolosText-Regular.woff",
+  "about": "тот же Golos в WOFF: распаковка, сборка, упаковка обратно"
+ },
+ {
+  "id": "trebuchet",
+  "path": "/System/Library/Fonts/Supplemental/Trebuchet MS.ttf",
+  "about": "кернинг только в старой kern, пустой GPOS, греческий, седиль у ķ"
+ },
+ {
+  "id": "trebuchet-italic",
+  "path": "/System/Library/Fonts/Supplemental/Trebuchet MS Italic.ttf",
+  "about": "курсив"
+ },
+ {
+  "id": "arial-narrow",
+  "path": "/System/Library/Fonts/Supplemental/Arial Narrow.ttf",
+  "about": "нет GPOS/GSUB/GDEF, имена Ohm#1, таблица VTT TSIV"
+ },
+ {
+  "id": "kudry",
+  "path": "~/Library/Fonts/kudry_weird-display.ttf",
+  "about": "акут U+0301 уже есть, kern-подтаблица больше 64 КБ"
+ },
+ {
+  "id": "hhsans",
+  "path": "~/Library/Fonts/hhsans-Bold.ttf",
+  "about": "уже есть mark и 4 метки; добавить можно только из существующих",
+  "preset": "all"
+ }
+]

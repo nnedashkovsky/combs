@@ -1,0 +1,5 @@
+# compiled CoreText shaper for the tests
+tests/.build/
+__pycache__/
+*.pyc
+.DS_Store

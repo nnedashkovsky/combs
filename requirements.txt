@@ -1,0 +1,2 @@
+# terminal side (combs.sh analyze/build/batch); the page gets fontTools from Pyodide 0.28.3
+fonttools==4.56.0

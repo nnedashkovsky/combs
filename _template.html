@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Комб-акценты</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#FAFAF7; --fg:#1B1D1C; --muted:#6B706D; --line:#E3E4DF; --card:#FFFFFF; --soft:#F3F4F0; --accent:#1F6F5C; --accent-soft:#E3EFEA; --warn:#B8691A; --warn-soft:#F7ECDF; --blue:#3E6A96; --blue-soft:#E4ECF4; --bad:#B23A3A; --on-accent:#fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --bg:#141615; --fg:#E8EAE7; --muted:#959B97; --line:#2A2E2C; --card:#1B1E1D; --soft:#222624; --accent:#4FBF9F; --accent-soft:#1D3530; --warn:#E0A05A; --warn-soft:#3A2D1E; --blue:#7FA8D4; --blue-soft:#1F2A36; --bad:#E07070; --on-accent:#0F1312; } }
+:root[data-theme=dark] { --bg:#141615; --fg:#E8EAE7; --muted:#959B97; --line:#2A2E2C; --card:#1B1E1D; --soft:#222624; --accent:#4FBF9F; --accent-soft:#1D3530; --warn:#E0A05A; --warn-soft:#3A2D1E; --blue:#7FA8D4; --blue-soft:#1F2A36; --bad:#E07070; --on-accent:#0F1312; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 "IBM Plex Sans", system-ui, sans-serif; }
+main { max-width:1180px; margin:0 auto; padding:36px 24px 120px; }
+h1 { font:400 44px/1.1 "Instrument Serif", serif; margin:0 0 6px; }
+h2 { font:400 26px/1.2 "Instrument Serif", serif; margin:32px 0 10px; }
+.lead { color:var(--muted); margin:0 0 22px; max-width:720px; }
+.mono { font-family:"IBM Plex Mono", monospace; font-size:13px; }
+.muted { color:var(--muted); }
+button { font:inherit; color:inherit; }
+#theme { position:fixed; top:14px; right:16px; background:none; border:1px solid var(--line); color:var(--muted); border-radius:6px; padding:4px 9px; cursor:pointer; font-size:13px; }
+.btn { border:1px solid var(--line); background:var(--card); border-radius:8px; padding:8px 14px; cursor:pointer; font-size:14px; }
+.btn:hover { border-color:var(--muted); }
+.btn-main { background:var(--accent); color:var(--on-accent); border:0; border-radius:10px; padding:12px 22px; font-weight:600; font-size:16px; cursor:pointer; }
+.btn-main:disabled { opacity:.4; cursor:default; }
+
+/* drop */
+#drop { border:1.5px dashed var(--line); border-radius:12px; padding:38px 20px; text-align:center; background:var(--card); cursor:pointer; transition:border-color .15s, background .15s; }
+#drop.over { border-color:var(--accent); background:var(--accent-soft); }
+#drop b { font-weight:500; }
+#drop .hint { color:var(--muted); font-size:13px; margin-top:6px; }
+.drop-row { display:flex; gap:12px; align-items:center; margin-top:12px; flex-wrap:wrap; }
+.credit { color:var(--muted); font-size:12.5px; }
+#fontbar { display:none; align-items:center; gap:14px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 16px; }
+#fontbar .aa { width:42px; height:42px; border-radius:8px; background:var(--soft); display:grid; place-items:center; font:22px "Instrument Serif", serif; }
+#fontbar .meta { flex:1; min-width:0; }
+#fontbar b { font-weight:600; }
+#status { margin:12px 0; color:var(--muted); min-height:22px; }
+#status.err { color:var(--bad); white-space:pre-wrap; }
+
+/* summary */
+.stats { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin:18px 0 6px; }
+.stat { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; cursor:pointer; text-align:left; }
+.stat:hover { border-color:var(--muted); }
+.stat span { color:var(--muted); font-size:13px; }
+.stat strong { display:block; font:400 34px/1.15 "Instrument Serif", serif; margin:4px 0 0; }
+.stat small { color:var(--muted); font-size:12px; }
+.c-as { color:var(--accent); } .c-mod { color:var(--warn); } .c-att { color:var(--blue); } .c-none { color:var(--muted); }
+.anchors-line { color:var(--muted); font-size:13px; margin:6px 0 0; }
+
+/* presets */
+.presets { display:flex; flex-wrap:wrap; gap:6px; margin:20px 0 6px; align-items:center; }
+.presets .lbl { color:var(--muted); font-size:13px; margin-right:4px; }
+.presets button { border:1px solid var(--line); background:var(--card); border-radius:999px; padding:6px 13px; cursor:pointer; font-size:14px; }
+.presets button.on { border-color:var(--accent); background:var(--accent-soft); color:var(--accent); }
+.about { color:var(--muted); font-size:13px; min-height:20px; margin-bottom:14px; }
+
+/* toolbar + grid */
+.toolbar { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; border-bottom:1px solid var(--line); margin-bottom:14px; }
+.tabs { display:flex; gap:2px; flex-wrap:wrap; }
+.tab { border:0; background:none; padding:9px 12px; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; font-size:14px; }
+.tab.on { color:var(--fg); border-color:var(--fg); }
+.tab b { font-weight:500; font-size:12px; background:var(--soft); padding:1px 7px; border-radius:10px; margin-left:4px; }
+.tools { display:flex; gap:8px; padding-bottom:8px; }
+.tools input, .tools select, .src-select, .teststring input { border:1px solid var(--line); background:var(--card); color:var(--fg); border-radius:8px; padding:7px 10px; font:inherit; font-size:14px; }
+.layout { display:grid; grid-template-columns:minmax(0, 1fr) 330px; gap:14px; align-items:start; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(118px, 1fr)); gap:8px; }
+.cell { position:relative; border:1px solid var(--line); background:var(--card); border-radius:10px; padding:8px 8px 8px; text-align:center; cursor:pointer; min-height:132px; }
+.cell:hover { border-color:var(--muted); }
+.cell.cur { outline:2px solid var(--fg); outline-offset:-1px; }
+.cell.sel { background:var(--accent-soft); border-color:var(--accent); }
+.cell svg { width:100%; height:62px; display:block; }
+.cell svg path { fill:var(--fg); }
+.cell .nm { font-size:12.5px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cell .u { font:11.5px "IBM Plex Mono", monospace; color:var(--muted); }
+.cell .dot { position:absolute; top:9px; right:9px; width:8px; height:8px; border-radius:50%; }
+.cell .chk { position:absolute; top:6px; left:6px; width:20px; height:20px; border:1.5px solid var(--line); border-radius:5px; background:var(--card); display:grid; place-items:center; font-size:13px; color:var(--on-accent); }
+.cell.sel .chk { background:var(--accent); border-color:var(--accent); }
+.st-as_is { background:var(--accent); } .st-modified { background:var(--warn); } .st-attach, .st-extend { background:var(--blue); } .st-present { background:var(--line); border:1px solid var(--muted); } .st-none { background:transparent; border:1px solid var(--muted); }
+.empty { color:var(--muted); padding:20px; }
+
+/* inspector */
+.insp { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; position:sticky; top:14px; }
+.insp-head { display:flex; justify-content:space-between; align-items:center; }
+.tag { font-size:12px; font-weight:500; padding:2px 9px; border-radius:999px; }
+.tag-as_is { background:var(--accent-soft); color:var(--accent); } .tag-modified { background:var(--warn-soft); color:var(--warn); } .tag-attach, .tag-extend { background:var(--blue-soft); color:var(--blue); } .tag-present, .tag-none { background:var(--soft); color:var(--muted); }
+.insp .big { margin:10px 0 6px; background:var(--soft); border-radius:10px; padding:8px; }
+.insp .big svg { width:100%; height:96px; display:block; }
+.insp svg .base { fill:var(--fg); opacity:.82; } .insp svg .exact { fill:var(--accent); } .insp svg .estimated { fill:var(--warn); }
+.insp h3 { margin:6px 0 0; font-size:18px; font-weight:600; }
+.insp .uname { font:11.5px "IBM Plex Mono", monospace; color:var(--muted); }
+.insp .sec { border-top:1px solid var(--line); margin-top:12px; padding-top:10px; }
+.insp .sec-t { font-size:12px; color:var(--muted); margin-bottom:6px; }
+.src-select { width:100%; }
+.src-label { font-size:13px; color:var(--muted); margin-top:6px; }
+.prop { display:flex; justify-content:space-between; gap:10px; font-size:13.5px; margin:5px 0; }
+.prop span { color:var(--muted); }
+.prop b { font-weight:500; text-align:right; }
+.insp .note { color:var(--warn); font-size:13px; margin-top:8px; }
+.toggle { display:flex; align-items:center; gap:8px; margin-top:12px; font-weight:500; cursor:pointer; }
+.toggle input { accent-color:var(--accent); width:18px; height:18px; }
+.legend { color:var(--muted); font-size:12.5px; display:flex; gap:14px; flex-wrap:wrap; margin-top:8px; }
+.legend i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+
+/* test string */
+.teststring { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-top:20px; }
+.teststring .row { display:flex; gap:8px; flex-wrap:wrap; }
+.teststring input { flex:1; min-width:240px; font-size:16px; }
+.specimen { font-size:46px; line-height:1.45; word-spacing:.12em; min-height:70px; margin-top:12px; overflow-wrap:anywhere; }
+.specimen.empty { font-size:14px; color:var(--muted); }
+
+/* action bar */
+#bar { position:fixed; left:0; right:0; bottom:0; background:color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter:blur(8px); border-top:1px solid var(--line); display:none; }
+#bar .in { max-width:1180px; margin:0 auto; padding:12px 24px; display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+#bar .count { flex:1; min-width:200px; }
+#bar .count b { display:block; }
+#bar .count small { color:var(--muted); }
+.opt { color:var(--muted); font-size:13.5px; display:flex; gap:6px; align-items:center; }
+
+/* result */
+#result { display:none; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
+.log li { margin:3px 0; }
+.checks { list-style:none; padding:0; margin:0; }
+.checks li { margin:3px 0; }
+.checks li::before { content:"✓ "; color:var(--accent); font-weight:600; }
+.checks li.bad::before { content:"✗ "; color:var(--bad); }
+.live-row { display:grid; grid-template-columns:70px 1fr; align-items:center; border-top:1px solid var(--line); }
+.live-row:first-child { border-top:0; }
+.live { font-size:40px; line-height:1.5; word-spacing:.15em; }
+#dl { display:inline-block; margin-top:10px; color:var(--accent); font-weight:600; }
+details summary { cursor:pointer; color:var(--muted); }
+pre { overflow:auto; max-height:320px; font-size:12px; background:var(--bg); padding:10px; border-radius:8px; }
+.toast { position:fixed; right:20px; bottom:86px; background:var(--fg); color:var(--bg); padding:10px 14px; border-radius:8px; font-size:14px; opacity:0; transform:translateY(8px); transition:.2s; pointer-events:none; }
+.toast.show { opacity:1; transform:none; }
+@media (max-width:900px) { .layout { grid-template-columns:1fr; } .insp { position:static; } .stats { grid-template-columns:repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<button id="theme" title="Тема">◐</button>
+<main>
+  <h1>Комб-акценты</h1>
+  <p class="lead">Перетащи шрифт (TTF, OTF, WOFF, WOFF2, вариативный TTF) — страница найдёт, какие комбинируемые акценты можно взять из самого шрифта, и добавит их с якорями и всеми нужными таблицами. Рисунок, ширины, юникоды и кернинг существующих знаков не меняются; это проверяется после сборки. Шрифт не покидает компьютер.</p>
+
+  <div id="drop"><b>Перетащи шрифт сюда</b> или нажми, чтобы выбрать<div class="hint">TTF · OTF · WOFF · WOFF2 · вариативный TTF · вариативный OTF (CFF2) — позже</div><input type="file" id="file" accept=".ttf,.otf,.woff,.woff2" hidden></div>
+  <div id="fontbar"><div class="aa">Aa</div><div class="meta"><b id="fname"></b><div class="mono muted" id="fmeta"></div></div><button class="btn" id="other">Открыть другой</button></div>
+  <div id="status">Загружаю Python и fontTools…</div>
+
+  <section id="plan" hidden>
+    <div class="stats" id="stats"></div>
+    <div class="anchors-line" id="anchorsLine"></div>
+
+    <div class="presets" id="presets"></div>
+    <div class="about" id="about"></div>
+
+    <div class="toolbar">
+      <div class="tabs" id="tabs"></div>
+      <div class="tools"><input id="q" placeholder="поиск: имя, U+, знак"><select id="zone"><option value="">везде</option><option value="top">над буквой</option><option value="bottom">под буквой</option><option value="other">огонэк, рог</option></select></div>
+    </div>
+    <div class="layout">
+      <div>
+        <div class="grid" id="grid"></div>
+        <div class="legend"><span><i style="background:var(--accent)"></i>как есть</span><span><i style="background:var(--blue)"></i>прикрепить</span><span><i style="background:var(--warn)"></i>с изменением</span><span><i style="border:1px solid var(--muted)"></i>уже есть / нечем</span></div>
+      </div>
+      <aside class="insp" id="insp"></aside>
+    </div>
+
+    <div class="teststring">
+      <div class="row"><input id="test" placeholder="своя строка, например: b́ ḿ ǘ Ǹ ӣ"><button class="btn" id="nfd" title="разложить готовые буквы на букву и метку">Разложить</button><button class="btn" id="try">Проверить набором</button></div>
+      <div class="specimen empty" id="specimen">Строка набирается собранным шрифтом — с выбранными метками, ещё до скачивания.</div>
+    </div>
+  </section>
+
+  <section id="result">
+    <h2>Готово</h2>
+    <div class="card"><div id="resline"></div><a id="dl" download>Скачать</a></div>
+    <h2>Проверка набором</h2>
+    <p class="muted">Сочетания, для которых в шрифте нет готовой буквы, — здесь метки ставит сам шрифт, через GPOS. Набрано скачанным файлом.</p>
+    <div class="card" id="live"></div>
+    <h2>Что изменилось в файле</h2>
+    <div class="card"><ul class="log" id="log"></ul></div>
+    <h2>Сверка с исходником</h2>
+    <div class="card"><ul class="checks" id="checks"></ul></div>
+    <details style="margin-top:18px"><summary>Сгенерированный код фич</summary><pre id="fea"></pre></details>
+  </section>
+</main>
+
+<div id="bar"><div class="in">
+  <div class="count"><b id="barCount"></b><small id="barSub"></small></div>
+  <label class="opt"><input type="checkbox" id="kernmarks"> кернинг через метки</label>
+  <label class="opt" title="Метки над b d h k l, если готовой буквы нет">над b d h: <select class="tallSel"><option value="center">по центру буквы, как Brill</option><option value="stem">над стойкой, как SF</option></select></label>
+  <label class="opt" title="Имя файла: Font_comb.ttf; имя шрифта внутри не меняется"><input type="checkbox" id="addSuffix"> _comb в имени файла</label>
+  <label class="opt" title="+0.001 к версии шрифта: head и «Version …» в именах"><input type="checkbox" id="bumpver"> версия +0.001</label>
+  <button class="btn-main" id="go" disabled>Добавить и скачать</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script type="text/x-python" id="core">/*CORE*/</script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pyodide.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const setStatus = (t, err) => { const el = $("#status"); el.textContent = t; el.className = err ? "err" : ""; };
+const toast = (t) => { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("show"), 2200); };
+const tick = () => new Promise((r) => setTimeout(r, 30));
+const plural = (n, a, b, c) => (n % 10 === 1 && n % 100 !== 11) ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? b : c;
+
+const saved = localStorage.getItem("combs-theme");
+if (saved) document.documentElement.dataset.theme = saved;
+$("#theme").onclick = () => {
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  const cur = document.documentElement.dataset.theme || (dark ? "dark" : "light");
+  const next = cur === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next; localStorage.setItem("combs-theme", next);
+};
+
+/* ---------- state ---------- */
+let py, rep, fontBytes, fontName;
+let selected = new Set(), choices = {}, current = null;
+let tab = "add", preset = localStorage.getItem("combs-preset") || "as_is";
+let built = null; // {key, out, info}
+const ADDABLE = ["as_is", "attach", "extend", "modified"];
+const LABEL = { as_is: "как есть", attach: "прикрепить", extend: "докрепить", modified: "с изменением", present: "уже есть", none: "нечем" };
+const ZONE = { top: "над буквой", bottom: "под буквой", ogonek: "огонэк, справа снизу", horn: "рог, справа сверху" };
+
+const pyReady = (async () => {
+  if ($("#core").textContent.trim() === "/*" + "CORE*/") {
+    throw new Error("Это заготовка страницы, а не сама страница. Открой combs.html в той же папке (или запусти ./combs.sh — он соберёт и откроет её).");
+  }
+  py = await loadPyodide();
+  await py.loadPackage(["fonttools", "brotli"]);
+  py.FS.writeFile("/combs.py", $("#core").textContent);
+  py.runPython("import sys; sys.path.insert(0, '/'); import combs");
+  setStatus("Готово к работе. Перетащи шрифт.");
+})().catch((e) => setStatus(e.message.startsWith("Это заготовка") ? e.message : "Не удалось загрузить Python: " + e.message + "\nНужен интернет при первом открытии.", true));
+
+/* ---------- input ---------- */
+const drop = $("#drop");
+drop.onclick = () => $("#file").click();
+$("#other").onclick = () => $("#file").click();
+$("#file").onchange = (e) => { const f = e.target.files[0]; if (f) f.arrayBuffer().then((b) => load(f.name, new Uint8Array(b))); e.target.value = ""; };
+drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+document.addEventListener("dragover", (e) => e.preventDefault());
+document.addEventListener("drop", (e) => {
+  e.preventDefault(); drop.classList.remove("over");
+  const f = e.dataTransfer.files[0]; if (f) f.arrayBuffer().then((b) => load(f.name, new Uint8Array(b)));
+});
+
+function pyError(e) {
+  const m = String(e.message || e).trim().split("\n").filter(Boolean);
+  return (m[m.length - 1] || "").replace(/^\w+(Error|Unsupported): /, "");
+}
+
+async function load(name, bytes) {
+  await pyReady;
+  $("#result").style.display = "none";
+  setStatus("Разбираю " + name + "…"); await tick();
+  fontName = name; fontBytes = bytes; built = null;
+  try {
+    py.globals.set("TALL", tall); py.globals.set("DATA", fontBytes);
+    rep = JSON.parse(py.runPython("combs.analyze_json(bytes(DATA.to_py()), TALL)"));
+  } catch (e) { setStatus(pyError(e), true); $("#plan").hidden = true; $("#bar").style.display = "none"; return; }
+  const f = rep.font;
+  drop.style.display = "none"; $("#fontbar").style.display = "flex";
+  $("#fname").textContent = f.name;
+  $("#fmeta").textContent = `${name} · ${f.glyphs} знаков · ${f.upm} UPM${f.hinted ? " · хинтован" : ""}`;
+  setStatus(rep.warnings.join(" "));
+  choices = {};
+  const firstAddable = rep.items.find((i) => ADDABLE.includes(i.status));
+  current = (firstAddable || rep.items[0]).cp;
+  tab = rep.items.some((i) => ADDABLE.includes(i.status)) ? "add" : "all";
+  renderStats(); renderPresets(); applyPreset(preset);
+  $("#test").value = defaultTest();
+  $("#specimen").className = "specimen empty";
+  $("#specimen").textContent = "Строка набирается собранным шрифтом — с выбранными метками, ещё до скачивания.";
+  $("#plan").hidden = false; $("#bar").style.display = "block";
+}
+
+/* ---------- summary ---------- */
+function count(st) { return rep.items.filter((i) => st.includes(i.status)).length; }
+function renderStats() {
+  const cards = [
+    ["add", "Можно добавить как есть", count(["as_is", "attach", "extend"]), "c-as", "из контуров шрифта" + (count(["attach", "extend"]) ? `, из них ${count(["attach", "extend"])} — только прикрепить` : "")],
+    ["modified", "С изменением", count(["modified"]), "c-mod", "новая форма из частей шрифта"],
+    ["present", "Уже есть", count(["present"]), "", "не трогаются"],
+    ["none", "Нечем", count(["none"]), "c-none", "в шрифте нет источника"],
+  ];
+  $("#stats").innerHTML = cards.map(([t, title, n, cls, sub]) => `<button class="stat" data-tab="${t}"><span>${title}</span><strong class="${cls}">${n}</strong><small>${sub}</small></button>`).join("");
+  $("#stats").querySelectorAll(".stat").forEach((b) => b.onclick = () => { tab = b.dataset.tab; renderGrid(); });
+}
+
+function renderAnchorsLine() {
+  let ex = 0, es = 0;
+  for (const i of rep.items) if (selected.has(i.cp) && i.anchors) { ex += i.anchors.exact; es += i.anchors.estimated; }
+  $("#anchorsLine").textContent = selected.size ? `Якоря для выбранных меток: ${ex} измерено по готовым буквам шрифта, ${es} оценено по форме буквы.` : "";
+}
+
+/* ---------- presets ---------- */
+function renderPresets() {
+  $("#presets").innerHTML = `<span class="lbl">Пресет:</span>` + rep.presets.map((p) => `<button data-id="${p.id}">${esc(p.title)}</button>`).join("");
+  $("#presets").querySelectorAll("button").forEach((b) => b.onclick = () => applyPreset(b.dataset.id));
+}
+function applyPreset(id) {
+  preset = id; localStorage.setItem("combs-preset", id);
+  const p = rep.presets.find((x) => x.id === id) || rep.presets[0];
+  $("#presets").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.id === p.id));
+  selected = new Set();
+  for (const it of rep.items) {
+    const inPreset = p.marks === "all" || p.marks === "as_is" || p.marks.includes(it.cp);
+    if (!inPreset) continue;
+    if (it.status === "as_is" || it.status === "attach" || it.status === "extend" || (p.marks === "all" && it.status === "modified")) selected.add(it.cp);
+  }
+  let about = p.about;
+  if (Array.isArray(p.marks)) {
+    const missing = p.marks.filter((cp) => { const it = rep.items.find((i) => i.cp === cp); return it && !["as_is", "attach", "extend", "present"].includes(it.status); });
+    if (missing.length) about += " Не берётся как есть: " + missing.map((cp) => "◌" + String.fromCodePoint(cp)).join(" ") + " — можно отметить вручную, если есть вариант с изменением.";
+  }
+  $("#about").textContent = about;
+  changed();
+}
+
+/* ---------- grid ---------- */
+function inTab(i) {
+  if (tab === "add") return i.status === "as_is" || i.status === "attach" || i.status === "extend";
+  if (tab === "all") return true;
+  return i.status === tab;
+}
+function visible() {
+  const q = $("#q").value.trim().toLowerCase(), z = $("#zone").value;
+  return rep.items.filter((i) => inTab(i)
+    && (!z || (z === "other" ? (i.zone === "ogonek" || i.zone === "horn") : i.zone === z))
+    && (!q || i.name.includes(q) || ("u+" + i.hex.toLowerCase()).includes(q.replace(/^u\+?/, "u+")) || i.hex.toLowerCase().includes(q) || i.char.includes(q) || (i.uname || "").toLowerCase().includes(q)));
+}
+function renderTabs() {
+  const tabs = [["add", "Как есть", count(["as_is", "attach", "extend"])], ["modified", "С изменением", count(["modified"])], ["present", "Уже есть", count(["present"])], ["none", "Нечем", count(["none"])], ["all", "Все", rep.items.length]];
+  $("#tabs").innerHTML = tabs.map(([t, n, c]) => `<button class="tab${tab === t ? " on" : ""}" data-t="${t}">${n}<b>${c}</b></button>`).join("");
+  $("#tabs").querySelectorAll(".tab").forEach((b) => b.onclick = () => { tab = b.dataset.t; renderGrid(); });
+}
+function glyphSvg(g) {
+  if (!g || !g.bbox) return `<svg viewBox="0 0 10 10"></svg>`;
+  // one scale for every mark, from the font's em: a dot stays small next to a tilde
+  const [x0, y0, x1, y1] = g.bbox, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const s = Math.max(rep.font.upm * 0.6, (x1 - x0) * 1.3, (y1 - y0) * 2.2);
+  return `<svg viewBox="${cx - s / 2} ${-cy - s * 0.27} ${s} ${s * 0.54}"><g transform="scale(1,-1)"><path d="${g.d}"/></g></svg>`;
+}
+function renderGrid() {
+  renderTabs();
+  const list = visible();
+  $("#grid").innerHTML = list.length ? list.map((i) => {
+    const can = ADDABLE.includes(i.status), sel = selected.has(i.cp);
+    return `<div class="cell${sel ? " sel" : ""}${i.cp === current ? " cur" : ""}" data-cp="${i.cp}" title="${esc(i.uname)}">
+      ${can ? `<span class="chk" data-chk="${i.cp}">${sel ? "✓" : ""}</span>` : ""}<i class="dot st-${i.status}"></i>
+      ${i.glyph ? glyphSvg(i.glyph) : `<svg viewBox="0 0 10 10"></svg>`}
+      <div class="nm">${i.char}&nbsp; ${i.name}</div><div class="u">U+${i.hex}</div></div>`;
+  }).join("") : `<div class="empty">Ничего не подходит под фильтр.</div>`;
+  $("#grid").querySelectorAll(".cell").forEach((c) => c.onclick = (e) => {
+    const cp = +c.dataset.cp;
+    if (e.target.closest("[data-chk]")) { toggle(cp); return; }
+    current = cp; renderGrid(); renderInspector();
+  });
+}
+function toggle(cp) { selected.has(cp) ? selected.delete(cp) : selected.add(cp); changed(); }
+$("#q").oninput = renderGrid; $("#zone").onchange = renderGrid;
+
+/* ---------- inspector ---------- */
+function bigSvg(p) {
+  if (!p) return "";
+  const h = p.asc - p.desc, pad = h * 0.08;
+  return `<svg viewBox="${-pad} ${-p.asc - pad} ${p.w + 2 * pad} ${h + 2 * pad}" preserveAspectRatio="xMidYMid meet"><g transform="scale(1,-1)">` +
+    p.paths.map((x) => `<path class="${x.kind}" d="${x.d}"/>`).join("") + `</g></svg>`;
+}
+function renderInspector() {
+  const i = rep.items.find((x) => x.cp === current);
+  if (!i) { $("#insp").innerHTML = ""; return; }
+  const can = ADDABLE.includes(i.status);
+  const sid = choices[i.cp] || "auto";
+  const src = (i.sources || []).find((s) => s.id === sid) || (i.sources || [])[0];
+  const status = src ? src.status : i.status;
+  const preview = src ? src.preview : i.preview;
+  let h = `<div class="insp-head"><span class="muted" style="font-size:12px">МЕТКА</span><span class="tag tag-${status}">${LABEL[status]}</span></div>`;
+  h += preview ? `<div class="big">${bigSvg(preview)}</div>` : (i.glyph ? `<div class="big">${glyphSvg(i.glyph)}</div>` : "");
+  h += `<h3>${i.char}&nbsp; ${i.name}</h3><div class="uname">U+${i.hex} · ${esc(i.uname)}</div>`;
+  if (can) h += `<label class="toggle"><input type="checkbox" id="inspSel"${selected.has(i.cp) ? " checked" : ""}> Добавить в шрифт</label>`;
+  if (i.sources && i.sources.length) {
+    h += `<div class="sec"><div class="sec-t">Источник</div>`;
+    if (i.sources.length > 1) {
+      h += `<select class="src-select" id="srcSel">` + i.sources.map((s) => `<option value="${esc(s.id)}"${s.id === sid ? " selected" : ""}>${s.id === "auto" ? "автоматически" : esc(s.label)}</option>`).join("") + `</select>`;
+      h += `<div class="src-label">${esc(src.label)}${sid !== "auto" && i.variants.length ? ` · варианты ${esc(i.variants.join(" "))} не используются: выбранный знак ставится везде` : ""}</div>`;
+    } else h += `<div>${esc(src.label)}</div>`;
+    h += `</div>`;
+  } else h += `<div class="sec"><div class="sec-t">Источник</div><div>${esc(i.source || "—")}</div></div>`;
+  h += `<div class="sec">`;
+  h += `<div class="prop"><span>Положение</span><b>${ZONE[i.zone]}</b></div>`;
+  if (can) h += `<div class="prop"><span>Ширина</span><b>${i.status === "attach" || i.status === "extend" ? "как в шрифте" : "0"}</b></div>`;
+  if (i.variants.length && sid === "auto") h += `<div class="prop"><span>Варианты</span><b class="mono">${esc(i.variants.join(" "))}</b></div>`;
+  if (i.anchors) h += `<div class="prop"><span>Якоря</span><b><span class="c-as">${i.anchors.exact} измерено</span> · <span class="c-mod">${i.anchors.estimated} оценено</span></b></div>`;
+  h += `</div>`;
+  if (i.note) h += `<div class="note">${esc(i.note)}</div>`;
+  $("#insp").innerHTML = h;
+  const cb = $("#inspSel"); if (cb) cb.onchange = () => toggle(i.cp);
+  const ss = $("#srcSel"); if (ss) ss.onchange = () => {
+    if (ss.value === "auto") delete choices[i.cp]; else choices[i.cp] = ss.value;
+    const s = i.sources.find((x) => x.id === ss.value);
+    if (s && s.status !== "modified" && !selected.has(i.cp)) selected.add(i.cp);
+    changed(); toast("Источник: " + (ss.value === "auto" ? "автоматически" : s.label));
+  };
+}
+
+/* ---------- selection changed ---------- */
+function changed() {
+  built = null;
+  renderGrid(); renderInspector(); renderAnchorsLine();
+  const n = selected.size;
+  const mod = rep.items.filter((i) => selected.has(i.cp) && (i.status === "modified" || ((i.sources || []).find((s) => s.id === choices[i.cp]) || {}).status === "modified")).length;
+  const att = rep.items.filter((i) => selected.has(i.cp) && (i.status === "attach" || i.status === "extend")).length;
+  $("#barCount").textContent = n ? `Выбрано: ${n} ${plural(n, "метка", "метки", "меток")}` : "Ничего не выбрано";
+  $("#barSub").textContent = n ? [att ? `${att} — только прикрепить` : "", mod ? `${mod} — с изменением формы` : "", Object.keys(choices).length ? `${Object.keys(choices).length} — свой источник` : ""].filter(Boolean).join(" · ") || "все — из контуров шрифта как есть" : "отметь метки в сетке или выбери пресет";
+  $("#go").disabled = !n;
+}
+
+
+/* ---------- marks over b d h k l: centre (Brill) or stem (SF) ---------- */
+let tall = "center";
+async function setTall(v) {
+  tall = v; document.querySelectorAll(".tallSel").forEach((s) => { s.value = v; });
+  if (!rep) return;
+  try { py.globals.set("DATA", fontBytes); py.globals.set("TALL", tall); rep = JSON.parse(py.runPython("combs.analyze_json(bytes(DATA.to_py()), TALL)")); }
+  catch (e) { toast(pyError(e)); return; }
+  built = null; renderStats(); changed();
+  toast((v === "center" ? "По центру буквы: " : "Над стойкой: ") + rep.tall_letters.split("").join(" "));
+}
+document.querySelectorAll(".tallSel").forEach((s) => { s.onchange = () => setTall(s.value); });
+
+const withSuffix = (n) => document.getElementById("addSuffix").checked ? n.replace(/(\.[^.]+)?$/, (e) => "_comb" + (e || "")) : n;
+function defaultTest() {
+  const bases = ["n", "b", "H", "о"].filter((b) => true);
+  const marks = rep.items.filter((i) => ADDABLE.includes(i.status) && i.zone === "top").slice(0, 6).map((i) => String.fromCodePoint(i.cp));
+  const below = rep.items.filter((i) => ADDABLE.includes(i.status) && i.zone === "bottom").slice(0, 2).map((i) => String.fromCodePoint(i.cp));
+  const out = [];
+  for (const m of marks) out.push("n" + m, "H" + m);
+  for (const m of below) out.push("b" + m);
+  return out.join(" ");
+}
+
+/* ---------- build ---------- */
+async function buildNow() {
+  const key = JSON.stringify([[...selected].sort(), choices, $("#kernmarks").checked, $("#bumpver").checked, tall]);
+  if (built && built.key === key) return built;
+  py.globals.set("TALL", tall); py.globals.set("DATA", fontBytes);
+  py.globals.set("SEL", JSON.stringify([...selected]));
+  py.globals.set("CH", JSON.stringify(choices));
+  py.globals.set("KM", $("#kernmarks").checked); py.globals.set("BV", $("#bumpver").checked);
+  const res = py.runPython("import json\nr = combs.build_json(bytes(DATA.to_py()), json.loads(SEL), bool(KM), json.loads(CH), bool(BV), str(TALL))\nr");
+  const pair = res.toJs(); res.destroy();
+  const out = pair[0], info = JSON.parse(pair[1]);
+  const fam = "combs-" + Math.random().toString(36).slice(2, 8);
+  const ff = new FontFace(fam, out.buffer ? out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength) : out);
+  await ff.load(); document.fonts.add(ff);
+  built = { key, out, info, fam };
+  return built;
+}
+$("#kernmarks").onchange = () => { built = null; };
+$("#bumpver").onchange = () => { built = null; };
+
+$("#nfd").onclick = () => { $("#test").value = $("#test").value.normalize("NFD"); toast("Разложено: буква + метка"); };
+$("#try").onclick = async () => {
+  if (!selected.size) { toast("Сначала отметь метки"); return; }
+  setStatus("Собираю для проверки…"); await tick();
+  try { const b = await buildNow();
+    const sp = $("#specimen"); sp.className = "specimen"; sp.style.fontFamily = b.fam; sp.textContent = $("#test").value || defaultTest();
+    setStatus(b.info.verify.ok ? "Строка набрана собранным шрифтом. Файл ещё не скачан." : "Сверка нашла расхождения — см. отчёт после скачивания.");
+  } catch (e) { setStatus(pyError(e), true); }
+};
+$("#test").onkeydown = (e) => { if (e.key === "Enter") $("#try").click(); };
+
+$("#go").onclick = async () => {
+  setStatus("Собираю…"); $("#go").disabled = true; await tick();
+  let b;
+  try { b = await buildNow(); } catch (e) { setStatus(pyError(e), true); $("#go").disabled = false; return; }
+  const { out, info } = b;
+  const url = URL.createObjectURL(new Blob([out], { type: "font/ttf" }));
+  const fname = withSuffix(fontName);
+  const a = $("#dl"); a.href = url; a.download = fname; a.textContent = "Скачать " + fname;
+  if (info.verify.ok) a.click();
+  $("#resline").innerHTML = info.verify.ok
+    ? `Добавлено знаков: <b>${info.new_glyphs.length}</b> (метки и их варианты). Исходный файл не изменён.`
+    : `<span style="color:var(--bad)">Сверка нашла расхождения — файл не скачан автоматически. См. ниже.</span>`;
+  $("#log").innerHTML = info.log.map((l) => `<li>${esc(l)}</li>`).join("");
+  $("#checks").innerHTML = info.verify.checks.map((c) => `<li class="${c.ok ? "" : "bad"}">${esc(c.text)}</li>`).join("");
+  $("#fea").textContent = info.fea;
+  $("#live").innerHTML = info.samples.filter((s) => s.text).map((s) =>
+    `<div class="live-row"><span class="mono muted">U+${s.cp}</span><span class="live" style="font-family:${b.fam}">${esc(s.text)}</span></div>`).join("");
+  $("#result").style.display = "block";
+  setStatus(info.verify.ok ? "Файл собран и скачан." : "Сверка нашла расхождения.");
+  $("#go").disabled = false;
+  $("#result").scrollIntoView({ behavior: "smooth" });
+};
+</script>
+</body>
+</html>

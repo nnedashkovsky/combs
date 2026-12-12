@@ -1,0 +1,4 @@
+fonttools==4.56.0
+uharfbuzz==0.39.0
+opentype-sanitizer==9.1.0
+# CoreText-проверка: только macOS, нужен swiftc (Xcode или Command Line Tools)

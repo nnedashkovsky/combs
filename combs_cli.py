@@ -1,0 +1,92 @@
+"""Terminal entry: analyse a TTF, or build it with a preset / a list of marks.
+
+    python3 combs_cli.py analyze Font.ttf
+    python3 combs_cli.py build Font.ttf --preset minimum [--kern-through-marks] [--bump-version] [--tall center|stem] [--suffix _comb] [--adjust shifts.json] [-o out.ttf]
+    python3 combs_cli.py build Font.ttf --marks 0301,0308
+    python3 combs_cli.py batch <файлы или папки> --out <папка> [--preset as_is] [--jobs 8]
+
+The output keeps the file name and goes into a "combs" folder next to the input unless -o is given;
+the source is never written. --bump-version adds 0.001 to the font version (head and name ID 5).
+"""
+import argparse
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from core import combs, batch  # noqa: E402
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["analyze", "build", "batch", "version"])
+    ap.add_argument("font", nargs="*")
+    ap.add_argument("--preset", default="as_is")
+    ap.add_argument("--jobs", type=int)
+    ap.add_argument("--marks")
+    ap.add_argument("--kern-through-marks", action="store_true")
+    ap.add_argument("--tall", choices=["center", "stem"], default="center",
+                    help="метки над b d h k l: по центру буквы (как Brill) или над стойкой (как SF)")
+    ap.add_argument("--suffix", default="", help="добавить к имени файла, например _comb; имя шрифта не меняется")
+    ap.add_argument("--adjust", help="JSON со сдвигами положений меток (сохраняется со страницы)")
+    ap.add_argument("--bump-version", action="store_true", help="+0.001 к версии шрифта")
+    ap.add_argument("-o", "--out")
+    ap.add_argument("--fea", action="store_true", help="print the generated feature code")
+    a = ap.parse_args()
+    try:
+        adjust = combs.norm_adjust(open(a.adjust, encoding="utf-8").read()) if a.adjust else None
+    except (OSError, ValueError) as e:
+        sys.exit("Файл сдвигов не читается: %s" % e)
+    if a.cmd == "version":
+        import fontTools
+        print("combs", combs.VERSION, "· fontTools", fontTools.version)
+        return
+    if a.cmd == "batch":
+        if not a.out or not a.font:
+            sys.exit("batch: нужны исходники и --out <папка>")
+        marks = a.marks.split(",") if a.marks else None
+
+        def prog(i, n, r):
+            mark = {"ok": "✓", "skipped": "·", "failed": "✗"}[r["status"]]
+            print("%s [%d/%d] %s %s" % (mark, i, n, r["file"], r["reason"] if r["status"] != "ok" else "+" + str(len(r["added"]))), flush=True)
+        meta, rows, fam = batch.run(a.font, a.out, a.preset, marks, a.kern_through_marks, a.jobs, prog, a.bump_version, a.tall, a.suffix, adjust)
+        c = meta["counts"]
+        print("готово %d · пропущено %d · ошибок %d · расхождений в семействах %d · %.0f с" % (
+            c["ok"], c["skipped"], c["failed"], len(fam), meta["seconds"]))
+        print("→", os.path.join(meta["out"], "combs-report.html"))
+        sys.exit(1 if c["failed"] else 0)
+    a.font = a.font[0]
+    data = open(a.font, "rb").read()
+    if a.cmd == "analyze":
+        rep = json.loads(combs.analyze_json(data, a.tall, adjust))
+        print(rep["font"]["name"], "·", rep["font"]["glyphs"], "glyphs")
+        lab = {"present": "есть", "attach": "прикрепить", "extend": "докрепить", "as_is": "как есть", "modified": "с изменением", "none": "нечем"}
+        for i in rep["items"]:
+            an = i.get("anchors")
+            an = " якоря %d точно / %d оценка" % (an["exact"], an["estimated"]) if an else ""
+            var = " варианты " + " ".join(i["variants"]) if i["variants"] else ""
+            note = "  ! " + i["note"] if i["note"] else ""
+            print("U+%s %-14s %-13s %s%s%s%s" % (i["hex"], i["name"], lab[i["status"]], i["source"], var, an, note))
+        return
+    _, an = combs.analyze_bytes(data, a.tall, adjust)
+    marks = [int(m, 16) for m in a.marks.split(",")] if a.marks else combs.preset_marks(an.items, a.preset)
+    out, info = combs.build(data, marks, a.kern_through_marks, an=an, bump_version=a.bump_version, tall=a.tall, adjust=adjust)
+    stem, ext = os.path.splitext(os.path.basename(a.font))
+    dst = a.out or os.path.join(os.path.dirname(os.path.abspath(a.font)), "combs", stem + a.suffix + ext)
+    os.makedirs(os.path.dirname(os.path.abspath(dst)), exist_ok=True)
+    if os.path.abspath(dst) == os.path.abspath(a.font):
+        sys.exit("Отказ: выходной файл совпадает с исходным.")
+    open(dst, "wb").write(out)
+    for line in info["log"]:
+        print("·", line)
+    for c in info["verify"]["checks"]:
+        print("✓" if c["ok"] else "✗", c["text"])
+    if a.fea:
+        print(info["fea"])
+    print("→", dst)
+    sys.exit(0 if info["verify"]["ok"] else 1)
+
+
+if __name__ == "__main__":
+    main()

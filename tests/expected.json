@@ -1,0 +1,886 @@
+{
+ "version": "0.5.0",
+ "fonttools": "4.56.0",
+ "date": "2026-12-12",
+ "fixtures": {
+  "golos-regular": {
+   "sha_in": "8dffe8eb3b2b88cb",
+   "added": [
+    "0300",
+    "0301",
+    "0302",
+    "0303",
+    "0304",
+    "0306",
+    "0307",
+    "0308",
+    "030A",
+    "030C",
+    "0323",
+    "0324",
+    "0325",
+    "0327",
+    "0331"
+   ],
+   "seconds": 0.84,
+   "new_glyphs": [
+    "uni0300",
+    "uni0300.case",
+    "uni0301",
+    "uni0301.cy.case",
+    "uni0301.case",
+    "uni0302",
+    "uni0302.case",
+    "uni0303",
+    "uni0303.case",
+    "uni0304",
+    "uni0306",
+    "uni0306.cy.case",
+    "uni0307",
+    "uni0308",
+    "uni0308.cy.case",
+    "uni0308.case",
+    "uni030A",
+    "uni030A.case",
+    "uni030C",
+    "uni030C.case",
+    "uni0323",
+    "uni0324",
+    "uni0325",
+    "uni0327",
+    "uni0327.case",
+    "uni0331"
+   ],
+   "verify": true,
+   "verify_failed": [],
+   "ots": true,
+   "ots_msg": "",
+   "marks": {
+    "exact": "ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõöùúûüýÿŠšŸŽžЁЃЇЌЎЙйёѓїќў",
+    "near": "",
+    "width_only": "",
+    "differ": "",
+    "untestable": ""
+   },
+   "kern": {
+    "pairs": 6735,
+    "moved": ""
+   },
+   "old_marks": {
+    "checked": 0,
+    "moved": ""
+   },
+   "ct": {
+    "checked": 633,
+    "same": 633,
+    "differ": "",
+    "glyphs": "",
+    "fallback": "",
+    "unattached": ""
+   },
+   "ct_kern": {
+    "pairs": 6735,
+    "moved": ""
+   },
+   "masters": null
+  },
+  "golos-bold": {
+   "sha_in": "bf9326921bbe6e70",
+   "added": [
+    "0300",
+    "0301",
+    "0302",
+    "0303",
+    "0304",
+    "0306",
+    "0307",
+    "0308",
+    "030A",
+    "030C",
+    "0323",
+    "0324",
+    "0325",
+    "0327",
+    "0331"
+   ],
+   "seconds": 0.61,
+   "new_glyphs": [
+    "uni0300",
+    "uni0300.case",
+    "uni0301",
+    "uni0301.cy.case",
+    "uni0301.case",
+    "uni0302",
+    "uni0302.case",
+    "uni0303",
+    "uni0303.case",
+    "uni0304",
+    "uni0306",
+    "uni0306.cy.case",
+    "uni0307",
+    "uni0308",
+    "uni0308.cy.case",
+    "uni0308.case",
+    "uni030A",
+    "uni030A.case",
+    "uni030C",
+    "uni030C.case",
+    "uni0323",
+    "uni0324",
+    "uni0325",
+    "uni0327",
+    "uni0327.case",
+    "uni0331"
+   ],
+   "verify": true,
+   "verify_failed": [],
+   "ots": true,
+   "ots_msg": "",
+   "marks": {
+    "exact": "ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõöùúûüýÿŠšŸŽžЁЃЇЌЎЙйёѓїќў",
+    "near": "",
+    "width_only": "",
+    "differ": "",
+    "untestable": ""
+   },
+   "kern": {
+    "pairs": 6893,
+    "moved": ""
+   },
+   "old_marks": {
+    "checked": 0,
+    "moved": ""
+   },
+   "ct": {
+    "checked": 633,
+    "same": 633,
+    "differ": "",
+    "glyphs": "",
+    "fallback": "",
+    "unattached": ""
+   },
+   "ct_kern": {
+    "pairs": 6893,
+    "moved": ""
+   },
+   "masters": null
+  },
+  "trebuchet": {
+   "sha_in": "ff1d49fde63aabd7",
+   "added": [
+    "0300",
+    "0301",
+    "0302",
+    "0303",
+    "0304",
+    "0306",
+    "0307",
+    "0308",
+    "030A",
+    "030B",
+    "030C",
+    "0323",
+    "0324",
+    "0325",
+    "0326",
+    "0327",
+    "0328",
+    "0331"
+   ],
+   "seconds": 1.29,
+   "new_glyphs": [
+    "uni0300",
+    "uni0301",
+    "uni0301.grek",
+    "uni0301.grek.case",
+    "uni0302",
+    "uni0303",
+    "uni0304",
+    "uni0306",
+    "uni0306.cy",
+    "uni0306.cy.case",
+    "uni0307",
+    "uni0308",
+    "uni0308.cy",
+    "uni0308.cy.case",
+    "uni030A",
+    "uni030B",
+    "uni030C",
+    "uni0323",
+    "uni0324",
+    "uni0325",
+    "uni0326",
+    "uni0327",
+    "uni0328",
+    "uni0331"
+   ],
+   "verify": true,
+   "verify_failed": [],
+   "ots": true,
+   "ots_msg": "",
+   "marks": {
+    "exact": "ÀÁÂÃÄÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõöùúûüýÿĀāĂăĆćĈĉĊċČčĒēĔĕĖėĚěĜĝĞğĠġĢĤĥĨĩĪīĬĭİĴĵĶķĹĺĻļŃńŅņŇňŌōŎŏŐőŔŕŖŗŘřŚśŜŝŞşŠšŢţŤŨũŪūŬŭŮůŰűŴŵŶŷŸŹźŻżŽžǼǽǾǿȘșȚțΆάЁЎёẀẁẂẃẄẅỲỳ",
+    "near": "ĎΪήίϊЃЌЙйѓќ",
+    "width_only": "",
+    "differ": "ÅĄąďĘęģĮįĽľťŲųǺǻ΅ΈΉΊΌΎΏΐΫέΰϋόύώЇїў",
+    "untestable": "≠"
+   },
+   "kern": {
+    "pairs": 118,
+    "moved": ""
+   },
+   "old_marks": {
+    "checked": 0,
+    "moved": ""
+   },
+   "ct": {
+    "checked": 777,
+    "same": 777,
+    "differ": "",
+    "glyphs": "",
+    "fallback": "",
+    "unattached": ""
+   },
+   "ct_kern": {
+    "pairs": 118,
+    "moved": ""
+   },
+   "masters": null
+  },
+  "trebuchet-italic": {
+   "sha_in": "15012b4dfe5470d0",
+   "added": [
+    "0300",
+    "0301",
+    "0302",
+    "0303",
+    "0304",
+    "0306",
+    "0307",
+    "0308",
+    "030A",
+    "030B",
+    "030C",
+    "0323",
+    "0324",
+    "0325",
+    "0326",
+    "0327",
+    "0328",
+    "0331"
+   ],
+   "seconds": 1.12,
+   "new_glyphs": [
+    "uni0300",
+    "uni0301",
+    "uni0301.grek",
+    "uni0301.grek.case",
+    "uni0302",
+    "uni0303",
+    "uni0304",
+    "uni0306",
+    "uni0306.cy",
+    "uni0306.cy.case",
+    "uni0307",
+    "uni0308",
+    "uni0308.cy",
+    "uni0308.cy.case",
+    "uni030A",
+    "uni030B",
+    "uni030C",
+    "uni0323",
+    "uni0324",
+    "uni0325",
+    "uni0326",
+    "uni0327",
+    "uni0328",
+    "uni0331"
+   ],
+   "verify": true,
+   "verify_failed": [],
+   "ots": true,
+   "ots_msg": "",
+   "marks": {
+    "exact": "ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÙÚÛÜÝàáâãäåçèéêëìíïñòóôõöùúûüýÿĀāĂăĆćĈĉĊċČčĎĒēĔĕĖėĚěĜĝĞğĠġĢĤĥĨĩĪīĬĭİĴĵĶķĹĺĻļŃńŅņŇňŌōŎŏŐőŔŕŖŗŘřŚśŜŝŞşŠšŢţŤŨũŪūŬŭŮůŰűŴŵŶŷŸŹźŻżŽžǼǽǾǿȘșȚțΆήίЁЎйёẀẁẂẃẄẅỲỳ",
+    "near": "ΪΫϋόύώЃЙѓќў",
+    "width_only": "",
+    "differ": "ÖîĄąďĘęģĮįĽľťŲųǺǻ΅ΈΉΊΌΎΏΐάέΰϊЇЌї",
+    "untestable": "≠"
+   },
+   "kern": {
+    "pairs": 98,
+    "moved": ""
+   },
+   "old_marks": {
+    "checked": 0,
+    "moved": ""
+   },
+   "ct": {
+    "checked": 777,
+    "same": 777,
+    "differ": "",
+    "glyphs": "",
+    "fallback": "",
+    "unattached": ""
+   },
+   "ct_kern": {
+    "pairs": 98,
+    "moved": ""
+   },
+   "masters": null
+  },
+  "arial-narrow": {
+   "sha_in": "9e1d881c4e43b518",
+   "added": [
+    "0300",
+    "0301",
+    "0302",
+    "0303",
+    "0304",
+    "0306",
+    "0307",
+    "0308",
+    "030A",
+    "030B",
+    "030C",
+    "0323",
+    "0324",
+    "0325",
+    "0326",
+    "0327",
+    "0328",
+    "0331"
+   ],
+   "seconds": 1.51,
+   "new_glyphs": [
+    "uni0300",
+    "uni0301",
+    "uni0302",
+    "uni0303",
+    "uni0304",
+    "uni0306",
+    "uni0307",
+    "uni0308",
+    "uni030A",
+    "uni030B",
+    "uni030C",
+    "uni0323",
+    "uni0324",
+    "uni0325",
+    "uni0326",
+    "uni0327",
+    "uni0327.comma",
+    "uni0327.case.comma",
+    "uni0328",
+    "uni0331",
+    "dotlessj"
+   ],
+   "verify": true,
+   "verify_failed": [],
+   "ots": true,
+   "ots_msg": "",
+   "marks": {
+    "exact": "ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõöùúûüýÿĀāĂăĄąĆćĈĉĊċČčĎĒēĔĕĖėĘęĚěĜĝĞğĠġĤĥĨĩĪīĬĭĮįİĴĵĶĹĺĻŃńŅņŇňŌōŎŏŐőŔŕŖŗŘřŚśŜŝŞşŠšŢţŤŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽžǺǼǽǾǿȘșȚțΆΪΫάέήίϊϋόύώЁЃЇЌЎЙёѓќўẀẁẂẃẄẅỲỳ",
+    "near": "",
+    "width_only": "й",
+    "differ": "ďĢģķļĽľťǻ΅ΈΉΊΌΎΏΐΰї",
+    "untestable": "≠"
+   },
+   "kern": {
+    "pairs": 210,
+    "moved": ""
+   },
+   "old_marks": {
+    "checked": 0,
+    "moved": ""
+   },
+   "ct": {
+    "checked": 777,
+    "same": 777,
+    "differ": "",
+    "glyphs": "",
+    "fallback": "",
+    "unattached": ""
+   },
+   "ct_kern": {
+    "pairs": 210,
+    "moved": ""
+   },
+   "masters": null
+  },
+  "kudry": {
+   "sha_in": "68ca7cd6298bef5d",
+   "added": [
+    "0300",
+    "0301",
+    "0302",
+    "0303",
+    "0304",
+    "0306",
+    "0307",
+    "0308",
+    "030A",
+    "030B",
+    "030C",
+    "0323",
+    "0324",
+    "0325",
+    "0326",
+    "0327",
+    "0328",
+    "0331"
+   ],
+   "seconds": 1.32,
+   "new_glyphs": [
+    "uni0300",
+    "uni0300.case",
+    "uni0301.cy.case",
+    "uni0301.case",
+    "uni0302",
+    "uni0302.case",
+    "uni0303",
+    "uni0303.case",
+    "uni0304",
+    "uni0306",
+    "uni0306.cy",
+    "uni0306.cy.case",
+    "uni0306.case",
+    "uni0307",
+    "uni0307.case",
+    "uni0308",
+    "uni0308.cy.case",
+    "uni0308.case",
+    "uni030A",
+    "uni030B",
+    "uni030B.case",
+    "uni030C",
+    "uni030C.case",
+    "uni0323",
+    "uni0324",
+    "uni0325",
+    "uni0326",
+    "uni0326.case",
+    "uni0327",
+    "uni0327.case.comma",
+    "uni0328",
+    "uni0331"
+   ],
+   "verify": true,
+   "verify_failed": [],
+   "ots": true,
+   "ots_msg": "ERROR: kern: Too large subtable\nERROR: Table discarded\n",
+   "marks": {
+    "exact": "ÀÂÃÄÈÊËÌÎÏÑÒÔÕÖÙÛÜàáâãäåèéêëìíîïñòóôõöùúûüýÿĀāĂăćĈĉĊċČčĎĒēĖėĚěĜĝĞğĠġĤĪİĵĶķĻļńŅņŇňŌōŐőŕŖŗŘřśŜŝŠšŤŪūŬŭŮůŰűŸźŻżŽžȘșȚțЁЇЎЙйёѓќў",
+    "near": "",
+    "width_only": "",
+    "differ": "ÁÅÇÉÍÓÚÝçĄąĆďĘęĢģĥīĮįĴĹĺĽľŃŔŚŞşŢţťŲųŹЃЌї",
+    "untestable": "≠"
+   },
+   "kern": {
+    "pairs": 25623,
+    "moved": ""
+   },
+   "old_marks": {
+    "checked": 0,
+    "moved": ""
+   },
+   "ct": {
+    "checked": 715,
+    "same": 715,
+    "differ": "",
+    "glyphs": "",
+    "fallback": "",
+    "unattached": ""
+   },
+   "ct_kern": {
+    "pairs": 25623,
+    "moved": ""
+   },
+   "masters": null
+  },
+  "hhsans": {
+   "sha_in": "11935b46acae1161",
+   "added": [
+    "0306",
+    "0307",
+    "0308",
+    "0311",
+    "0323",
+    "0324",
+    "0326",
+    "0327"
+   ],
+   "seconds": 0.31,
+   "new_glyphs": [
+    "uni0311",
+    "uni0323",
+    "uni0324",
+    "uni0326"
+   ],
+   "verify": true,
+   "verify_failed": [],
+   "ots": true,
+   "ots_msg": "",
+   "marks": {
+    "exact": "ÖÜöüĞğİ",
+    "near": "ё",
+    "width_only": "",
+    "differ": "ÇçŞşЁЙй",
+    "untestable": "≠"
+   },
+   "kern": {
+    "pairs": 0,
+    "moved": ""
+   },
+   "old_marks": {
+    "checked": 131,
+    "moved": ""
+   },
+   "ct": {
+    "checked": 302,
+    "same": 302,
+    "differ": "",
+    "glyphs": "",
+    "fallback": "",
+    "unattached": ""
+   },
+   "ct_kern": {
+    "pairs": 0,
+    "moved": ""
+   },
+   "masters": null
+  },
+  "golos-woff2": {
+   "sha_in": "a48bf94fac9d6ad6",
+   "added": [
+    "0300",
+    "0301",
+    "0302",
+    "0303",
+    "0304",
+    "0306",
+    "0307",
+    "0308",
+    "030A",
+    "030C",
+    "0323",
+    "0324",
+    "0325",
+    "0327",
+    "0331"
+   ],
+   "seconds": 1.46,
+   "new_glyphs": [
+    "uni0300",
+    "uni0300.case",
+    "uni0301",
+    "uni0301.cy.case",
+    "uni0301.case",
+    "uni0302",
+    "uni0302.case",
+    "uni0303",
+    "uni0303.case",
+    "uni0304",
+    "uni0306",
+    "uni0306.cy.case",
+    "uni0307",
+    "uni0308",
+    "uni0308.cy.case",
+    "uni0308.case",
+    "uni030A",
+    "uni030A.case",
+    "uni030C",
+    "uni030C.case",
+    "uni0323",
+    "uni0324",
+    "uni0325",
+    "uni0327",
+    "uni0327.case",
+    "uni0331"
+   ],
+   "verify": true,
+   "verify_failed": [],
+   "ots": true,
+   "ots_msg": "",
+   "marks": {
+    "exact": "ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõöùúûüýÿŠšŸŽžЁЃЇЌЎЙйёѓїќў",
+    "near": "",
+    "width_only": "",
+    "differ": "",
+    "untestable": ""
+   },
+   "kern": {
+    "pairs": 6735,
+    "moved": ""
+   },
+   "old_marks": {
+    "checked": 0,
+    "moved": ""
+   },
+   "ct": {
+    "checked": 633,
+    "same": 633,
+    "differ": "",
+    "glyphs": "",
+    "fallback": "",
+    "unattached": ""
+   },
+   "ct_kern": {
+    "pairs": 6735,
+    "moved": ""
+   },
+   "masters": null
+  },
+  "golos-woff": {
+   "sha_in": "f4a09f037ca8b9ef",
+   "added": [
+    "0300",
+    "0301",
+    "0302",
+    "0303",
+    "0304",
+    "0306",
+    "0307",
+    "0308",
+    "030A",
+    "030C",
+    "0323",
+    "0324",
+    "0325",
+    "0327",
+    "0331"
+   ],
+   "seconds": 0.64,
+   "new_glyphs": [
+    "uni0300",
+    "uni0300.case",
+    "uni0301",
+    "uni0301.cy.case",
+    "uni0301.case",
+    "uni0302",
+    "uni0302.case",
+    "uni0303",
+    "uni0303.case",
+    "uni0304",
+    "uni0306",
+    "uni0306.cy.case",
+    "uni0307",
+    "uni0308",
+    "uni0308.cy.case",
+    "uni0308.case",
+    "uni030A",
+    "uni030A.case",
+    "uni030C",
+    "uni030C.case",
+    "uni0323",
+    "uni0324",
+    "uni0325",
+    "uni0327",
+    "uni0327.case",
+    "uni0331"
+   ],
+   "verify": true,
+   "verify_failed": [],
+   "ots": true,
+   "ots_msg": "",
+   "marks": {
+    "exact": "ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõöùúûüýÿŠšŸŽžЁЃЇЌЎЙйёѓїќў",
+    "near": "",
+    "width_only": "",
+    "differ": "",
+    "untestable": ""
+   },
+   "kern": {
+    "pairs": 6735,
+    "moved": ""
+   },
+   "old_marks": {
+    "checked": 0,
+    "moved": ""
+   },
+   "ct": {
+    "checked": 633,
+    "same": 633,
+    "differ": "",
+    "glyphs": "",
+    "fallback": "",
+    "unattached": ""
+   },
+   "ct_kern": {
+    "pairs": 6735,
+    "moved": ""
+   },
+   "masters": null
+  },
+  "golos-otf": {
+   "sha_in": "31b83023542b98f8",
+   "added": [
+    "0300",
+    "0301",
+    "0302",
+    "0303",
+    "0304",
+    "0306",
+    "0307",
+    "0308",
+    "030A",
+    "030C",
+    "0323",
+    "0324",
+    "0325",
+    "0327",
+    "0331"
+   ],
+   "seconds": 0.72,
+   "new_glyphs": [
+    "uni0300",
+    "uni0300.case",
+    "uni0301",
+    "uni0301.cy.case",
+    "uni0301.case",
+    "uni0302",
+    "uni0302.case",
+    "uni0303",
+    "uni0303.case",
+    "uni0304",
+    "uni0306",
+    "uni0306.cy.case",
+    "uni0307",
+    "uni0308",
+    "uni0308.cy.case",
+    "uni0308.case",
+    "uni030A",
+    "uni030A.case",
+    "uni030C",
+    "uni030C.case",
+    "uni0323",
+    "uni0324",
+    "uni0325",
+    "uni0327",
+    "uni0327.case",
+    "uni0331"
+   ],
+   "verify": true,
+   "verify_failed": [],
+   "ots": true,
+   "ots_msg": "",
+   "marks": {
+    "exact": "ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõöùúûüýÿŠšŸŽžЁЃЇЌЎЙйёѓїќў",
+    "near": "",
+    "width_only": "",
+    "differ": "",
+    "untestable": ""
+   },
+   "kern": {
+    "pairs": 6735,
+    "moved": ""
+   },
+   "old_marks": {
+    "checked": 0,
+    "moved": ""
+   },
+   "ct": {
+    "checked": 633,
+    "same": 633,
+    "differ": "",
+    "glyphs": "",
+    "fallback": "",
+    "unattached": ""
+   },
+   "ct_kern": {
+    "pairs": 6735,
+    "moved": ""
+   },
+   "masters": null
+  },
+  "golos-vf": {
+   "sha_in": "e3b907044c06b2a9",
+   "added": [
+    "0300",
+    "0301",
+    "0302",
+    "0303",
+    "0304",
+    "0306",
+    "0307",
+    "0308",
+    "030A",
+    "030C",
+    "0327"
+   ],
+   "seconds": 1.04,
+   "new_glyphs": [
+    "uni0300",
+    "uni0300.case",
+    "uni0301",
+    "uni0301.cy.case",
+    "uni0301.case",
+    "uni0302",
+    "uni0302.case",
+    "uni0303",
+    "uni0303.case",
+    "uni0304",
+    "uni0306",
+    "uni0306.cy.case",
+    "uni0307",
+    "uni0308",
+    "uni0308.cy.case",
+    "uni0308.case",
+    "uni030A",
+    "uni030A.case",
+    "uni030C",
+    "uni030C.case",
+    "uni0327",
+    "uni0327.case"
+   ],
+   "verify": true,
+   "verify_failed": [],
+   "ots": true,
+   "ots_msg": "",
+   "marks": {
+    "exact": "ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõöùúûüýÿŠšŸŽžЁЃЇЌЎЙйёѓїќў",
+    "near": "",
+    "width_only": "",
+    "differ": "",
+    "untestable": ""
+   },
+   "kern": {
+    "pairs": 6735,
+    "moved": ""
+   },
+   "old_marks": {
+    "checked": 0,
+    "moved": ""
+   },
+   "ct": {
+    "checked": 500,
+    "same": 500,
+    "differ": "",
+    "glyphs": "",
+    "fallback": "",
+    "unattached": ""
+   },
+   "ct_kern": {
+    "pairs": 6735,
+    "moved": ""
+   },
+   "masters": {
+    "wght=700": {
+     "exact": "ÀÁÂÃÄÅÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝìíîïòóôõöŸŽžЁЃЇЌЎЙйёѓїќў",
+     "near": "",
+     "width_only": "ÇàáâãäåçèéêëñùúûüýÿŠš",
+     "differ": "",
+     "untestable": "",
+     "ct": {
+      "checked": 500,
+      "same": 500,
+      "differ": "",
+      "glyphs": "",
+      "fallback": "",
+      "unattached": ""
+     }
+    }
+   }
+  }
+ }
+}
