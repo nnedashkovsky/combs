@@ -381,7 +381,7 @@ let lang = localStorage.getItem("combs-lang") || "en";
 const TR = Object.keys(UI_EN).sort((a, b) => b.length - a.length)
   .map((k) => [new RegExp((/^[\p{L}]/u.test(k) ? "(?<![\\p{L}\\p{N}])" : "") + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + (/[\p{L}]$/u.test(k) ? "(?![\\p{L}])" : ""), "gu"), UI_EN[k]]);
 // text drawn from the font itself is data, not interface: never translated
-const NO_TR = ".pcell small, #samples, #specimen, .sample-row, td.mk, .glyph-large, [data-font], #fontList span, .gname, #proofMarks, #testString, #result pre, #fea";
+const NO_TR = ".pcell small, #samples, #specimen:not(.empty), .sample-row, td.mk, .glyph-large, [data-font], #fontList span, .gname, #proofMarks, #testString, #result pre, #fea";
 const CYR = /[А-Яа-яЁё]/;
 function trText(t) { for (const [re, en] of TR) { if (!CYR.test(t)) break; t = t.replace(re, en); } return t; }
 let trBusy = false;
