@@ -52,6 +52,14 @@ body{background:var(--bg);color:var(--text)}
 [data-theme=brutal] .page-head h1{letter-spacing:.06em}
 [data-theme=brutal] .eyebrow{display:none}
 [data-theme=brutal] a{color:#0000ee!important;text-decoration:underline}
+/* brutal: the interface (menu, bars, controls, captions) a step greyer than the results */
+[data-theme=brutal]{--muted:#6b6b6b}
+[data-theme=brutal] .sidebar,[data-theme=brutal] .topbar,[data-theme=brutal] .sticky-action{background:#ededed;color:#3a3a3a}
+[data-theme=brutal] .sidebar .font-card{background:#ededed}
+[data-theme=brutal] .nav-item{color:#3a3a3a}
+[data-theme=brutal] .btn:not(.btn-dark),[data-theme=brutal] select,[data-theme=brutal] input[type=text],[data-theme=brutal] #search,[data-theme=brutal] #testString,[data-theme=brutal] .lang button:not(.on),[data-theme=brutal] .themes button:not(.on),[data-theme=brutal] .tab,[data-theme=brutal] .chip:not(.on),[data-theme=brutal] .proof-marks button:not(.on),[data-theme=brutal] .pad button{background:#f2f2f2!important;color:#3a3a3a}
+[data-theme=brutal] .page-head h1{color:#3a3a3a}
+[data-theme=brutal] .panel-head h2,[data-theme=brutal] .mini-label,[data-theme=brutal] .export-row>span,[data-theme=brutal] .placeholder-row>span,[data-theme=brutal] .anchor-table th,[data-theme=brutal] .stat-card span,[data-theme=brutal] .proof-side h3,[data-theme=brutal] .radio{color:#5a5a5a}
 /* theme switch */
 .themes{display:flex;flex-shrink:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-right:10px}
 .themes button{border:0;background:var(--panel);padding:6px 8px;cursor:pointer;display:grid;place-items:center}
