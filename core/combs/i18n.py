@@ -55,6 +55,7 @@ EN = {
     "Нет ни glyf, ни CFF: это не шрифт с контурами.": "Neither glyf nor CFF: this is not an outline font.",
     "Нет пресета %r; есть: %s": "No preset %r; available: %s",
     "шире": "wider",
+    "В UFO нет ни одного глифа: в папке %s нет contents.plist (файлов .glif: %d). Похоже, экспорт не закончился или папка скопирована не целиком — экспортируй UFO заново": "The UFO has no glyphs: there is no contents.plist in %s (.glif files: %d). The export probably did not finish or the folder was copied in part — export the UFO again",
     "уже": "narrower",
     "%s шрифта шириной %d, а %s — %d: под метками над %s поставлена бесточечная %s из контуров самой %s, той же ширины; %s шрифта не меняется": "the font's %s is %d wide and %s is %d: under marks over %s a dotless %s made of %s's own outlines is used, with its width; the font's %s stays as it is",
     "%s шрифта %s %s на %d ед., а точку у %s не отделить от основы: буквы с меткой над %s будут шириной %s": "the font's %s is %s than %s by %d u, and the dot of %s cannot be told from its body: letters with a mark over %s will be as wide as %s",

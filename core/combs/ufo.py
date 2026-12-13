@@ -98,6 +98,10 @@ class Ufo:
         layers = self.plist("layercontents.plist") or [["public.default", "glyphs"]]
         self.gdir = layers[0][1]
         self.contents = self.plist(self.gdir + "/contents.plist") or {}
+        if not self.contents:
+            n = sum(1 for f in self.files if f.startswith(self.gdir + "/") and f.endswith(".glif"))
+            raise ValueError(L("В UFO нет ни одного глифа: в папке %s нет contents.plist (файлов .glif: %d). "
+                               "Похоже, экспорт не закончился или папка скопирована не целиком — экспортируй UFO заново") % (self.gdir, n))
         self._glyphs = {}
         order = [n for n in self.lib.get("public.glyphOrder", []) if n in self.contents]
         self.order = order + sorted(n for n in self.contents if n not in set(order))
