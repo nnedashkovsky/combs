@@ -57,10 +57,25 @@ class Analysis:
         # No dotless i/j in the font: if i is a stem plus a separate dot, the stem alone is a dotless i
         # made of the font's own contours. It is added without a code point, for ccmp only.
         self.synthetic = {}
+        self.dotless_font = {}
         for k in ("i", "j"):
             n = self.cmap.get(ord(k))
-            if self.dotless[k] or not n:
+            if not n:
                 continue
+            own = self.dotless[k]
+            if own:
+                # The font's own ı stands in for i under a top mark only if it is as wide as i:
+                # otherwise í made of parts would be wider than i (Arial Narrow: i 373, ı 467).
+                # Then the stem of i itself is used, with the width of i; the font's ı stays as it is.
+                # The width to keep is the one the font gives its own í ì î ï (ĵ): Arial Narrow
+                # draws them as wide as its ı, so its ı is right there
+                wi, wd = self.font["hmtx"][n][0], self.font["hmtx"][own][0]
+                pre = [self.font["hmtx"][self.cmap[ord(c)]][0] for c in ("íìîïīĭ" if k == "i" else "ĵ")
+                       if ord(c) in self.cmap]
+                target = Counter(pre).most_common(1)[0][0] if pre else wi
+                if wd == target or wi != target:
+                    continue
+                self.dotless_font[k] = own
             c = self.contours(n)
             body = [ct for ct in c if min(y for _, y in ct[0]) <= self.xh * 0.8]
             if body and len(body) < len(c):
@@ -70,6 +85,10 @@ class Analysis:
                 self.cache[name] = body
                 self.synthetic[name] = n
                 self.dotless[k] = name
+                if own:
+                    self.warnings.append(L("%s шрифта шириной %d, а %s — %d: под метками над %s поставлена бесточечная %s из контуров самой %s, той же ширины; %s шрифта не меняется") % (own, wd, k, wi, k, k, k, own))
+            elif own:
+                self.warnings.append(L("%s шрифта %s %s на %d ед., а точку у %s не отделить от основы: буквы с меткой над %s будут шириной %s") % (own, L("шире") if wd > wi else L("уже"), k, abs(wd - wi), k, k, own))
 
     def advance(self, name):
         n = self.synthetic.get(name, name)

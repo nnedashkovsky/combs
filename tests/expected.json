@@ -22,7 +22,7 @@
     "0327",
     "0331"
    ],
-   "seconds": 0.43,
+   "seconds": 0.41,
    "new_glyphs": [
     "uni0300",
     "uni0300.case",
@@ -195,7 +195,7 @@
     "0328",
     "0331"
    ],
-   "seconds": 0.69,
+   "seconds": 0.67,
    "new_glyphs": [
     "uni0300",
     "uni0301",
@@ -283,7 +283,7 @@
     "0328",
     "0331"
    ],
-   "seconds": 0.68,
+   "seconds": 0.67,
    "new_glyphs": [
     "uni0300",
     "uni0301",
@@ -371,7 +371,7 @@
     "0328",
     "0331"
    ],
-   "seconds": 0.66,
+   "seconds": 0.64,
    "new_glyphs": [
     "uni0300",
     "uni0301",
@@ -456,7 +456,7 @@
     "0328",
     "0331"
    ],
-   "seconds": 0.83,
+   "seconds": 0.79,
    "new_glyphs": [
     "uni0300",
     "uni0300.case",
@@ -541,7 +541,8 @@
     "uni0311",
     "uni0323",
     "uni0324",
-    "uni0326"
+    "uni0326",
+    "dotlessi.combs"
    ],
    "verify": true,
    "verify_failed": [],
@@ -599,7 +600,7 @@
     "0327",
     "0331"
    ],
-   "seconds": 0.87,
+   "seconds": 0.85,
    "new_glyphs": [
     "uni0300",
     "uni0300.case",
@@ -769,7 +770,7 @@
     "0327",
     "0331"
    ],
-   "seconds": 0.43,
+   "seconds": 0.42,
    "new_glyphs": [
     "uni0300",
     "uni0300.case",
@@ -850,7 +851,7 @@
     "030C",
     "0327"
    ],
-   "seconds": 0.66,
+   "seconds": 0.65,
    "new_glyphs": [
     "uni0300",
     "uni0300.case",
@@ -950,7 +951,7 @@
     "0328",
     "0331"
    ],
-   "seconds": 0.83,
+   "seconds": 0.82,
    "new_glyphs": [
     "uni0300",
     "uni0300.case",
