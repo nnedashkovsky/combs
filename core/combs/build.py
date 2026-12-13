@@ -160,7 +160,7 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
                        "программа скопирована как есть") % (len(hint_from), len(made),
                                                            ", ".join("%s ← %s" % kv for kv in sorted(hint_from.items()))))
         rest = [n for n in made if n not in hint_from and n not in var_mark_src]
-        if var_mark_src:
+        if var_mark_src and getattr(an, "variable", False):
             log.append(L("хинты: составные метки вариативного шрифта используют хинты знаков, на которые ссылаются"))
         if rest:
             log.append(L("без хинтов: %s — в шрифте нет хинтованного знака с точно такими контурами "
@@ -205,7 +205,8 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
         vh = font["vhea"].advanceHeightMax if "vhea" in font else an.upm
         for gn in new_names:
             font["vmtx"].metrics[gn] = (vh, 0)
-    log.append(L("glyf/hmtx: +%d знаков в конце списка (ширина 0): %s") % (len(new_names), ", ".join(new_names)))
+    if new_names:
+        log.append(L("glyf/hmtx: +%d знаков в конце списка (ширина 0): %s") % (len(new_names), ", ".join(new_names)))
     # cmap
     n_sub = 0
     for t in font["cmap"].tables:
