@@ -62,13 +62,14 @@ def main():
     if a.cmd == "analyze":
         rep = json.loads(combs.analyze_json(data, a.tall, adjust))
         print(rep["font"]["name"], "·", rep["font"]["glyphs"], "glyphs")
-        lab = {"present": "есть", "attach": "прикрепить", "extend": "докрепить", "as_is": "как есть", "modified": "с изменением", "none": "нечем"}
+        lab = {"present": "работает", "attach": "исправим (якоря)", "extend": "исправим (докрепить)",
+               "as_is": "исправим", "modified": "исправим (форма)", "none": "нечем"}
         for i in rep["items"]:
             an = i.get("anchors")
             an = " якоря %d точно / %d оценка" % (an["exact"], an["estimated"]) if an else ""
             var = " варианты " + " ".join(i["variants"]) if i["variants"] else ""
             note = "  ! " + i["note"] if i["note"] else ""
-            print("U+%s %-14s %-13s %s%s%s%s" % (i["hex"], i["name"], lab[i["status"]], i["source"], var, an, note))
+            print("U+%s %-14s %-21s %s%s%s%s" % (i["hex"], i["name"], lab[i["status"]], i["source"], var, an, note))
         return
     _, an = combs.analyze_bytes(data, a.tall, adjust)
     if a.cmd == "stress":

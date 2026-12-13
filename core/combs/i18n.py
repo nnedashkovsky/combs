@@ -55,7 +55,7 @@ EN = {
     "Нет ни glyf, ни CFF: это не шрифт с контурами.": "Neither glyf nor CFF: this is not an outline font.",
     "Нет пресета %r; есть: %s": "No preset %r; available: %s",
     "Русские ударения": "Russian stress",
-    "Как у Паратайпа (PT Sans, PT Serif, PT Mono): ударение — только акут U+0301 после гласной. Проверка 20 гласных — на «Обзоре». Гравис U+0300 и диэрезис U+0308 — по желанию там же.": "As ParaType does it (PT Sans, PT Serif, PT Mono): stress is the acute U+0301 after the vowel, nothing else. The check of the 20 vowels is on the Overview. Grave U+0300 and diaeresis U+0308 are optional, there too.",
+    "Как у Паратайпа (PT Sans, PT Serif, PT Mono): только акут U+0301 после гласной. Проверка 20 гласных, гравис и диэрезис — по желанию.": "As ParaType does it (PT Sans, PT Serif, PT Mono): the acute U+0301 after the vowel, nothing else. A check of the 20 vowels; grave and diaeresis optional.",
     "Ничего не выбрано.": "Nothing selected.",
     "Ошибка в сгенерированных фичах: %s\n%s": "Error in the generated features: %s\n%s",
     "Пять тонов, ă â ê ô ơ ư и стопки меток.": "Five tones, ă â ê ô ơ ư and stacked marks.",

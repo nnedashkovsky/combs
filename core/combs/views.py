@@ -16,6 +16,7 @@ from .catalog import *  # noqa: F401,F403
 from .geometry import *  # noqa: F401,F403
 from .analysis import *  # noqa: F401,F403
 from .variable import *  # noqa: F401,F403
+from .langdata import CLDR_VERSION, LANGUAGES
 
 
 def report(an):
@@ -56,7 +57,7 @@ def report(an):
             e["glyph"] = {"d": svg_d(it["shape"]), "bbox": bbox(it["shape"])}
         items.append(e)
     return {"version": VERSION, "font": font_facts(an), "items": items, "presets": [dict(p, title=L(p["title"]), about=L(p["about"])) for p in PRESETS],
-            "warnings": an.warnings, "tall": an.tall, "tall_letters": tall_letters(an), "ru_stress": ru_stress(an)}
+            "warnings": an.warnings, "tall": an.tall, "tall_letters": tall_letters(an), "ru_stress": ru_stress(an), "languages": languages(an)}
 
 
 def preview(an, it, anchors, chars, asc, desc):
@@ -226,3 +227,54 @@ def ru_stress(an):
                      "source": it["source"]},
             "grave": {"status": an.items[0x0300]["status"], "has": 0x0300 in an.cmap},
             "rows": rows, "decomposed": decomposed}
+
+
+def languages(an):
+    """Unicode CLDR languages (langdata.py) against this font: which letters it sets now, which need a
+    mark the tool can add or attach, which it cannot set at all.
+
+    A letter is there if the font has it as a character (á in the cmap: shapers compose a + ◌́ into it
+    too). Otherwise it is written letter + marks: it works now if the font attaches every mark to that
+    letter (GPOS), it can work after a build if each missing mark is one the tool can add or attach,
+    and it is missing if the letter is not in the font or a mark is beyond the tool's catalogue."""
+    out = []
+    covered = {}
+
+    def works(mcp, base):
+        g = an.cmap.get(mcp)
+        if not g:
+            return False
+        if g not in covered:
+            covered[g] = an.covered_any(g)
+        return base in covered[g]
+
+    for lang in LANGUAGES:
+        need, missing, via = set(), [], []
+        letters = lang["letters"].split()
+        have = 0
+        for ch in letters:
+            if len(ch) == 1 and ord(ch) in an.cmap:
+                have += 1
+                continue
+            nfd = unicodedata.normalize("NFD", ch)
+            base, marks = nfd[0], [ord(c) for c in nfd[1:]]
+            bn = an.cmap.get(ord(base))
+            if not bn or not marks:
+                missing.append(ch)
+                continue
+            dk = DOTTED.get(ord(base))
+            if dk and an.dotless.get(dk) and any(an.items.get(m, {}).get("zone") == "top" for m in marks):
+                bn = an.dotless[dk]
+            todo = [m for m in marks if not works(m, bn)]
+            if not todo:
+                have += 1
+                continue
+            if all(m in an.items and an.items[m]["status"] in SELECTABLE for m in todo):
+                need.update(todo)
+                via.append(ch)
+            else:
+                missing.append(ch)
+        script = next((script_of(ord(c[0])) for c in letters if script_of(ord(c[0])) != "other"), "other")
+        out.append({"tag": lang["tag"], "en": lang["en"], "ru": lang["ru"], "script": script,
+                    "total": len(letters), "have": have, "need": sorted(need), "via": via, "missing": missing})
+    return {"cldr": CLDR_VERSION, "list": out}
