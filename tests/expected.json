@@ -1,7 +1,7 @@
 {
- "version": "0.6.1",
+ "version": "0.8.0",
  "fonttools": "4.56.0",
- "date": "2026-12-12",
+ "date": "2026-12-13",
  "fixtures": {
   "golos-regular": {
    "sha_in": "8dffe8eb3b2b88cb",
@@ -22,7 +22,7 @@
     "0327",
     "0331"
    ],
-   "seconds": 0.67,
+   "seconds": 0.43,
    "new_glyphs": [
     "uni0300",
     "uni0300.case",
@@ -81,6 +81,10 @@
    "ct_kern": {
     "pairs": 6735,
     "moved": ""
+   },
+   "width": {
+    "checked": 633,
+    "wider": ""
    },
    "masters": null
   },
@@ -103,7 +107,7 @@
     "0327",
     "0331"
    ],
-   "seconds": 0.78,
+   "seconds": 0.39,
    "new_glyphs": [
     "uni0300",
     "uni0300.case",
@@ -162,6 +166,10 @@
    "ct_kern": {
     "pairs": 6893,
     "moved": ""
+   },
+   "width": {
+    "checked": 633,
+    "wider": ""
    },
    "masters": null
   },
@@ -187,7 +195,7 @@
     "0328",
     "0331"
    ],
-   "seconds": 0.98,
+   "seconds": 0.69,
    "new_glyphs": [
     "uni0300",
     "uni0301",
@@ -247,6 +255,10 @@
     "pairs": 118,
     "moved": ""
    },
+   "width": {
+    "checked": 777,
+    "wider": ""
+   },
    "masters": null
   },
   "trebuchet-italic": {
@@ -271,7 +283,7 @@
     "0328",
     "0331"
    ],
-   "seconds": 1.04,
+   "seconds": 0.68,
    "new_glyphs": [
     "uni0300",
     "uni0301",
@@ -331,6 +343,10 @@
     "pairs": 98,
     "moved": ""
    },
+   "width": {
+    "checked": 777,
+    "wider": ""
+   },
    "masters": null
   },
   "arial-narrow": {
@@ -355,7 +371,7 @@
     "0328",
     "0331"
    ],
-   "seconds": 1.01,
+   "seconds": 0.66,
    "new_glyphs": [
     "uni0300",
     "uni0301",
@@ -412,6 +428,10 @@
     "pairs": 210,
     "moved": ""
    },
+   "width": {
+    "checked": 777,
+    "wider": ""
+   },
    "masters": null
   },
   "kudry": {
@@ -436,12 +456,10 @@
     "0328",
     "0331"
    ],
-   "seconds": 1.24,
+   "seconds": 0.83,
    "new_glyphs": [
     "uni0300",
     "uni0300.case",
-    "uni0301.cy.case",
-    "uni0301.case",
     "uni0302",
     "uni0302.case",
     "uni0303",
@@ -478,10 +496,10 @@
    "ots": true,
    "ots_msg": "ERROR: kern: Too large subtable\nERROR: Table discarded\n",
    "marks": {
-    "exact": "ÀÂÃÄÈÊËÌÎÏÑÒÔÕÖÙÛÜàáâãäåèéêëìíîïñòóôõöùúûüýÿĀāĂăćĈĉĊċČčĎďĒēĖėĚěĜĝĞğĠġĤĪİĵĶķĻļĽľńŅņŇňŌōŐőŕŖŗŘřśŜŝŠšŤťŪūŬŭŮůŰűŸźŻżŽžȘșȚțЁЇЎЙйёѓќў",
+    "exact": "ÀÁÂÃÄÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâãäåèéêëìíîïñòóôõöùúûüýÿĀāĂăĆćĈĉĊċČčĎďĒēĖėĚěĜĝĞğĠġĤĪİĵĶķĹĻļĽľŃńŅņŇňŌōŐőŔŕŖŗŘřŚśŜŝŠšŤťŪūŬŭŮůŰűŸŹźŻżŽžȘșȚțЁЃЇЌЎЙйёѓќў",
     "near": "",
     "width_only": "",
-    "differ": "ÁÅÇÉÍÓÚÝçĄąĆĘęĢģĥīĮįĴĹĺŃŔŚŞşŢţŲųŹЃЌї",
+    "differ": "ÅÇçĄąĘęĢģĥīĮįĴĺŞşŢţŲųї",
     "untestable": "≠"
    },
    "kern": {
@@ -504,6 +522,10 @@
     "pairs": 25623,
     "moved": ""
    },
+   "width": {
+    "checked": 715,
+    "wider": ""
+   },
    "masters": null
   },
   "hhsans": {
@@ -514,7 +536,7 @@
     "0324",
     "0326"
    ],
-   "seconds": 0.27,
+   "seconds": 0.15,
    "new_glyphs": [
     "uni0311",
     "uni0323",
@@ -552,6 +574,10 @@
     "pairs": 0,
     "moved": ""
    },
+   "width": {
+    "checked": 302,
+    "wider": ""
+   },
    "masters": null
   },
   "golos-woff2": {
@@ -573,7 +599,7 @@
     "0327",
     "0331"
    ],
-   "seconds": 1.31,
+   "seconds": 0.87,
    "new_glyphs": [
     "uni0300",
     "uni0300.case",
@@ -632,6 +658,10 @@
    "ct_kern": {
     "pairs": 6735,
     "moved": ""
+   },
+   "width": {
+    "checked": 633,
+    "wider": ""
    },
    "masters": null
   },
@@ -654,7 +684,7 @@
     "0327",
     "0331"
    ],
-   "seconds": 0.62,
+   "seconds": 0.43,
    "new_glyphs": [
     "uni0300",
     "uni0300.case",
@@ -713,6 +743,10 @@
    "ct_kern": {
     "pairs": 6735,
     "moved": ""
+   },
+   "width": {
+    "checked": 633,
+    "wider": ""
    },
    "masters": null
   },
@@ -735,7 +769,7 @@
     "0327",
     "0331"
    ],
-   "seconds": 0.68,
+   "seconds": 0.43,
    "new_glyphs": [
     "uni0300",
     "uni0300.case",
@@ -795,6 +829,10 @@
     "pairs": 6735,
     "moved": ""
    },
+   "width": {
+    "checked": 633,
+    "wider": ""
+   },
    "masters": null
   },
   "golos-vf": {
@@ -812,7 +850,7 @@
     "030C",
     "0327"
    ],
-   "seconds": 0.98,
+   "seconds": 0.66,
    "new_glyphs": [
     "uni0300",
     "uni0300.case",
@@ -868,6 +906,10 @@
     "pairs": 6735,
     "moved": ""
    },
+   "width": {
+    "checked": 500,
+    "wider": ""
+   },
    "masters": {
     "wght=700": {
      "exact": "ÀÁÂÃÄÅÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝìíîïòóôõöŸŽžЁЃЇЌЎЙйёѓїќў",
@@ -885,6 +927,102 @@
      }
     }
    }
+  },
+  "pt-sans": {
+   "sha_in": "9cc831490532009b",
+   "added": [
+    "0300",
+    "0301",
+    "0302",
+    "0303",
+    "0304",
+    "0306",
+    "0307",
+    "0308",
+    "030A",
+    "030B",
+    "030C",
+    "0323",
+    "0324",
+    "0325",
+    "0326",
+    "0327",
+    "0328",
+    "0331"
+   ],
+   "seconds": 0.83,
+   "new_glyphs": [
+    "uni0300",
+    "uni0300.case",
+    "uni0302",
+    "uni0302.case",
+    "uni0303",
+    "uni0303.case",
+    "uni0304",
+    "uni0304.cy.case",
+    "uni0304.case",
+    "uni0306",
+    "uni0306.cy",
+    "uni0306.cy.case",
+    "uni0306.case",
+    "uni0307",
+    "uni0307.case",
+    "uni0308",
+    "uni0308.cy.case",
+    "uni0308.case",
+    "uni030A",
+    "uni030A.case",
+    "uni030B",
+    "uni030B.cy.case",
+    "uni030B.case",
+    "uni030C",
+    "uni030C.alt",
+    "uni030C.case",
+    "uni030C.case.alt",
+    "uni0323",
+    "uni0324",
+    "uni0325",
+    "uni0326",
+    "uni0327",
+    "uni0328",
+    "uni0331"
+   ],
+   "verify": true,
+   "verify_failed": [],
+   "ots": true,
+   "ots_msg": "ERROR: kern: Too large subtable\nERROR: Table discarded\n",
+   "marks": {
+    "exact": "ÀÁÂÃÄÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâãäåèéêëìíîïñòóôõöùúûüýÿĀāĂăĆćĈĉČčĎĒēĖėĚěĜĝĞğĢĤĪīİĴĵĶķĹĻļĽľŃńŅņŇňŌōŐőŔŕŖŗŘřŚśŜŝŠšŤťŪūŬŭŮůŰűŸŹźŻżŽžǴǵȘșȚțЁЃЌЎЙйёѓќўӐӑӒӓӖӗӚӛӜӝӞӟӢӣӤӥӦӧӪӫӬӭӮӯӰӱӲӳӴӵӸӹḰḾḿṔṕ",
+    "near": "",
+    "width_only": "ď",
+    "differ": "ÅÇçĄąĘęģĥĮįĺŞşŢţŲųЇїḱ",
+    "untestable": "≠"
+   },
+   "kern": {
+    "pairs": 24030,
+    "moved": ""
+   },
+   "old_marks": {
+    "checked": 0,
+    "moved": ""
+   },
+   "ct": {
+    "checked": 720,
+    "same": 720,
+    "differ": "",
+    "glyphs": "",
+    "fallback": "",
+    "unattached": ""
+   },
+   "ct_kern": {
+    "pairs": 24030,
+    "moved": ""
+   },
+   "width": {
+    "checked": 720,
+    "wider": ""
+   },
+   "masters": null
   }
  }
 }

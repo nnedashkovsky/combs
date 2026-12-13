@@ -30,6 +30,11 @@
   "about": "тот же Golos в WOFF: распаковка, сборка, упаковка обратно"
  },
  {
+  "id": "pt-sans",
+  "path": "fixtures/PT_Sans-Web-Regular.ttf",
+  "about": "PT Sans (OFL): акут U+0301 есть, но ни к чему не крепится, ширина 2; над заглавными и высокими строчными шрифт сам подставляет свою форму uniF401 (PUA), GDEF нет"
+ },
+ {
   "id": "trebuchet",
   "path": "/System/Library/Fonts/Supplemental/Trebuchet MS.ttf",
   "about": "кернинг только в старой kern, пустой GPOS, греческий, седиль у ķ"

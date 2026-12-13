@@ -53,6 +53,7 @@ def run_one(fx):
     r["old_marks"] = harness.old_marks_kept(data, out)
     r["ct"] = harness.coretext_vs_harfbuzz(out)
     r["ct_kern"] = harness.coretext_kern_kept(data, out)
+    r["width"] = harness.marks_add_width(data, out)
     r["masters"] = harness.per_master(data, out)
     return r
 
@@ -92,6 +93,8 @@ def compare(fid, cur, exp):
             bad.append("мастер %s: новые расхождения: %s" % (loc, "".join(worse_)))
         if mm.get("ct") and (mm["ct"]["differ"] or mm["ct"]["glyphs"]):
             bad.append("мастер %s: CoreText ставит иначе, чем HarfBuzz: %s" % (loc, (mm["ct"]["differ"] + " " + mm["ct"]["glyphs"])[:120]))
+    if (cur.get("width") or {}).get("wider"):
+        bad.append("метка прибавляет ширину букве: " + cur["width"]["wider"][:120])
     if cur.get("ct_kern", {}) and cur["ct_kern"].get("moved"):
         bad.append("CoreText: кернинг сдвинулся: " + cur["ct_kern"]["moved"])
     if exp is None:

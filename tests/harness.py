@@ -271,6 +271,30 @@ def coretext_vs_harfbuzz(out_bytes, tol=1.0):
     return {k: (" ".join(v) if isinstance(v, list) else v) for k, v in res.items()}
 
 
+def wide_marks(td, texts):
+    """Letter + mark sequences whose width is not the letter's own: the mark adds width of its own.
+    HarfBuzz, and CoreText when it is there."""
+    ct = ct_shape(td, texts + [t[0] for t in texts]) if ct_tool() else None
+    out = set()
+    for i, t in enumerate(texts):
+        if hb_glyphs(td, t)[3] != hb_glyphs(td, t[0])[3]:
+            out.add(t)
+        if ct and abs(ct[i]["adv"] - ct[len(texts) + i]["adv"]) > 1.0:
+            out.add(t)
+    return out
+
+
+def marks_add_width(src_bytes, out_bytes):
+    """A mark must not widen its letter where it did not in the source. PT Sans: the capital acute
+    uniF401 has a width of 2; with no GDEF the engines zeroed it, a GDEF made without it in the Mark
+    class let the 2 units show (А́ 585 → 587)."""
+    td, _ = stripped(out_bytes)
+    ts, _ = stripped(src_bytes)
+    texts = ct_samples(td)
+    new = wide_marks(td, texts) - wide_marks(ts, texts)
+    return {"checked": len(texts), "wider": " ".join(t for t in texts if t in new)}
+
+
 def coretext_kern_kept(src_bytes, out_bytes, tol=1.0):
     """Pairs of the old `kern` table: CoreText must place the second glyph where it did in the source,
     also after a GPOS appeared in the font."""

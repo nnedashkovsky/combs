@@ -141,7 +141,8 @@ EN = {
     "хинты новых меток совпадают с хинтами исходных знаков (%d)": "hints of new marks match the source glyphs (%d)",
     "хинты перенесены на %d из %d новых меток: %s — те же контуры и положение, что у знака шрифта, программа скопирована как есть": "hints transferred to %d of %d new marks: %s — same outlines and position as the font's glyph, program copied as is",
     "хинты: составные метки вариативного шрифта используют хинты знаков, на которые ссылаются": "hints: composite marks of a variable font use the hints of the glyphs they reference",
-    "ширина метки %d, не 0: ширину не меняю, HarfBuzz её обнулит сам": "mark width %d, not 0: width left as is, HarfBuzz zeroes it",
+    "ширина метки %d, не 0: ширину не меняю, движки обнулят её по классу Mark в GDEF": "mark width %d, not 0: width left as is, engines zero it by the GDEF Mark class",
+    "свои формы этих меток, которые шрифт подставляет сам, тоже получили якоря и класс Mark: %s (свои ccmp-варианты не добавлялись)": "the font's own forms of these marks, which it swaps in by itself, also got anchors and the Mark class: %s (no ccmp variants of ours added)",
     "ширины и поля старых знаков не изменились": "widths and sidebearings of old glyphs unchanged",
     "якоря и позиционирование для меток, которые уже были, но ни к чему не крепились: %s (рисунок и ширина не менялись)": "anchors and positioning for marks that existed but were attached to nothing: %s (drawing and width unchanged)"
 }
@@ -735,7 +736,7 @@ class Analysis:
                                         "добавятся только якоря, рисунок не меняется"))
                         w = self.font["hmtx"][gname][0]
                         if w:
-                            it["note"] = L("ширина метки %d, не 0: ширину не меняю, HarfBuzz её обнулит сам") % w
+                            it["note"] = L("ширина метки %d, не 0: ширину не меняю, движки обнулят её по классу Mark в GDEF") % w
                         fm = self.forms.get(mcp)
                         if fm:
                             for ctx, k in fm["ctx"].items():
@@ -1308,7 +1309,7 @@ def vary_anchors(font, new_lookups, plan, anchors, masters, selected, mark_src):
     builder = OnlineVarStoreBuilder(axis_tags)
     builder.setModel(model)
     per = [ak.anchors(selected) for _, ak in masters]
-    glyph_cp = {g: e["cp"] for e in plan for g, _ in e["glyphs"].values()}
+    glyph_cp = {g: e["cp"] for e in plan for g in plan_marks(e)}
     todo = []  # (anchor, axis "X"/"Y", varIdx)
     n_var = 0
 
@@ -1322,7 +1323,7 @@ def vary_anchors(font, new_lookups, plan, anchors, masters, selected, mark_src):
 
     def mark_ref(ak, g):
         src, ox, oy = mark_src[g]
-        e = next(e for e in plan if g in [x for x, _ in e["glyphs"].values()])
+        e = next(e for e in plan if g in plan_marks(e))
         r = ref_point(ak.contours(src), e["zone"])
         return r[0] + ox, r[1] + oy
 
@@ -1774,6 +1775,11 @@ def fea_glyphs(names):
     return "[" + " ".join("\\" + n for n in names) + "]"
 
 
+def plan_marks(e):
+    """Every mark glyph of a plan entry: the mark, its new variants and the font's own forms."""
+    return [g for g, _ in e["glyphs"].values()] + sorted(e.get("forms", {}))
+
+
 def build_fea(an, plan, anchors, mkmk, lss):
     """plan: list of dicts {cp, zone, glyphs: {ctx_or_None: (glyphname, anchor)}}"""
     lines = []
@@ -1781,7 +1787,7 @@ def build_fea(an, plan, anchors, mkmk, lss):
         lines.append("languagesystem %s %s;" % (s, l))
     # mark classes
     for p in plan:
-        for key, (gn, (ax, ay)) in p["glyphs"].items():
+        for gn, (ax, ay) in list(p["glyphs"].values()) + sorted(p.get("forms", {}).items()):
             lines.append("markClass \\%s <anchor %d %d> @M_%04X;" % (gn, ax, ay, p["cp"]))
     # GSUB: dotless i/j, context variants
     gsub = []
@@ -2035,6 +2041,23 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
                 # the font already decides which form of this mark goes where: no ccmp variants
                 entry["extend"] = True
                 variants = []
+            else:
+                # forms the font swaps this mark for by itself (uniF401 over capitals in PT Sans):
+                # its own GSUB runs before ours, so our variants would never show. The forms get
+                # anchors of their own, each from its own drawing, and the Mark class in GDEF.
+                forms = {}
+                # a glyph with a code of its own is a character, not a form (Kudry swaps acutecomb
+                # for the spacing grave in some context; making it a Mark would zero the width of `).
+                # Private use codes are the exception: uniF401 is the capital acute in PT fonts.
+                own = {n for c, n in an.cmap.items() if not 0xE000 <= c <= 0xF8FF}
+                for f in sorted(an.mark_forms(gn) - {gn} - own):
+                    fs = an.contours(f) if f in existing else None
+                    if fs and f not in an.attached:
+                        forms[f] = ref_point(fs, zone)
+                        var_mark_src[f] = (f, 0, 0)
+                if forms:
+                    entry["forms"] = forms
+                    variants = []
         for ctx, sh in variants:
             suffix = "" if ctx is None else suffix_of(ctx)
             gn = unique_name(existing, "uni%04X%s" % (cp, suffix))
@@ -2106,6 +2129,10 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
     if attached_now:
         log.append(L("якоря и позиционирование для меток, которые уже были, но ни к чему не крепились: %s "
                    "(рисунок и ширина не менялись)") % ", ".join(attached_now))
+    forms_now = [f for e in plan for f in sorted(e.get("forms", {}))]
+    if forms_now:
+        log.append(L("свои формы этих меток, которые шрифт подставляет сам, тоже получили якоря и класс Mark: %s "
+                   "(свои ccmp-варианты не добавлялись)") % ", ".join(forms_now))
     # dotless i/j made from i/j, when the font has none and a top mark is added
     synth_added = []
     if any(e["zone"] == "top" for e in plan):
@@ -2164,7 +2191,7 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
             y = b[3] + gap if zone == "top" else b[1] - gap
             mkmk[gn].append((e["cp"], cx, y))
     # GDEF
-    gdef_log = update_gdef(font, an, [g for e in plan for g, _ in e["glyphs"].values()], synth_added)
+    gdef_log = update_gdef(font, an, [g for e in plan for g in plan_marks(e)], synth_added)
     log.append(gdef_log)
     # features via feaLib on a scratch font with the same glyph order, then merged
     from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
