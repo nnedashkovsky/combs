@@ -435,7 +435,7 @@ pre{overflow:auto;max-height:300px;font-size:10.5px;background:var(--soft);paddi
 <div class="sticky-action" id="sticky" hidden><div><b id="actionCount"></b><small id="actionSub"></small></div><button class="btn btn-dark" id="toExport">К экспорту <span>→</span></button></div>
 <div id="toast" class="toast"></div>
 
-<script type="text/x-python" id="core">/*CORE*/</script>
+<script type="application/json" id="core">/*CORE*/</script>
 <script src="https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pyodide.js"></script>
 <script>
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -519,7 +519,7 @@ async function setLang(l) {
   if (l === "en") trNode(document.body); else untrNode(document.body);
   // messages of the core (sources, notes, the build log) come in the chosen language: analyses again
   if (typeof py !== "undefined" && py) {
-    py.runPython(`combs.LANG = "${l}"`);
+    py.runPython(`combs.set_lang("${l}")`);
     if (rep) {
       stash();
       for (const f of fonts) { try { f.rep = analyzeFont(f.bytes); f.built = null; f.proof = null; f.proofDirty = true; } catch (e) {} }
@@ -543,9 +543,11 @@ const pyReady = (async () => {
   if ($("#core").textContent.trim() === "/*" + "CORE*/") throw new Error("Это заготовка страницы. Открой combs-alt.html (её собирает ./combs.sh).");
   py = await loadPyodide();
   await py.loadPackage(["fonttools", "brotli"]);
-  py.FS.writeFile("/combs.py", $("#core").textContent);
+  const core = JSON.parse($("#core").textContent);
+  try { py.FS.mkdir("/combs"); } catch (e) {}
+  for (const [name, text] of Object.entries(core)) py.FS.writeFile("/" + name, text);
   py.runPython("import sys; sys.path.insert(0, '/'); import combs");
-  py.runPython(`combs.LANG = "${lang}"`);
+  py.runPython(`combs.set_lang("${lang}")`);
   $("#engine").textContent = "combs " + py.runPython("combs.VERSION");
   $("#fontMeta").textContent = "Готово: открой шрифт";
 })().catch((e) => { $("#fontMeta").textContent = "Python не загрузился"; $("#err").textContent = e.message.startsWith("Это заготовка") ? e.message : "Не удалось загрузить Python: " + e.message + "\nНужен интернет при первом открытии"; });

@@ -1,0 +1,947 @@
+"""Reading a font: which marks it has, where they come from, where they land (class Analysis)."""
+import io
+import re
+import json
+import statistics
+import unicodedata
+from collections import Counter, defaultdict
+
+from fontTools.ttLib import TTFont, newTable
+from fontTools.ttLib.tables import otTables as ot
+from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphCoordinates
+from fontTools.ttLib.tables import ttProgram
+
+from .i18n import *  # noqa: F401,F403
+from .catalog import *  # noqa: F401,F403
+from .geometry import *  # noqa: F401,F403
+
+
+# --------------------------------------------------------------------------------------------
+# Analysis
+# --------------------------------------------------------------------------------------------
+
+
+class Analysis:
+    def __init__(self, font, location=None):
+        self.font = font
+        # a variable font read at one master: outlines and widths come interpolated from the
+        # glyph set, everything else (cmap, GPOS, names) is the same font
+        self.location = location
+        self.gs = font.getGlyphSet(location=location, normalized=True) if location else None
+        self.cmap = font.getBestCmap() or {}
+        self.rev = {}
+        for cp, n in sorted(self.cmap.items()):
+            self.rev.setdefault(n, cp)
+        self.order = font.getGlyphOrder()
+        self.upm = font["head"].unitsPerEm
+        self.cache = {}
+        os2 = font["OS/2"] if "OS/2" in font else None
+        self.xh = getattr(os2, "sxHeight", 0) or self._height("x")
+        self.ch = getattr(os2, "sCapHeight", 0) or self._height("H")
+        self.italic = font["post"].italicAngle if "post" in font else 0
+        # top marks on b d h k l without a ready-made letter: "center" of the advance (Brill) or
+        # over the "stem" (SF: ḃ ḋ ḣ ĥ)
+        self.tall = "center"
+        self.adjust = []  # manual shifts of estimated anchors, see apply_adjust()
+        self.adjusted = set()
+        self.cache = {}
+        self.warnings = []
+        self.notes = []
+        g = self.glyph_for
+        names = set(self.order)
+        self.attached = attached_marks(font)
+        self.covered, self.mkmk_glyphs = mark_coverage(font)
+        self.dotless = {"i": g(0x0131) or next((n for n in ("dotlessi", "idotless", "uni0131") if n in names), None),
+                        "j": g(0x0237) or next((n for n in ("dotlessj", "jdotless", "uni0237") if n in names), None)}
+
+        # No dotless i/j in the font: if i is a stem plus a separate dot, the stem alone is a dotless i
+        # made of the font's own contours. It is added without a code point, for ccmp only.
+        self.synthetic = {}
+        for k in ("i", "j"):
+            n = self.cmap.get(ord(k))
+            if self.dotless[k] or not n:
+                continue
+            c = self.contours(n)
+            body = [ct for ct in c if min(y for _, y in ct[0]) <= self.xh * 0.8]
+            if body and len(body) < len(c):
+                name = "dotless" + k
+                while name in names:
+                    name += ".combs"
+                self.cache[name] = body
+                self.synthetic[name] = n
+                self.dotless[k] = name
+
+    def advance(self, name):
+        n = self.synthetic.get(name, name)
+        if self.gs is not None:
+            return int(round(self.gs[n].width))
+        return self.font["hmtx"][n][0]
+
+    def glyph_for(self, cp):
+        return self.cmap.get(cp)
+
+    def _height(self, ch):
+        n = self.cmap.get(ord(ch))
+        if not n:
+            return int(self.upm * (0.5 if ch == "x" else 0.7))
+        b = bbox(self.contours(n))
+        return b[3] if b else 0
+
+    def contours(self, name):
+        if name not in self.cache:
+            self.cache[name] = pen_contours(self.gs, name) if self.gs is not None else glyph_contours(self.font, name)
+        return self.cache[name]
+
+    # ---- 1. measure the precomposed letters ----
+
+    def collect(self):
+        """For every precomposed letter in the font: which base, which mark, where the mark sits and
+        what it looks like. Result: self.samples[mark_cp] = list of dicts."""
+        self.samples = defaultdict(list)
+        self.stack_samples = []  # (lower mark cp, base glyph of the inner letter, P name, ref of upper mark rel. inner origin)
+        self.merged = defaultdict(list)  # mark cp -> letters where the mark is fused with the base
+        self.mark_ref_in = {}  # precomposed glyph name -> {mark cp: (ref, zone, shape)}
+        for cp in sorted(self.cmap):
+            if cp in SKIP_PRECOMPOSED:
+                continue
+            dec = unicodedata.decomposition(chr(cp))
+            if not dec or dec.startswith("<"):
+                continue
+            parts = [int(h, 16) for h in dec.split()]
+            if len(parts) != 2:
+                continue
+            base_cp, mark_cp = parts
+            if script_of(base_cp) == "other":
+                continue
+            if mark_cp not in MARKS:
+                continue
+            pname = self.cmap[cp]
+            bname = self.cmap.get(base_cp)
+            if not bname:
+                continue
+            zone = MARKS[mark_cp][1]
+            # i and j lose their dot under a top mark
+            gbase = bname
+            dk = DOTTED.get(base_cp)
+            if zone == "top" and dk and self.dotless.get(dk):
+                gbase = self.dotless[dk]
+            whole = self.contours(pname)
+            part = self.contours(gbase)
+            m = subtract(whole, part)
+            if m is None and gbase != bname:
+                m = subtract(whole, self.contours(bname))
+                gbase = bname
+            if m is None or not m[2]:
+                self.merged[mark_cp].append(chr(cp))
+                continue
+            dx, dy, rest = m
+            ref = ref_point(rest, zone)
+            rel = (ref[0] - dx, ref[1] - dy)  # where the mark's ref point lands, in base coordinates
+            norm = shift(rest, -ref[0], -ref[1])
+            bcp = self.rev.get(gbase, base_cp)
+            ctx = ctx_of(base_cp, mark_cp)
+            s = {"letter": cp, "pname": pname, "base": gbase, "base_cp": base_cp, "ctx": ctx,
+                 "anchor": rel, "shape": norm, "zone": zone}
+            self.samples[mark_cp].append(s)
+            self.mark_ref_in.setdefault(pname, {})[mark_cp] = (ref, zone, norm)
+            # stacked: the base itself is precomposed (ấ = â + ́)
+            bdec = unicodedata.decomposition(chr(base_cp))
+            if bdec and not bdec.startswith("<"):
+                self.stack_samples.append((pname, bname, mark_cp, (ref[0] - dx, ref[1] - dy)))
+
+    # ---- 2. shapes per context ----
+
+    def group_shapes(self):
+        """mark cp -> {"default": shape, "ctx": {ctx: shape_key}, "shapes": {key: shape}, "outliers": [...]}"""
+        self.forms = {}
+        for mcp, samples in self.samples.items():
+            by_ctx = defaultdict(list)
+            for s in samples:
+                by_ctx[s["ctx"]].append(s)
+            shapes = []  # list of representative shapes
+            ctx_key = {}
+            outliers = []
+            for ctx, ss in by_ctx.items():
+                groups = []
+                for s in ss:
+                    for gr in groups:
+                        if same_shape(gr[0]["shape"], s["shape"]):
+                            gr.append(s)
+                            break
+                    else:
+                        groups.append([s])
+                groups.sort(key=len, reverse=True)
+                main = groups[0]
+                for gr in groups[1:]:
+                    for s in gr:
+                        s["outlier"] = True
+                        outliers.append(chr(s["letter"]))
+                for k, sh in enumerate(shapes):
+                    if same_shape(sh, main[0]["shape"]):
+                        ctx_key[ctx] = k
+                        break
+                else:
+                    shapes.append(main[0]["shape"])
+                    ctx_key[ctx] = len(shapes) - 1
+            default_ctx = ("latn", "lower", "")
+            if default_ctx in ctx_key:
+                dk = ctx_key[default_ctx]
+            else:
+                lower = sorted((c for c in ctx_key if c[1] == "lower" and not c[2]), key=lambda c: -len(by_ctx[c]))
+                dk = ctx_key[lower[0]] if lower else Counter(ctx_key.values()).most_common(1)[0][0]
+            self.forms[mcp] = {"shapes": shapes, "ctx": ctx_key, "default": dk, "outliers": outliers}
+
+    # ---- 3. what can be offered ----
+
+    def spacing_shape(self, mcp):
+        for scp in MARKS[mcp][2]:
+            n = self.cmap.get(scp)
+            if n and self.contours(n):
+                return n, self.contours(n)
+        return None, None
+
+    def unmapped_mark_glyph(self, mcp):
+        cands = ["uni%04X" % mcp, MARKS[mcp][0] + "comb", MARKS[mcp][0] + "cmb"]
+        names = set(self.order)
+        for n in cands:
+            if n in names and n not in self.rev and self.contours(n):
+                return n
+        return None
+
+    def idot(self):
+        i = self.cmap.get(ord("i"))
+        if not i:
+            return None
+        c = self.contours(i)
+        dl = self.dotless.get("i")
+        if dl:
+            m = subtract(c, self.contours(dl))
+            if m and m[2]:
+                return m[2]
+        top = [ct for ct in c if min(y for _, y in ct[0]) > self.xh * 0.8]
+        return top or None
+
+    def plan(self):
+        """One entry per mark: status, source, shape(s)."""
+        self.collect()
+        self.group_shapes()
+        items = {}
+        # as is
+        for mcp, (name, zone, _) in MARKS.items():
+            it = {"cp": mcp, "name": name, "zone": zone, "status": "none", "source": "", "variants": {}}
+            items[mcp] = it
+            if mcp in self.cmap:
+                gname = self.cmap[mcp]
+                it["status"] = "present"
+                it["source"] = L("уже есть в шрифте (") + gname + ")"
+                sh = self.contours(gname)
+                if sh:  # its shape can still feed the marks made from it (dot below from dot above)
+                    r = ref_point(sh, zone)
+                    it["shape"] = shift(sh, -r[0], -r[1])
+                    if gname not in self.attached and zone != "horn":
+                        # drawn but positioned by nothing: give it anchors, leave the drawing alone
+                        it["status"] = "attach"
+                        it["existing"] = gname
+                        it["existing_ref"] = r
+                        it["source"] = (L("уже есть (") + gname + L("), но ни к чему не крепится — "
+                                        "добавятся только якоря, рисунок не меняется"))
+                        w = self.font["hmtx"][gname][0]
+                        if w:
+                            it["note"] = L("ширина метки %d, не 0: ширину не меняю, движки обнулят её по классу Mark в GDEF") % w
+                        fm = self.forms.get(mcp)
+                        if fm:
+                            for ctx, k in fm["ctx"].items():
+                                if ctx != ("latn", "lower", "") and not same_shape(fm["shapes"][k], it["shape"]):
+                                    it["variants"][ctx] = fm["shapes"][k]
+                    elif gname in self.attached and zone in ("top", "bottom", "ogonek"):
+                        # positioned on some letters only: anchors for the others, the old ones stay
+                        miss = self.extend_missing(gname, mcp, zone)
+                        if miss:
+                            cov = self.covered_any(gname)
+                            it["status"] = "extend"
+                            it["existing"] = gname
+                            it["existing_ref"] = r
+                            it["extend_glyphs"] = sorted({n for _, n in miss})
+                            it["covered_n"] = len({n for cp, n in self.letters() if n in cov})
+                            letters = "".join(chr(cp) for cp, _ in miss)
+                            it["source"] = (L("уже есть (%s) и крепится к %d буквам; докрепится к %s — "
+                                            "старые крепления, рисунок и ширина не меняются") % (
+                                                gname, it["covered_n"], letters if len(letters) <= 40 else letters[:40] + "…"))
+                continue
+            fm = self.forms.get(mcp)
+            if fm:
+                shapes = fm["shapes"]
+                it["status"] = "as_is"
+                letters = "".join(sorted({chr(s["letter"]) for s in self.samples[mcp] if not s.get("outlier")}))
+                it["source"] = L("извлечено из ") + letters
+                it["shape"] = shapes[fm["default"]]
+                for ctx, k in fm["ctx"].items():
+                    if k != fm["default"]:
+                        it["variants"][ctx] = shapes[k]
+                if fm["outliers"]:
+                    it["note"] = (L("особая форма в ") + "".join(sorted(set(fm["outliers"]))) +
+                                  L(" — в разложенном тексте там будет обычная метка"))
+                continue
+            un = self.unmapped_mark_glyph(mcp)
+            if un:
+                sh = self.contours(un)
+                r = ref_point(sh, zone)
+                it.update(status="as_is", source=L("знак ") + un + L(" без юникода"), shape=shift(sh, -r[0], -r[1]))
+                continue
+            sn, sh = self.spacing_shape(mcp)
+            if sh:
+                r = ref_point(sh, zone)
+                it.update(status="as_is", source=L("пробельный акцент ") + sn, shape=shift(sh, -r[0], -r[1]))
+                continue
+        # same shape, other place
+        moved = [(0x0307, None, L("точка i")), (0x0323, 0x0307, L("точка (как dotaccent)")),
+                 (0x0324, 0x0308, L("диэрезис под буквой")), (0x0325, 0x030A, L("кольцо под буквой")),
+                 (0x0331, 0x0304, L("макрон под буквой"))]
+        for mcp, src, why in moved:
+            it = items[mcp]
+            if it["status"] != "none":
+                continue
+            if src is None:
+                dot = self.idot()
+                if dot:
+                    r = ref_point(dot, "top")
+                    it.update(status="as_is", source=L("точка i"), shape=shift(dot, -r[0], -r[1]))
+                continue
+            s = items[src]
+            if s.get("shape"):
+                sh = s["shape"]
+                r = ref_point(sh, it["zone"])
+                it.update(status="as_is", source=why + L(" (та же форма)"), shape=shift(sh, -r[0], -r[1]),
+                          from_cp=src)
+        # derived, with changes
+        for tgt, src, op, why in DERIVED:
+            it = items[tgt]
+            if it["status"] != "none":
+                continue
+            if src == "comma":
+                n = self.cmap.get(0x002C)
+                if not n:
+                    continue
+                sh = self.contours(n)
+                b = bbox(sh)
+                ced = items[0x0327].get("shape")
+                target_h = (bbox(ced)[3] - bbox(ced)[1]) if ced else (b[3] - b[1]) * 0.7
+                s = max(0.4, min(1.0, target_h / max(1, b[3] - b[1])))
+                sh = scale(sh, s, b[0], b[3])
+                r = ref_point(sh, "bottom")
+                it.update(status="modified", source=L(why) + " (×%.2f)" % s, shape=shift(sh, -r[0], -r[1]), op=op)
+                continue
+            s = items[src]
+            if not s.get("shape") or s["status"] not in ("as_is", "present", "attach", "extend"):
+                continue
+            sh = s["shape"]
+            x0, y0, x1, y1 = bbox(sh)
+            if op == "mirror":
+                new = mirror_x(sh, x0 + x1)
+            elif op == "vflip":
+                new = flip_y(sh, y0 + y1)
+            elif op == "double":
+                d = int(round((x1 - x0) * 0.85))
+                new = shift(sh, -d // 2, 0) + shift(sh, d - d // 2, 0)
+            elif op == "pair":
+                d = int(round((x1 - x0) * 2.4))
+                new = shift(sh, -d // 2, 0) + shift(sh, d - d // 2, 0)
+            else:
+                continue
+            r = ref_point(new, it["zone"])
+            it.update(status="modified", source=L(why), shape=shift(new, -r[0], -r[1]), op=op, from_cp=src)
+        self.collect_sources(items)
+        # notes about fused marks
+        for mcp, letters in self.merged.items():
+            it = items[mcp]
+            msg = L("слито с буквой в ") + "".join(letters[:8]) + ("…" if len(letters) > 8 else "")
+            it["note"] = (it.get("note", "") + "; " + msg).strip("; ")
+        present = [MARKS[cp][0] for cp, it in items.items() if it["status"] == "present"]
+        if present:
+            self.warnings.append(L("В шрифте уже есть метки (%s). Новые метки встанут на буквы, но стопки "
+                                 "«старая метка + новая» отдельно не настраиваются.") % ", ".join(present))
+        self.items = items
+        return items
+
+    # ---- 3b. alternatives the user can pick in the page ----
+
+    def collect_sources(self, items):
+        """Every outline the font itself offers for a mark: the automatic choice first, then spacing
+        accents and their alternates (acute, acute.case, acute.ss01) and mark glyphs without a code
+        point. Only the automatic choice keeps the per-context variants (.case, .cy): a hand-picked
+        glyph is used everywhere."""
+        names = self.order
+        for mcp, it in items.items():
+            if it["status"] not in ("as_is", "modified"):
+                continue
+            zone = it["zone"]
+            srcs = [{"id": "auto", "label": it["source"], "status": it["status"], "shape": it["shape"],
+                     "variants": dict(it.get("variants", {})), "op": it.get("op"), "from_cp": it.get("from_cp")}]
+
+            def add(g, label):
+                sh = self.contours(g)
+                if not sh:
+                    return
+                r = ref_point(sh, zone)
+                norm = shift(sh, -r[0], -r[1])
+                if any(same_shape(norm, x["shape"]) for x in srcs):
+                    return
+                srcs.append({"id": "glyph:" + g, "label": label, "status": "as_is", "shape": norm,
+                             "variants": {}, "op": None, "from_cp": None})
+
+            bases = [self.cmap[scp] for scp in MARKS[mcp][2] if scp in self.cmap]
+            bases += [n for n in ("uni%04X" % mcp, it["name"] + "comb") if n in self.rev or n in set(names)]
+            for b in bases:
+                if b in self.rev and self.rev[b] == mcp:
+                    continue
+                add(b, L("знак ") + b)
+                for g in names:
+                    if g.startswith(b + "."):
+                        add(g, L("знак ") + g)
+            it["sources"] = srcs
+
+    def choose(self, cp, sid):
+        """Use another source for a mark (from the page's inspector)."""
+        it = self.items[cp]
+        for src in it.get("sources", []):
+            if src["id"] == sid:
+                it.update(shape=src["shape"], variants=dict(src["variants"]), status=src["status"],
+                          op=src["op"], from_cp=src["from_cp"], source=src["label"], chosen=sid)
+                return True
+        return False
+
+    # ---- 4. anchors ----
+
+    def letters(self):
+        out = []
+        for cp, n in self.cmap.items():
+            if script_of(cp) != "other" and unicodedata.category(chr(cp)).startswith("L") and self.contours(n):
+                out.append((cp, n))
+        for k, n in self.dotless.items():
+            if n:
+                out.append((ord(k), n))  # dotless i/j behave like i/j
+        return out
+
+    def zone_center(self, name, zone, cp):
+        sh = self.contours(name)
+        b = bbox(sh)
+        h = self.ch if case_of(cp) == "upper" else self.xh
+        band = max(20, h * 0.25)
+        pts = [p for pts, _ in sh for p in pts]
+        if zone == "top":
+            sel = [x for x, y in pts if y >= b[3] - band]
+        else:
+            sel = [x for x, y in pts if y <= b[1] + band]
+        if not sel:
+            sel = [b[0], b[2]]
+        return (min(sel) + max(sel)) / 2, b
+
+    def ctx_for(self, cp, n, mcp):
+        """Context of a mark on a letter: as ctx_of, but a top mark over b d h k l takes the capital
+        form, as over a capital of the same height (Brill does this: gravecomb.cap over b)."""
+        ctx = ctx_of(cp, mcp)
+        if MARKS[mcp][1] == "top" and ctx[1] == "lower" and not ctx[2] and self.tall_lower(n, cp):
+            ctx = (ctx[0], "upper", ctx[2])
+        return ctx
+
+    def hint_source(self, shape, mcp):
+        return self.find_source(shape, mcp, need_program=True)
+
+    def find_source(self, shape, mcp, need_program=False):
+        """A hinted glyph of the font whose outline is this mark exactly, only moved: the component
+        of á, the spacing accent ´, a mark glyph without a code. Returns (name, dx, dy) with
+        glyph = shape moved by (dx, dy), or None. Its instructions fit the mark as they are, provided
+        the mark keeps the glyph's own position."""
+        if not shape:
+            return None
+        glyf = self.font["glyf"]
+        names = []
+        for smp in self.samples.get(mcp, []):
+            g = glyf[smp["pname"]]
+            if g.isComposite():
+                names += [c.glyphName for c in g.components if c.glyphName != smp["base"]]
+        names += [self.cmap[c] for c in MARKS[mcp][2] if c in self.cmap]
+        chosen = self.items.get(mcp, {}).get("chosen", "") if hasattr(self, "items") else ""
+        if chosen.startswith("glyph:"):
+            names.insert(0, chosen[6:])
+        nm = MARKS[mcp][0]
+        for base in (nm, nm + "comb", "uni%04X" % mcp):
+            names += [base, base + ".case", base + ".cap", base + "comb.case"]
+        order = set(self.font.getGlyphOrder())
+        seen = set()
+        target = [len(pts) for pts, _ in shape]
+        for n in names:
+            if n in seen or n not in order:
+                continue
+            seen.add(n)
+            g = glyf[n]
+            if g.isComposite() or g.numberOfContours <= 0:
+                continue
+            if need_program and (not hasattr(g, "program") or not g.program.getBytecode()):
+                continue
+            other = self.contours(n)
+            if [len(pts) for pts, _ in other] != target:
+                continue
+            dx = other[0][0][0][0] - shape[0][0][0][0]
+            dy = other[0][0][0][1] - shape[0][0][0][1]
+            if all(fa == fb and all((qa[0] - pa[0], qa[1] - pa[1]) == (dx, dy) for pa, qa in zip(a, b))
+                   for (a, fa), (b, fb) in zip(shape, other)):
+                return n, dx, dy
+        return None
+
+    def mark_forms(self, gname):
+        """The mark glyph and the forms the font itself swaps it for (uni0308.case on capitals,
+        .narrow, .cy…): by GSUB single substitution, and by name."""
+        out = {gname}
+        if "GSUB" in self.font and self.font["GSUB"].table.LookupList:
+            for lk in self.font["GSUB"].table.LookupList.Lookup:
+                for st in lk.SubTable:
+                    typ = lk.LookupType
+                    if typ == 7:
+                        typ, st = st.ExtensionLookupType, st.ExtSubTable
+                    if typ == 1 and gname in getattr(st, "mapping", {}):
+                        out.add(st.mapping[gname])
+                    elif typ == 3 and gname in getattr(st, "alternates", {}):
+                        out.update(st.alternates[gname])
+        out.update(n for n in self.order if n.startswith(gname + "."))
+        return out
+
+    def covered_any(self, gname):
+        cov = set()
+        for f in self.mark_forms(gname):
+            cov |= self.covered.get(f, set())
+        return cov
+
+    def extend_missing(self, gname, mcp, zone):
+        """Letters the font promises with this mark (see needs) that neither the mark nor any of its own
+        forms is attached to. Letters nobody writes with it (б̈, ш́, ß́), pairs the font has no letter
+        for (Ȧ in a font without Ȧ), precomposed letters, ligatures and ª º do not count: a font
+        that leaves them out does it on purpose."""
+        cov = self.covered_any(gname)
+        out = []
+        for cp, n in self.letters():
+            if unicodedata.decomposition(chr(cp)):
+                continue  # precomposed, compatibility (ﬁ ª) or a stand-in for another letter (U+1FBE ι)
+            if cp in (0x131, 0x237):
+                continue  # dotless i/j stand in for i/j below
+            g = n
+            dk = DOTTED.get(cp)
+            if zone == "top" and dk and self.dotless.get(dk):
+                g = self.dotless[dk]  # ccmp makes i + ◌̈ into ı + ◌̈
+            if g in cov or not self.needs(cp, mcp):
+                continue
+            if any((n, f) in self.lig_pairs() for f in self.mark_forms(gname)):
+                continue  # the font's GSUB glues letter + mark into the ready letter (Brill: ι + ◌̀ → ὶ)
+            out.append((cp, g))
+        return out
+
+    def lig_pairs(self):
+        """(letter glyph, mark glyph) pairs some GSUB ligature turns into one glyph."""
+        if getattr(self, "_lig_pairs", None) is None:
+            pairs = set()
+            if "GSUB" in self.font and self.font["GSUB"].table.LookupList:
+                for lk in self.font["GSUB"].table.LookupList.Lookup:
+                    for st in lk.SubTable:
+                        typ = lk.LookupType
+                        if typ == 7:
+                            typ, st = st.ExtensionLookupType, st.ExtSubTable
+                        if typ == 4:
+                            for first, ligs in st.ligatures.items():
+                                for lig in ligs:
+                                    if len(lig.Component) == 1:
+                                        pairs.add((first, lig.Component[0]))
+            self._lig_pairs = pairs
+        return self._lig_pairs
+
+    def needs(self, cp, mcp):
+        """The font itself promises this letter with this mark: it has the precomposed letter (ӛ, Ă),
+        or the pair is written only decomposed (stress а́) in a script the font has an alphabet for.
+        Then the decomposed spelling must work too."""
+        nfc = unicodedata.normalize("NFC", chr(cp) + chr(mcp))
+        if len(nfc) == 1:
+            return ord(nfc) in self.cmap
+        if (cp, mcp) in LANG_DECOMPOSED:
+            sc = script_of(cp)
+            return sum(1 for c in self.cmap if script_of(c) == sc and unicodedata.category(chr(c)) == "Ll") >= 20
+        return False
+
+    def dotted_skip(self, cp, n, zone):
+        dk = DOTTED.get(cp)
+        return zone == "top" and bool(dk) and bool(self.dotless.get(dk)) and n != self.dotless[dk]
+
+    def tall_lower(self, name, cp):
+        """A lowercase letter that rises well above the x-height (b d h k l, б, δ λ): a top mark sits
+        over its ascender, like over a capital."""
+        if case_of(cp) != "lower":
+            return False
+        b = bbox(self.contours(name))
+        return bool(b) and b[3] > self.xh + 0.5 * max(self.ch - self.xh, 40)
+
+    def advance_center(self, name, y):
+        """Middle of the advance width at height y: upright it is advance/2, italic follows the
+        slant from the middle of the x-height."""
+        import math
+        slope = math.tan(math.radians(-self.italic)) if self.italic else 0.0
+        return self.advance(name) / 2 + slope * (y - self.xh / 2)
+
+    def foot_right(self, name):
+        """Rightmost ink near the baseline: where an ogonek hangs from."""
+        sh = self.contours(name)
+        pts = [p for c, _ in sh for p in c if -10 <= p[1] <= max(30, self.xh * 0.15)]
+        if not pts:
+            b = bbox(sh)
+            return b[2] if b else 0
+        return max(x for x, _ in pts)
+
+    def anchors(self, selected):
+        """base anchors: (mark cp, base glyph) -> ((x, y), exact?)"""
+        res = {}
+        letters = self.letters()
+        stats = {}
+        self.conflicts = defaultdict(list)
+        # Latin samples first, so they own a base glyph shared with another script
+        for mcp in self.samples:
+            self.samples[mcp].sort(key=lambda s: s["ctx"][0] != "latn")
+        for mcp in selected:
+            it = self.items[mcp]
+            zone = it["zone"]
+            src = it.get("from_cp") if it["status"] in SELECTABLE else None
+            data = self.samples.get(mcp) or (self.samples.get(src) if src and MARKS[src][1] == zone else None) or []
+            # measured
+            for s in data:
+                if s.get("outlier"):
+                    continue
+                ax, ay = s["anchor"]
+                if it.get("op") == "mirror":
+                    c, _ = self.zone_center(s["base"], zone, s["base_cp"])
+                    ax = int(round(2 * c - ax))
+                key = (mcp, s["base"])
+                if key in res:
+                    # one base glyph, two letters (ï and Ukrainian ї both sit on dotless i): Latin wins
+                    if s["ctx"][0] != "latn":
+                        self.conflicts[mcp].append(chr(s["letter"]))
+                        continue
+                res[key] = ((int(ax), int(ay)), mcp in self.samples)
+            if zone == "ogonek":
+                stats[mcp] = [(s["anchor"][0] - self.foot_right(s["base"]), s["anchor"][1]) for s in data
+                              if not s.get("outlier")]
+                continue
+            # offsets for estimation, per case
+            if zone not in ("top", "bottom"):
+                continue
+            offs = defaultdict(list)
+            for s in data:
+                if s.get("outlier") or s["ctx"][2] == "alt":
+                    continue  # the vertical caron of ď sits aside: not a habit of the regular caron
+                c, b = self.zone_center(s["base"], zone, s["base_cp"])
+                gap = s["anchor"][1] - b[3] if zone == "top" else b[1] - s["anchor"][1]
+                dxo = s["anchor"][0] - c
+                if it.get("op") == "mirror":
+                    dxo = -dxo
+                offs[case_of(s["base_cp"])].append((dxo, gap))
+            stats[mcp] = offs
+        # fallback gaps from every measured mark in the zone
+        allgap = defaultdict(list)
+        for mcp, ss in self.samples.items():
+            for s in ss:
+                zone = s["zone"]
+                if zone not in ("top", "bottom") or s.get("outlier") or s["ctx"][2] == "alt":
+                    continue
+                c, b = self.zone_center(s["base"], zone, s["base_cp"])
+                gap = s["anchor"][1] - b[3] if zone == "top" else b[1] - s["anchor"][1]
+                allgap[(zone, case_of(s["base_cp"]))].append(gap)
+        self.allgap = allgap
+        self.estimated = defaultdict(int)
+        for mcp in selected:
+            zone = self.items[mcp]["zone"]
+            if zone == "ogonek":
+                # hangs from the right foot: the font's own offset if any ą ę į ų are composed,
+                # otherwise a third of the ogonek's width in from the right edge, slightly up
+                o = stats.get(mcp) or []
+                x0, y0, x1, y1 = bbox(self.items[mcp]["shape"])
+                dxo = statistics.median(v[0] for v in o) if o else -round((x1 - x0) * 0.35)
+                dy = statistics.median(v[1] for v in o) if o else round((y1 - y0) * 0.1)
+                for cp, n in letters:
+                    if (mcp, n) not in res:
+                        res[(mcp, n)] = ((int(round(self.foot_right(n) + dxo)), int(dy)), False)
+                        self.estimated[mcp] += 1
+                continue
+            if zone not in ("top", "bottom"):
+                continue
+            for cp, n in letters:
+                if (mcp, n) in res:
+                    continue
+                dk = DOTTED.get(cp)
+                if zone == "top" and dk and self.dotless.get(dk) and n != self.dotless[dk]:
+                    continue  # ccmp swaps i for dotless i before a top mark
+                case = case_of(cp)
+                # b d h k l: centred on the advance (Brill) or over the ascender stem (SF), see
+                # self.tall; the gap and the mark's own shift are taken from capitals, which sit at
+                # the same height
+                tall = zone == "top" and self.tall_lower(n, cp)
+                if tall:
+                    case = "upper"
+                o = stats[mcp].get(case) or stats[mcp].get("lower" if case == "upper" else "upper") or []
+                if o:
+                    dxo = statistics.median(v[0] for v in o)
+                    gap = statistics.median(v[1] for v in o)
+                else:
+                    dxo = 0
+                    g = allgap.get((zone, case)) or allgap.get((zone, "lower")) or [round(self.xh * 0.12)]
+                    gap = statistics.median(g)
+                c, b = self.zone_center(n, zone, cp)
+                y = b[3] + gap if zone == "top" else b[1] - gap
+                if tall and self.tall == "center":
+                    c = self.advance_center(n, b[3])
+                if zone == "top" and self.italic:
+                    pass  # the zone centre already follows the slant; dxo carries the font's own habit
+                res[(mcp, n)] = ((int(round(c + dxo)), int(round(y))), False)
+                self.estimated[mcp] += 1
+        for mcp in selected:
+            it = self.items[mcp]
+            if it["status"] == "extend":
+                # only the letters that need it; everything else stays as the font has it
+                need = set(it.get("extend_glyphs", ()))
+                for key in [k for k in res if k[0] == mcp and k[1] not in need]:
+                    del res[key]
+        self.apply_adjust(res, letters)
+        return res
+
+    def apply_adjust(self, res, letters):
+        """Manual shifts from the page or a JSON file. Only estimated positions move: a measured
+        one repeats a ready-made letter of the font and stays equal to it."""
+        self.adjusted = set()
+        if not self.adjust:
+            return
+        cps_of = defaultdict(list)
+        for cp, n in letters:
+            cps_of[n].append(cp)
+        for key, ((x, y), exact) in list(res.items()):
+            if exact:
+                continue
+            mcp, n = key
+            dx = dy = 0
+            for r in self.adjust:
+                if r["mark"] not in ("*", mcp):
+                    continue
+                if any(group_has(self, r["group"], cp, n) for cp in cps_of.get(n, [])):
+                    dx += r["dx"]
+                    dy += r["dy"]
+            if dx or dy:
+                res[key] = ((x + dx, y + dy), False)
+                self.adjusted.add(key)
+
+
+# ---------------------------------------------------------------------------------------------
+# Variable TrueType: a new mark is a composite of a glyph the font already varies (the accent the
+# shape was taken from), so it follows every master by itself; anchors get deltas in GDEF
+# ---------------------------------------------------------------------------------------------
+
+def var_filter(an):
+    """In a variable font a mark can be made only from a glyph of the font with exactly its outline
+    (it becomes a composite of it); shapes cut out of a letter, mirrored or flipped have no
+    variations to follow, so they are not offered."""
+    an.variable = True
+    an.synthetic = {}
+    for cp, it in an.items.items():
+        if it["status"] not in ("as_is", "modified"):
+            continue
+        src = an.find_source(it.get("shape"), cp) if it["status"] == "as_is" else None
+        if not src:
+            it["status"] = "none"
+            it["note"] = (L("вариативный шрифт: нет отдельного знака с этой формой, а форма, вынутая из буквы "
+                          "или изменённая, не будет меняться по мастерам"))
+            it.pop("sources", None)
+            continue
+        it["var_src"] = {None: src}
+        for ctx, sh in list(it.get("variants", {}).items()):
+            vs = an.find_source(sh, cp)
+            if vs:
+                it["var_src"][ctx] = vs
+            else:
+                del it["variants"][ctx]
+        it["sources"] = [x for x in it.get("sources", []) if x["id"] == "auto" or x["id"].startswith("glyph:")]
+
+
+def group_has(an, group, cp, n):
+    if group == "all":
+        return True
+    if group in ("lower", "upper"):
+        return case_of(cp) == group
+    if group == "tall":
+        return an.tall_lower(n, cp)
+    if group in ("latn", "cyrl", "grek"):
+        return script_of(cp) == group
+    if group.startswith("cp:"):
+        return cp == int(group[3:], 16)
+    return False
+
+
+def norm_adjust(adjust):
+    """[{"mark": "0301" | "*", "group": "tall" | "cp:0062" | …, "dx": 10, "dy": 0}, …] → checked list."""
+    if not adjust:
+        return []
+    if isinstance(adjust, (str, bytes)):
+        adjust = json.loads(adjust)
+    if isinstance(adjust, dict):
+        adjust = adjust.get("rules", [])
+    out = []
+    for r in adjust:
+        m = r.get("mark", "*")
+        mark = "*" if m in ("*", None, "") else (int(m, 16) if isinstance(m, str) else int(m))
+        g = r.get("group", "all")
+        if g not in GROUPS and not (isinstance(g, str) and g.startswith("cp:")):
+            raise ValueError(L("Сдвиг: нет группы %r") % g)
+        dx, dy = int(r.get("dx", 0)), int(r.get("dy", 0))
+        if dx or dy:
+            out.append({"mark": mark, "group": g, "dx": dx, "dy": dy})
+    return out
+
+
+def unwrap(data):
+    """WOFF / WOFF2 -> plain sfnt bytes and the flavor to pack the result back into (None for TTF/OTF).
+    Everything in between works on the plain font, and the comparison with the source too."""
+    if data[:4] not in (b"wOFF", b"wOF2"):
+        return data, None
+    t = TTFont(io.BytesIO(data))
+    flavor = t.flavor
+    t.flavor = None
+    b = io.BytesIO()
+    t.save(b)
+    return b.getvalue(), flavor
+
+
+def wrap(data, flavor):
+    if not flavor:
+        return data
+    t = TTFont(io.BytesIO(data))
+    t.flavor = flavor
+    b = io.BytesIO()
+    t.save(b)
+    return b.getvalue()
+
+
+def mark_coverage(font):
+    """mark glyph -> base glyphs some mark-to-base lookup really attaches it to (a base record with an
+    anchor for the mark's class), and the set of glyphs any mark-to-mark lookup already handles."""
+    cov = defaultdict(set)
+    mm = set()
+    if "GPOS" not in font or not font["GPOS"].table.LookupList:
+        return cov, mm
+    for lk in font["GPOS"].table.LookupList.Lookup:
+        for st in lk.SubTable:
+            typ = lk.LookupType
+            if typ == 9:
+                typ, st = st.ExtensionLookupType, st.ExtSubTable
+            if typ == 4:
+                marks = st.MarkCoverage.glyphs
+                bases = st.BaseCoverage.glyphs
+                for mi, m in enumerate(marks):
+                    k = st.MarkArray.MarkRecord[mi].Class
+                    for bi, b in enumerate(bases):
+                        if st.BaseArray.BaseRecord[bi].BaseAnchor[k] is not None:
+                            cov[m].add(b)
+            elif typ == 5:
+                for m in st.MarkCoverage.glyphs:
+                    cov[m].update(st.LigatureCoverage.glyphs)
+            elif typ == 6:
+                mm.update(st.Mark1Coverage.glyphs)
+                mm.update(st.Mark2Coverage.glyphs)
+    return cov, mm
+
+
+def attached_marks(font):
+    """Glyphs some mark-to-base or mark-to-ligature lookup already positions."""
+    out = set()
+    if "GPOS" not in font or not font["GPOS"].table.LookupList:
+        return out
+    for lk in font["GPOS"].table.LookupList.Lookup:
+        for st in lk.SubTable:
+            typ = lk.LookupType
+            if typ == 9:
+                typ, st = st.ExtensionLookupType, st.ExtSubTable
+            if typ in (4, 5):
+                out.update(st.MarkCoverage.glyphs)
+    return out
+
+
+def check_font(font):
+    if "CFF2" in font:
+        raise Unsupported(L("Вариативный OTF (CFF2). Пока поддерживаются статичные TTF и OTF и вариативные TTF."))
+    if "glyf" not in font and "CFF " not in font:
+        raise Unsupported(L("Нет ни glyf, ни CFF: это не шрифт с контурами."))
+    if "CFF " in font and hasattr(font["CFF "].cff.topDictIndex[0], "FDArray"):
+        raise Unsupported(L("OTF с CID-ключами (CJK) пока не поддерживается."))
+    if "fvar" in font and "gvar" not in font:
+        raise Unsupported(L("Вариативный шрифт без gvar — такой пока не поддерживается."))
+
+
+def tall_letters(an):
+    """Basic lowercase letters with an ascender: the ones the center/stem choice affects."""
+    return "".join(c for c in "bdfhklt" + "бђћ" + "βδζθλξ" if ord(c) in an.cmap and an.tall_lower(an.cmap[ord(c)], ord(c)))
+
+
+def shape_for_ctx(it, ctx):
+    v = it.get("variants", {})
+    for c in ctx_fallbacks(ctx):
+        if c in v:
+            return v[c]
+    return it["shape"]
+
+
+def plan_marks(e):
+    """Every mark glyph of a plan entry: the mark, its new variants and the font's own forms."""
+    return [g for g, _ in e["glyphs"].values()] + sorted(e.get("forms", {}))
+
+
+def live_samples(an, marks):
+    """Letter + mark pairs the font has no precomposed letter for: the only ones a browser cannot
+    quietly swap for a ready-made glyph, so they show the marks themselves at work."""
+    out = []
+    lower = [c for c in "abcdefghklmnoprstuvwxyz" if ord(c) in an.cmap]
+    upper = [c for c in "ABDEHKMNOPRSTUVWXZ" if ord(c) in an.cmap]
+    cyr = [c for c in "аеиоуАЕИОУ" if ord(c) in an.cmap]
+    for m in marks:
+        row = []
+        for pool in (lower, upper, cyr):
+            k = 0
+            for b in pool:
+                seq = b + chr(m)
+                nfc = unicodedata.normalize("NFC", seq)
+                if len(nfc) == 1 and ord(nfc) in an.cmap:
+                    continue
+                row.append(seq)
+                k += 1
+                if k == 3:
+                    break
+        out.append({"cp": "%04X" % m, "text": " ".join(row)})
+    return out
+
+
+def stack_pairs(an):
+    """(lower mark cp, upper mark cp) pairs the font already stacks in a precomposed letter."""
+    out = set()
+    for pname, inner_name, upper_cp, upper_ref in an.stack_samples:
+        for lower_cp, (lref, zone, _) in (an.mark_ref_in.get(inner_name) or {}).items():
+            if MARKS.get(upper_cp, (None, None))[1] == zone:
+                out.add((lower_cp, upper_cp))
+    return out
+
+
+def preset_marks(items, preset):
+    """Mark codepoints a preset selects in this font: only what is copied as is, except "all"."""
+    p = next((p for p in PRESETS if p["id"] == preset), None)
+    if p is None:
+        raise ValueError(L("Нет пресета %r; есть: %s") % (preset, ", ".join(x["id"] for x in PRESETS)))
+    out = []
+    for cp, it in sorted(items.items()):
+        st = it["status"]
+        if p["marks"] == "all":
+            ok = st in SELECTABLE
+        elif p["marks"] == "as_is":
+            ok = st in AS_IS
+        else:
+            ok = cp in p["marks"] and st in AS_IS
+        if ok:
+            out.append(cp)
+    return out
