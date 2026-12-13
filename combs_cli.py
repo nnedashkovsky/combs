@@ -2,7 +2,7 @@
 
     python3 combs_cli.py analyze Font.ttf
     python3 combs_cli.py stress Font.ttf      (Russian stress: the 20 vowels with U+0301)
-    python3 combs_cli.py build Font.ufo --preset as_is   (a UFO 2/3 source, folder or .zip: the copy gets
+    python3 combs_cli.py build Font.ufo --preset as_is   (a UFO 2 or UFO 3 source, folder or .zip: the copy gets
                                          mark glyphs, anchors and a ccmp in features.fea)
     python3 combs_cli.py build Font.designspace          (all masters at once: one set of marks, the same
                                          glyphs and anchors in each, outlines checked for compatibility)
