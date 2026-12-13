@@ -43,6 +43,10 @@
 **Ё, набранная по частям** (е + ◌̈ + ◌́).
 - **Проверено нами** на PT Sans: HarfBuzz сводит е + ◌̈ в готовую ё, если она есть в шрифте; CoreText (macOS 26) при отсутствии U+0308 в шрифте берёт весь кластер из другого шрифта, а с U+0308 сводит в ё, как HarfBuzz.
 
+**UFO 3 — формат исходника** (папка `.ufo`: `metainfo.plist`, `fontinfo.plist`, `lib.plist`, `layercontents.plist`, `glyphs/*.glif`, `features.fea`).
+- Источник: [Unified Font Object 3](https://unifiedfontobject.org/versions/ufo3/) — [GLIF](https://unifiedfontobject.org/versions/ufo3/glyphs/glif/), [имена файлов глифов](https://unifiedfontobject.org/versions/ufo3/conventions/#common-user-name-to-file-name-algorithm), [`public.openTypeCategories`, `public.glyphOrder`](https://unifiedfontobject.org/versions/ufo3/lib.plist/).
+- Якоря `top` у буквы и `_top` у метки дают `mark`/`mkmk` при компиляции: так делают [ufo2ft (MarkFeatureWriter)](https://github.com/googlefonts/ufo2ft/blob/main/Lib/ufo2ft/featureWriters/markFeatureWriter.py) и Glyphs. Инструмент повторяет это во временном шрифте для разбора и проверки — **наше упрощение**: без лигатурных якорей и без особых правил ufo2ft (например, `_top.something`).
+
 ## Движки набора
 
 **HarfBuzz склеивает «буква + метка» в готовую букву, если она есть в шрифте.** Поэтому в браузере новые метки видны прежде всего на сочетаниях без готовой буквы, а тесты убирают готовые буквы из копии шрифта.

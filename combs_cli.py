@@ -2,6 +2,8 @@
 
     python3 combs_cli.py analyze Font.ttf
     python3 combs_cli.py stress Font.ttf      (Russian stress: the 20 vowels with U+0301)
+    python3 combs_cli.py build Font.ufo --preset as_is   (a UFO 3 source, folder or .zip: the copy gets
+                                         mark glyphs, anchors and a ccmp in features.fea)
     python3 combs_cli.py build Font.ttf --preset minimum [--kern-through-marks] [--bump-version] [--tall center|stem] [--suffix _comb] [--adjust shifts.json] [-o out.ttf]
     python3 combs_cli.py build Font.ttf --marks 0301,0308
     python3 combs_cli.py batch <файлы или папки> --out <папка> [--preset as_is] [--jobs 8]
@@ -57,8 +59,23 @@ def main():
             c["ok"], c["skipped"], c["failed"], len(fam), meta["seconds"]))
         print("→", os.path.join(meta["out"], "combs-report.html"))
         sys.exit(1 if c["failed"] else 0)
-    a.font = a.font[0]
-    data = open(a.font, "rb").read()
+    a.font = a.font[0].rstrip("/")
+    # a UFO 3 source (a .ufo folder or a .zip with one): analysed through a scratch binary,
+    # written back as a copy of the source with glyphs, anchors and ccmp
+    ufo_files = None
+    if os.path.isdir(a.font) and a.font.endswith(".ufo"):
+        ufo_files = combs.files_from_dir(a.font)
+    elif a.font.endswith(".zip"):
+        _, ufo_files = combs.files_from_zip(open(a.font, "rb").read())
+    if ufo_files is not None:
+        try:
+            data, warns = combs.to_ttfont(combs.Ufo(ufo_files))
+        except ValueError as e:
+            sys.exit(str(e))
+        for w in warns:
+            print("!", w)
+    else:
+        data = open(a.font, "rb").read()
     if a.cmd == "analyze":
         rep = json.loads(combs.analyze_json(data, a.tall, adjust))
         print(rep["font"]["name"], "·", rep["font"]["glyphs"], "glyphs")
@@ -94,6 +111,28 @@ def main():
               "./combs.sh build %s --preset ru_stress" % a.font)
         return
     marks = [int(m, 16) for m in a.marks.split(",")] if a.marks else combs.preset_marks(an.items, a.preset)
+    if ufo_files is not None:
+        out_files, info, _ = combs.build_ufo(ufo_files, marks, a.kern_through_marks, bump_version=a.bump_version, tall=a.tall, adjust=adjust)
+        base = os.path.basename(a.font)
+        dst = a.out or os.path.join(os.path.dirname(os.path.abspath(a.font)), "combs", base)
+        if os.path.abspath(dst) == os.path.abspath(a.font):
+            sys.exit("Отказ: выходной файл совпадает с исходным.")
+        if dst.endswith(".zip"):
+            os.makedirs(os.path.dirname(os.path.abspath(dst)), exist_ok=True)
+            open(dst, "wb").write(combs.zip_files(base[:-4] if base.endswith(".ufo.zip") else "Font.ufo", out_files))
+        else:
+            if os.path.exists(dst):
+                sys.exit("Папка %s уже есть: удали её или укажи другую через -o." % dst)
+            for p, b in out_files.items():
+                full = os.path.join(dst, *p.split("/"))
+                os.makedirs(os.path.dirname(full), exist_ok=True)
+                open(full, "wb").write(b)
+        for line in info["log"]:
+            print("·", line)
+        for c in info["verify"]["checks"]:
+            print("✓" if c["ok"] else "✗", c["text"])
+        print("→", dst)
+        sys.exit(0 if info["verify"]["ok"] else 1)
     out, info = combs.build(data, marks, a.kern_through_marks, an=an, bump_version=a.bump_version, tall=a.tall, adjust=adjust)
     stem, ext = os.path.splitext(os.path.basename(a.font))
     dst = a.out or os.path.join(os.path.dirname(os.path.abspath(a.font)), "combs", stem + a.suffix + ext)

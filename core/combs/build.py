@@ -259,6 +259,7 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
     alias = {}
     for i, n in enumerate(order):
         alias[n] = n if ok_name.match(n) else "cmbs_g%05d" % i
+    fea_names = fea  # with the real glyph names: what a UFO source gets
     fea = re.sub(r"\\([^\s\[\];'<>]+)", lambda m: "\\" + alias.get(m.group(1), m.group(1)), fea)
     tmp = TTFont()
     tmp.setGlyphOrder([alias[n] for n in order])
@@ -344,7 +345,14 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
     return out, {"log": log, "fea": fea, "verify": verify, "new_glyphs": new_names, "hint_from": hint_from,
                  "estimated": dict(an.estimated),
                  "exact": sum(1 for _, ex in anchors.values() if ex), "samples": live_samples(an, [e["cp"] for e in plan]),
-                 "conflicts": {"%04X" % k: "".join(v) for k, v in an.conflicts.items() if v}}
+                 "conflicts": {"%04X" % k: "".join(v) for k, v in an.conflicts.items() if v},
+                 # the same decisions as anchors, for a UFO source (see ufo.py): where each mark glyph
+                 # attaches, where each letter takes each mark, where marks take marks
+                 "ufo": {"marks": {g: [e["zone"], a[0], a[1], e["cp"]] for e in plan
+                                   for g, a in list(e["glyphs"].values()) + sorted(e.get("forms", {}).items())},
+                         "bases": [[base, an.items[m]["zone"], x, y, bool(ex), m] for (m, base), ((x, y), ex) in sorted(anchors.items())],
+                         "mkmk": {g: [[m, x, y] for m, x, y in v] for g, v in mkmk.items()},
+                         "fea": fea_names}}
 
 
 def build_json(data, selected, kern_ignore_marks=False, choices=None, bump_version=False, tall="center",

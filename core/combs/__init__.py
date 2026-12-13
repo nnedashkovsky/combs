@@ -31,7 +31,7 @@ Why it is built this way
 
 The module is pure fontTools so it runs both in the terminal and in the browser under Pyodide.
 
-The code lives in modules, lowest first: i18n, catalog, geometry, analysis, variable, layout, glyphs, verify, build, views.
+The code lives in modules, lowest first: i18n, catalog, geometry, analysis, variable, layout, glyphs, verify, build, views, ufo.
 Every public name is re-exported here, so callers keep writing combs.build(...)."""
 from .i18n import *  # noqa: F401,F403
 from .catalog import *  # noqa: F401,F403
@@ -43,6 +43,7 @@ from .glyphs import *  # noqa: F401,F403
 from .verify import *  # noqa: F401,F403
 from .build import *  # noqa: F401,F403
 from .views import *  # noqa: F401,F403
+from .ufo import *  # noqa: F401,F403
 from .catalog import _RU_VOWELS  # noqa: F401
 from . import i18n as _i18n
 
