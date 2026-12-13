@@ -1,5 +1,6 @@
 """Languages for the "by language" view: Unicode CLDR 49.0.0, locales with modern coverage, main
-exemplar letters (both cases). Made by scripts/make_langdata.py — do not edit by hand."""
+exemplar letters (both cases). Made by scripts/make_langdata.py — do not edit by hand.
+Derived from Unicode CLDR, Copyright © Unicode, Inc., Unicode License v3 (docs/licenses/CLDR-LICENSE.txt)."""
 
 CLDR_VERSION = '49.0.0'
 

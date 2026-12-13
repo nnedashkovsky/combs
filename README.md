@@ -16,6 +16,10 @@ On the marks screen a click on a mark opens the inspector: a preview on the font
 
 Terminal: `./combs.sh analyze Font.ttf` shows what can be added; `./combs.sh build Font.ttf --preset minimum` builds into a `combs/` folder next to the source, with the same file name (or wherever `-o` says). The page and the terminal share one core — the package `core/combs/` (modules, lowest first: i18n, catalog, geometry, analysis, variable, layout, glyphs, verify, build, views, ufo, plus the language data langdata); `build_page.py` bakes it into the page. `./combs.sh version` prints the tool and fontTools versions.
 
+## Licence
+
+The code is published for reference; no licence to reuse it is granted yet. Provided as is, without warranty of any kind; use at your own risk. Fonts you process keep their own licences: check them before distributing a modified font (OFL fonts with Reserved Font Names must be renamed). Details and third-party licences: [LICENSE](LICENSE).
+
 ## Sources
 
 What the tool relies on — standards, documentation, research and what was confirmed by experiment, each marked with how well it is confirmed: [docs/REFERENCES.md](docs/REFERENCES.md).

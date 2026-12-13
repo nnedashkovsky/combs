@@ -1,0 +1,6 @@
+The code is published for reference; no licence to reuse it is granted yet. Provided as is, without warranty of any kind; use at your own risk. Fonts you process keep their own licences: check them before distributing a modified font (OFL fonts with Reserved Font Names must be renamed).
+
+Third-party parts keep their own licences:
+- core/combs/langdata.py is derived from Unicode CLDR 49 (cldr-json), under the Unicode License v3: docs/licenses/CLDR-LICENSE.txt
+- the test fonts in tests/fixtures/ (Golos Text, PT Sans) are under the SIL Open Font License 1.1: tests/fixtures/README.md
+- the page loads Pyodide (MPL 2.0) and harfbuzzjs (MIT) from jsDelivr; they are not part of this repository

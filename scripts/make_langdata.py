@@ -112,7 +112,8 @@ for loc in plain:
 
 with open(DST, "w", encoding="utf-8") as f:
     f.write('"""Languages for the "by language" view: Unicode CLDR %s, locales with modern coverage, main\n'
-            'exemplar letters (both cases). Made by scripts/make_langdata.py — do not edit by hand."""\n\n' % CLDR)
+            'exemplar letters (both cases). Made by scripts/make_langdata.py — do not edit by hand.\n'
+            'Derived from Unicode CLDR, Copyright © Unicode, Inc., Unicode License v3 (docs/licenses/CLDR-LICENSE.txt)."""\n\n' % CLDR)
     f.write("CLDR_VERSION = %r\n\n" % CLDR)
     f.write("LANGUAGES = [\n")
     for x in langs:

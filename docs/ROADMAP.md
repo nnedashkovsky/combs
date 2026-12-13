@@ -4,7 +4,7 @@ What to improve next, in order. Each item says why and what “done” looks lik
 
 ## Now — trust and basics
 
-1. **A licence for the code.** The repository is public but has no licence, so nobody may legally reuse the code. Pick one (MIT or Apache-2.0 for the tool; the test fonts keep their OFL) and add `LICENSE`. *Done:* `LICENSE` in the repository, the licence shown on GitHub, a line in the README.
+1. **A licence for the code.** For now `LICENSE` says the code is published for reference only, as is, without warranty, and lists the third-party licences (CLDR data, OFL test fonts). Later: choose a licence that lets others reuse the code (MIT, Apache-2.0, or PolyForm Noncommercial if commercial use should stay closed). Also: warn in the tool when a processed font is OFL with Reserved Font Names, since a modified copy must be renamed before it is distributed. *Done:* a chosen licence in `LICENSE`, and the warning in the export report.
 2. **Tests on every push (CI).** The suite runs only on the author's Mac. A GitHub Actions job runs what does not need macOS or system fonts: the Golos and PT Sans fixtures, `test_ru_stress`, `test_dotless`, `test_ufo` with ufo2ft. *Done:* a green check on every commit; a failing push is visible before Pages updates.
 3. **A deploy check for the page.** GitHub Pages once served `combs-alt.html` as an empty file (a white screen for users) although the commit was fine. A post-deploy step fetches the live page and fails if it is empty or its version differs from the commit. *Done:* the CI job above checks the live size and the version string.
 4. **Releases.** Tag versions (`v0.8.1`…), GitHub Releases with the CHANGELOG entry, an English repository description. *Done:* each version is a release one can link to and download.
