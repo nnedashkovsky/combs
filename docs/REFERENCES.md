@@ -73,7 +73,8 @@
 
 - [fontTools](https://fonttools.readthedocs.io/) — чтение и запись шрифта.
 - [Pyodide](https://pyodide.org/) — Python в браузере для страницы.
-- [HarfBuzz](https://harfbuzz.github.io/) (через uharfbuzz) — проверка набора.
+- [HarfBuzz](https://harfbuzz.github.io/) — проверка набора: в тестах через uharfbuzz, на странице через [harfbuzzjs](https://github.com/harfbuzz/harfbuzzjs) 1.6.4 (MIT, [npm](https://www.npmjs.com/package/harfbuzzjs)), закреплённая версия с jsDelivr; проверено нами: в браузере он даёт HarfBuzz 15.0.0.
+- [Unicode CLDR](https://cldr.unicode.org/) 49 через [cldr-json](https://github.com/unicode-org/cldr-json) — языки и их буквы для режима «Языки»: локали с эффективным покрытием modern (`cldr-core/coverageLevels.json`), основной набор букв (`exemplarCharacters` в `cldr-misc-full`), названия (`cldr-localenames-full`). Тот же источник и версия, что в нашем [locale-compare-tool](https://nnedashkovsky.github.io/locale-compare-tool/). Отбор (без региональных вариантов, без языков с иероглифами, без повторов того же языка с той же письменностью) — **наше решение**, описано в `scripts/make_langdata.py`.
 - [OTS — OpenType Sanitizer](https://github.com/khaledhosny/ots) — проверка, что браузеры примут файл.
 - [shaperglot](https://github.com/googlefonts/shaperglot) ([онлайн](https://googlefonts.github.io/shaperglot/)) — проверка поддержки языков Google. Опыт: сообщение «Shaper didn't attach…» бывает ложным, если метка нарисована ровно в точке крепления и HarfBuzz сдвигает её на 0 (Magistral: акут на кириллической а; при сдвиге якоря на 1 единицу сообщение пропадает).
 
