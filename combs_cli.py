@@ -1,6 +1,7 @@
 """Terminal entry: analyse a TTF, or build it with a preset / a list of marks.
 
     python3 combs_cli.py analyze Font.ttf
+    python3 combs_cli.py stress Font.ttf      (Russian stress: the 20 vowels with U+0301)
     python3 combs_cli.py build Font.ttf --preset minimum [--kern-through-marks] [--bump-version] [--tall center|stem] [--suffix _comb] [--adjust shifts.json] [-o out.ttf]
     python3 combs_cli.py build Font.ttf --marks 0301,0308
     python3 combs_cli.py batch <файлы или папки> --out <папка> [--preset as_is] [--jobs 8]
@@ -20,7 +21,7 @@ from core import combs, batch  # noqa: E402
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["analyze", "build", "batch", "version"])
+    ap.add_argument("cmd", choices=["analyze", "stress", "build", "batch", "version"])
     ap.add_argument("font", nargs="*")
     ap.add_argument("--preset", default="as_is")
     ap.add_argument("--jobs", type=int)
@@ -70,6 +71,27 @@ def main():
             print("U+%s %-14s %-13s %s%s%s%s" % (i["hex"], i["name"], lab[i["status"]], i["source"], var, an, note))
         return
     _, an = combs.analyze_bytes(data, a.tall, adjust)
+    if a.cmd == "stress":
+        r = combs.ru_stress(an)
+        if not r:
+            sys.exit("В шрифте нет русских гласных.")
+        now = {"attached": "крепится", "unattached": "не крепится", "no_mark": "нет акута", "no_base": "нет буквы"}
+        plan = {"keep": "оставить", "add": "добавить акут", "attach": "дать якоря", "none": "нечем",
+                "not_planned": "не трогается"}
+        print("U+0301:", r["mark"]["source"])
+        for x in r["rows"]:
+            pos = ""
+            if "mark" in x:
+                pos = " · %s · зазор %d%s" % ("по образцу" if x["mark"]["exact"] else "по расчёту", x["gap"],
+                                              " — проверь" if x.get("tight") else "")
+            print("  %s\u0301  %-12s → %s%s" % (x["ch"], now[x["now"]], plan[x["plan"]], pos))
+        d = r["decomposed"]
+        print("е + ◌̈ + ◌́:", "U+0308 есть" if d["has_0308"] else
+              "U+0308 нет — CoreText (Safari, macOS) возьмёт такую ё из другого шрифта; добавить: --marks 0301,0308")
+        print("гравис U+0300:", "есть" if r["grave"]["has"] else "нет (у Паратайпа тоже нет)")
+        print("сборка:", "не нужна" if not combs.preset_marks(an.items, "ru_stress") else
+              "./combs.sh build %s --preset ru_stress" % a.font)
+        return
     marks = [int(m, 16) for m in a.marks.split(",")] if a.marks else combs.preset_marks(an.items, a.preset)
     out, info = combs.build(data, marks, a.kern_through_marks, an=an, bump_version=a.bump_version, tall=a.tall, adjust=adjust)
     stem, ext = os.path.splitext(os.path.basename(a.font))
