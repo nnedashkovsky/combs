@@ -22,7 +22,7 @@ from .verify import *  # noqa: F401,F403
 
 
 def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_version=False, tall="center",
-          adjust=None):
+          adjust=None, force_variants=None):
     """data: TTF bytes; selected: list of mark codepoints; an: the Analysis of the same bytes, if one
     was made already. Returns (bytes, log dict)."""
     data, flavor = unwrap(data)
@@ -73,6 +73,14 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
         zone = it["zone"]
         entry = {"cp": cp, "zone": zone, "glyphs": {}}
         variants = [(None, it["shape"])] + sorted(it.get("variants", {}).items())
+        if force_variants is not None and cp in force_variants:
+            # masters of one designspace: the forms the default master has, in every master, so the
+            # glyph sets match; a form this master would not make is its own mark shape
+            want = set(force_variants[cp])
+            have = {suffix_of(c): (c, sh) for c, sh in variants[1:]}
+            ctxs = {suffix_of((s_, c_, g_)): (s_, c_, g_) for s_ in SCRIPT_SUFFIX for c_ in ("lower", "upper")
+                    for g_ in ("",) + tuple(GROUP_BASES)}
+            variants = [variants[0]] + sorted(have[x] if x in have else (ctxs[x], it["shape"]) for x in want if x in have or x in ctxs)
         if it["status"] in ("attach", "extend"):
             gn = it["existing"]
             rx, ry = it["existing_ref"]

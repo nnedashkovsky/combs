@@ -45,6 +45,9 @@
 
 **UFO 3 — формат исходника** (папка `.ufo`: `metainfo.plist`, `fontinfo.plist`, `lib.plist`, `layercontents.plist`, `glyphs/*.glif`, `features.fea`).
 - Источник: [Unified Font Object 3](https://unifiedfontobject.org/versions/ufo3/) — [GLIF](https://unifiedfontobject.org/versions/ufo3/glyphs/glif/), [имена файлов глифов](https://unifiedfontobject.org/versions/ufo3/conventions/#common-user-name-to-file-name-algorithm), [`public.openTypeCategories`, `public.glyphOrder`](https://unifiedfontobject.org/versions/ufo3/lib.plist/).
+- UFO 2 — якорь как контур из одной точки типа `move` с именем: [UFO 2, GLIF](https://unifiedfontobject.org/versions/ufo2/glyphs/glif/).
+- Designspace: [формат designspace](https://fonttools.readthedocs.io/en/latest/designspaceLib/xml.html) — оси, мастера, мастер по умолчанию (место по умолчанию на всех осях; `map` пересчитывает пользовательские значения в значения дизайна).
+- **Проверено нами** (ufo2ft 3.1.0): если в `lib.plist` есть `public.openTypeCategories`, MarkFeatureWriter берёт в `mark` только глифы с категорией `base`; без неё буквы не получают меток, остаётся только `mkmk`.
 - Якоря `top` у буквы и `_top` у метки дают `mark`/`mkmk` при компиляции: так делают [ufo2ft (MarkFeatureWriter)](https://github.com/googlefonts/ufo2ft/blob/main/Lib/ufo2ft/featureWriters/markFeatureWriter.py) и Glyphs. Инструмент повторяет это во временном шрифте для разбора и проверки — **наше упрощение**: без лигатурных якорей и без особых правил ufo2ft (например, `_top.something`).
 
 ## Движки набора

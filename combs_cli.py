@@ -2,8 +2,10 @@
 
     python3 combs_cli.py analyze Font.ttf
     python3 combs_cli.py stress Font.ttf      (Russian stress: the 20 vowels with U+0301)
-    python3 combs_cli.py build Font.ufo --preset as_is   (a UFO 3 source, folder or .zip: the copy gets
+    python3 combs_cli.py build Font.ufo --preset as_is   (a UFO 2/3 source, folder or .zip: the copy gets
                                          mark glyphs, anchors and a ccmp in features.fea)
+    python3 combs_cli.py build Font.designspace          (all masters at once: one set of marks, the same
+                                         glyphs and anchors in each, outlines checked for compatibility)
     python3 combs_cli.py build Font.ttf --preset minimum [--kern-through-marks] [--bump-version] [--tall center|stem] [--suffix _comb] [--adjust shifts.json] [-o out.ttf]
     python3 combs_cli.py build Font.ttf --marks 0301,0308
     python3 combs_cli.py batch <файлы или папки> --out <папка> [--preset as_is] [--jobs 8]
@@ -63,19 +65,32 @@ def main():
     # a UFO 3 source (a .ufo folder or a .zip with one): analysed through a scratch binary,
     # written back as a copy of the source with glyphs, anchors and ccmp
     ufo_files = None
-    if os.path.isdir(a.font) and a.font.endswith(".ufo"):
-        ufo_files = combs.files_from_dir(a.font)
-    elif a.font.endswith(".zip"):
-        _, ufo_files = combs.files_from_zip(open(a.font, "rb").read())
-    if ufo_files is not None:
-        try:
+    ds_name = None  # a designspace: its file name inside ufo_files, which then hold the masters too
+    try:
+        if os.path.isdir(a.font) and a.font.endswith(".ufo"):
+            ufo_files = combs.files_from_dir(a.font)
+        elif a.font.endswith(".designspace"):
+            root = os.path.dirname(os.path.abspath(a.font))
+            ds_name = os.path.basename(a.font)
+            ufo_files = {ds_name: open(a.font, "rb").read()}
+            sources, _ = combs.parse_designspace(ufo_files[ds_name])
+            for src in sources:
+                fn = src["filename"].replace("\\", "/").rstrip("/")
+                for p, b in combs.files_from_dir(os.path.join(root, *fn.split("/"))).items():
+                    ufo_files[fn + "/" + p] = b
+        elif a.font.endswith(".zip"):
+            kind, _, ufo_files, ds_name = combs.project_from_zip(open(a.font, "rb").read())
+        if ds_name:
+            data, warns, masters, default = combs.designspace_scratch(ufo_files, ds_name)
+            print("designspace: мастеров %d (%s), разбор по главному — %s; сборка — во всех" % (len(masters), ", ".join(masters), default))
+        elif ufo_files is not None:
             data, warns = combs.to_ttfont(combs.Ufo(ufo_files))
-        except ValueError as e:
-            sys.exit(str(e))
-        for w in warns:
-            print("!", w)
-    else:
-        data = open(a.font, "rb").read()
+        else:
+            data, warns = open(a.font, "rb").read(), []
+    except ValueError as e:
+        sys.exit(str(e))
+    for w in warns:
+        print("!", w)
     if a.cmd == "analyze":
         rep = json.loads(combs.analyze_json(data, a.tall, adjust))
         print(rep["font"]["name"], "·", rep["font"]["glyphs"], "glyphs")
@@ -112,8 +127,14 @@ def main():
         return
     marks = [int(m, 16) for m in a.marks.split(",")] if a.marks else combs.preset_marks(an.items, a.preset)
     if ufo_files is not None:
-        out_files, info, _ = combs.build_ufo(ufo_files, marks, a.kern_through_marks, bump_version=a.bump_version, tall=a.tall, adjust=adjust)
+        if ds_name:
+            out_files, info, _ = combs.build_designspace(ufo_files, ds_name, marks, a.kern_through_marks,
+                                                         bump_version=a.bump_version, tall=a.tall, adjust=adjust)
+        else:
+            out_files, info, _ = combs.build_ufo(ufo_files, marks, a.kern_through_marks, bump_version=a.bump_version, tall=a.tall, adjust=adjust)
         base = os.path.basename(a.font)
+        if ds_name and not a.font.endswith(".zip"):
+            base = base[: -len(".designspace")]  # the copy: combs/<name>/ with the designspace and its masters
         dst = a.out or os.path.join(os.path.dirname(os.path.abspath(a.font)), "combs", base)
         if os.path.abspath(dst) == os.path.abspath(a.font):
             sys.exit("Отказ: выходной файл совпадает с исходным.")
