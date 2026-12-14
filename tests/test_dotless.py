@@ -64,9 +64,11 @@ for widen, title in ((False, "ı шире i, а í ì î ï шириной с i"
     got = adv(out, "ǐ")
     check(got == want, "ǐ шириной %d (нужно %d, как у í этого шрифта)" % (got, want))
     check(adv(out, "ı") == wd, "ı шрифта не изменилась (%d)" % adv(out, "ı"))
-# A variable font gets no dotless i of its own (it would not vary): the font's ı is used, even when
-# it is wider than i (spile-soft_condensed_vf: ı 170, i 160 once failed with dotlessi.combs missing)
-print("— вариативный шрифт, ı шире i")
+# A variable font: a dotless i cut out of i's outlines would not vary. When the font's í is a
+# composite of its ı and an accent, the dotless i under new marks is í without the accent: offsets,
+# width and variations as in í at every master (spile-soft_condensed_vf: ı 170, i and í 160, and
+# í 110 against i 100 at the narrow master; it once failed with dotlessi.combs missing).
+print("— вариативный шрифт, ı шире i, í составная из ı и акута")
 f = TTFont(os.path.join(HERE, "fixtures", "GolosText-VF-test.ttf"))
 dl = f.getBestCmap()[0x0131]
 f["hmtx"][dl] = (f["hmtx"][dl][0] + 80, f["hmtx"][dl][1])
@@ -74,17 +76,24 @@ b = io.BytesIO()
 f.save(b)
 data = b.getvalue()
 _, an = combs.analyze_bytes(data)
-check(an.dotless["i"] == dl and not an.synthetic, "бесточечная i: ı шрифта (%s)" % an.dotless["i"])
+syn = an.dotless["i"]
+check(an.synthetic.get(syn) == "iacute", "бесточечная i: %s = %s без акцента" % (syn, an.synthetic.get(syn)))
 try:
     out, info = combs.build(data, combs.preset_marks(an.items, "all"), an=an)
     check(info["verify"]["ok"], "сборка и сверка с исходником")
-    buf = hb.Buffer()
-    buf.add_str("i\u030C")
-    buf.guess_segment_properties()
     font = hb.Font(hb.Face(out))
-    hb.shape(font, buf)
-    names = [font.glyph_to_string(g.codepoint) for g in buf.glyph_infos]
-    check(names[0] == dl, "i + ◌̌ → %s" % " + ".join(names))
+    for wght in (400, 550, 700):
+        font.set_variations({"wght": wght})
+        res = {}
+        for t in ("í", "ǐ", "\u0456\u0301"):
+            buf = hb.Buffer()
+            buf.add_str(t)
+            buf.guess_segment_properties()
+            hb.shape(font, buf)
+            res[t] = (sum(p.x_advance for p in buf.glyph_positions), font.glyph_to_string(buf.glyph_infos[0].codepoint))
+        want = res["í"][0]
+        bad = {t: v for t, v in res.items() if t != "í" and (v[0] != want or v[1] != syn)}
+        check(not bad, "wght %d: ǐ і́ на %s шириной с í (%d)%s" % (wght, syn, want, (": " + repr(bad)) if bad else ""))
 except ValueError as e:
     check(False, "сборка: %s" % str(e).split("\n")[0])
 print("провалено: %d" % len(fails) if fails else "всё в порядке")

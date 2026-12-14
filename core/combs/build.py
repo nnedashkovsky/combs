@@ -187,6 +187,7 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
                    "(свои ccmp-варианты не добавлялись)") % ", ".join(forms_now))
     # dotless i/j made from i/j, when the font has none and a top mark is added
     synth_added = []
+    hvar_same = {}  # new glyph -> glyph whose width variations it takes
     if any(e["zone"] == "top" for e in plan):
         for name, src in an.synthetic.items():
             if is_cff:
@@ -197,6 +198,31 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
                 synth_added.append(name)
                 log.append(L("добавлен %s без юникода — контуры %s без точки, для ccmp (%s + верхняя метка)") % (
                     name, src, src))
+                continue
+            keep = an.synth_comp.get(name)
+            if keep is not None:
+                # variable font: í without its accent component; offsets, width and variations as in í.
+                # Read from the analysis' copy so that i in the output stays byte for byte the same
+                import copy
+                from fontTools.ttLib.tables.TupleVariation import TupleVariation
+                gi = an.font["glyf"][src]
+                g = Glyph()
+                g.numberOfContours = -1
+                g.components = [copy.deepcopy(gi.components[ix]) for ix in keep]
+                b = bbox(an.contours(name))
+                g.xMin, g.yMin, g.xMax, g.yMax = b
+                glyf.glyphs[name] = g
+                hmtx.metrics[name] = (hmtx[src][0], g.xMin)
+                n_c = len(gi.components)
+                pick = list(keep) + list(range(n_c, n_c + 4))  # kept components + 4 phantom points
+                font["gvar"].variations[name] = [
+                    TupleVariation(dict(tv.axes), [tv.coordinates[ix] for ix in pick])
+                    for tv in an.font["gvar"].variations.get(src, [])]
+                hvar_same[name] = src
+                new_names.append(name)
+                synth_added.append(name)
+                log.append(L("добавлен %s без юникода — %s без акцента (составной, как в шрифте), для ccmp (%s + верхняя метка)") % (
+                    name, src, "i" if name.startswith("dotlessi") else "j"))
                 continue
             g = make_glyph(an.contours(name), glyf)
             glyf.glyphs[name] = g
@@ -291,7 +317,7 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
         masters = master_analyses(data, an.font, an.tall, adjust, choices)
         nv, nm = vary_anchors(font, font["GPOS"].table.LookupList.Lookup[n_before:], plan, anchors, masters, selected,
                               var_mark_src)
-        hvar_extend(font, new_names)
+        hvar_extend(font, new_names, hvar_same)
         log.append(L("вариативный шрифт, мастеров: %d; новые метки — составные знаки из %s, поэтому меняются по мастерам "
                    "вместе с ними; якоря посчитаны в каждом мастере, %d координат меняются (дельты в GDEF); "
                    "метка над меткой — по основному мастеру") % (

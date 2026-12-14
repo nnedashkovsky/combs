@@ -154,8 +154,10 @@ def vary_anchors(font, new_lookups, plan, anchors, masters, selected, mark_src):
     return n_var, len(masters)
 
 
-def hvar_extend(font, new_names):
-    """New glyphs have width 0 at every master: HVAR gets zero rows / mappings for them."""
+def hvar_extend(font, new_names, same=None):
+    """New glyphs have width 0 at every master: HVAR gets zero rows / mappings for them. A glyph in
+    `same` (new -> existing) varies its width like that glyph instead (dotless i made from i)."""
+    same = same or {}
     if "HVAR" not in font:
         return
     hv = font["HVAR"].table
@@ -170,13 +172,16 @@ def hvar_extend(font, new_names):
         n = len(font.getGlyphOrder())
         while len(vd.Item) < n:
             zero_row()
+        order = font.getGlyphOrder()
+        for g, src in same.items():
+            vd.Item[order.index(g)] = list(vd.Item[order.index(src)])
     else:
         inner = zero_row()
         for m in ("AdvWidthMap", "LsbMap", "RsbMap"):
             mp = getattr(hv, m, None)
             if mp is not None:
                 for g in new_names:
-                    mp.mapping[g] = inner  # outer 0
+                    mp.mapping[g] = mp.mapping[same[g]] if g in same and same[g] in mp.mapping else inner  # outer 0
 
 
 def analyze_bytes(data, tall="center", adjust=None, location=None):

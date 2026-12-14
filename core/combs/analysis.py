@@ -57,6 +57,7 @@ class Analysis:
         # No dotless i/j in the font: if i is a stem plus a separate dot, the stem alone is a dotless i
         # made of the font's own contours. It is added without a code point, for ccmp only.
         self.synthetic = {}
+        self.synth_comp = {}  # variable font: synthetic dotless i -> indices of i's components it keeps
         self.dotless_font = {}
         # A variable font gets no dotless letter cut out of i: the new glyph would have no variations
         # of its own (var_filter drops shapes like that), so the font's own ı is used as it is
@@ -77,6 +78,9 @@ class Analysis:
                        if ord(c) in self.cmap]
                 target = Counter(pre).most_common(1)[0][0] if pre else wi
                 if wd == target or wi != target:
+                    continue
+                if var and self._var_dotless(k, n, own, names, target):
+                    self.dotless_font[k] = own
                     continue
                 if var:
                     self.warnings.append(L("%s шрифта %s %s на %d ед., а вариативному шрифту бесточечная %s из контуров "
@@ -100,6 +104,44 @@ class Analysis:
                     self.warnings.append(L("%s шрифта шириной %d, а %s — %d: под метками над %s поставлена бесточечная %s из контуров самой %s, той же ширины; %s шрифта не меняется") % (own, wd, k, wi, k, k, k, own))
             elif own:
                 self.warnings.append(L("%s шрифта %s %s на %d ед., а точку у %s не отделить от основы: буквы с меткой над %s будут шириной %s") % (own, L("шире") if wd > wi else L("уже"), k, abs(wd - wi), k, k, own))
+
+    def _var_dotless(self, k, n, own, names, target):
+        """Variable font whose í ì ї (ĵ) are composites of its dotless i and an accent (spile: í =
+        dotlessi at -5 + acute, as wide as i at the wide master and as ı at the narrow one): the
+        dotless i under new marks is such a letter without its accent component, so ǐ і́ keep the
+        offset, the width and the variations the font gives its own í at every master."""
+        if "glyf" not in self.font:
+            return False
+        glyf = self.font["glyf"]
+        src = keep = None
+        for c in ("íìîïīĭ" if k == "i" else "ĵ") + k:
+            cand = self.cmap.get(ord(c))
+            if not cand or self.font["hmtx"][cand][0] != target:
+                continue
+            g = glyf[cand]
+            if not g.isComposite() or any(getattr(x, "transform", None) for x in g.components):
+                continue
+            idx = [ix for ix, x in enumerate(g.components) if x.glyphName == own]
+            if len(idx) == 1 and len(g.components) > 1:
+                src, keep = cand, idx
+                break
+        if src is None:
+            return False
+        # outlines as the letter has them here (at this master too: offsets of components vary)
+        body = [ct for ct in self.contours(src) if min(y for _, y in ct[0]) <= self.xh * 0.8]
+        if not body:
+            return False
+        name = "dotless" + k
+        while name in names:
+            name += ".combs"
+        self.cache[name] = body
+        self.synthetic[name] = src
+        self.synth_comp[name] = keep
+        self.dotless[k] = name
+        self.warnings.append(L("%s шрифта шириной %d, а %s — %d: под метками над %s поставлена %s без акцента (%s со сдвигом, "
+                             "как в самой %s), той же ширины и с теми же изменениями по мастерам; %s шрифта не меняется") % (
+            own, self.font["hmtx"][own][0], k, self.font["hmtx"][n][0], k, src, own, src, own))
+        return True
 
     def advance(self, name):
         n = self.synthetic.get(name, name)
@@ -489,11 +531,14 @@ class Analysis:
             ok = lambda g: g not in self.rev and cls.get(g) != 3 and bool(self.contours(g))
             alts = {}
             for g in step:
-                out, todo = [], list(step[g])
+                # every glyph visited is remembered, not only the ones kept: calt chains in
+                # handwriting fonts loop through encoded letters (a → a.alt → a), kudry once hung here
+                out, todo, seen = [], list(step[g]), {g}
                 while todo:
-                    a = todo.pop(0)
-                    if a == g or a in out:
+                    a = todo.pop()
+                    if a in seen:
                         continue
+                    seen.add(a)
                     if ok(a):
                         out.append(a)
                     todo.extend(step.get(a, ()))
@@ -824,7 +869,7 @@ def var_filter(an):
     (it becomes a composite of it); shapes cut out of a letter, mirrored or flipped have no
     variations to follow, so they are not offered."""
     an.variable = True
-    an.synthetic = {}
+    an.synthetic = {k: v for k, v in an.synthetic.items() if k in an.synth_comp}
     for cp, it in an.items.items():
         if it["status"] not in ("as_is", "modified"):
             continue
