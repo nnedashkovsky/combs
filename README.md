@@ -49,7 +49,7 @@ Family check: the styles of one family should get one set of marks and variants.
 
 ## Tests and versions
 
-`./combs.sh test` builds the reference fonts from `tests/fixtures.json` and compares them with `tests/expected.json`: the check against the source, OTS, kerning (glyph positions for every pair of the old `kern` table), marks the font already positioned (they stay where they were), decomposed typesetting against the ready-made letters through HarfBuzz, and that no mark adds width to its letter. It fails if something got worse or the set of added glyphs changed; after reviewing a change, the reference is accepted with `./combs.sh test --update`. Then it runs `tests/test_ru_stress.py` (the 20 Russian stressed vowels on PT Sans, Golos and a rebuilt Golos), `tests/test_dotless.py` (dotless i keeps the width the font wants) and `tests/test_ufo.py` (UFO 2 and UFO 3, cubic and quadratic, anchor names, designspace, and — when installed — real ufo2ft/fontmake). Golos Text and PT Sans (OFL) are in `tests/fixtures/`; other references are taken by path and skipped if the file is missing.
+`./combs.sh test` builds the reference fonts from `tests/fixtures.json` and compares them with `tests/expected.json`: the check against the source, OTS, kerning (glyph positions for every pair of the old `kern` table), marks the font already positioned (they stay where they were), decomposed typesetting against the ready-made letters through HarfBuzz, and that no mark adds width to its letter. It fails if something got worse or the set of added glyphs changed; after reviewing a change, the reference is accepted with `./combs.sh test --update`. Then it runs `tests/test_ru_stress.py` (the 20 Russian stressed vowels on PT Sans, Golos and a rebuilt Golos), `tests/test_dotless.py` (dotless i keeps the width the font wants), `tests/test_alternates.py` (marks attach to the alternates GSUB swaps letters for) and `tests/test_ufo.py` (UFO 2 and UFO 3, cubic and quadratic, anchor names, designspace, and — when installed — real ufo2ft/fontmake). Golos Text and PT Sans (OFL) are in `tests/fixtures/`; other references are taken by path and skipped if the file is missing.
 
 The version is `VERSION` in `core/combs/catalog.py`, the history is `CHANGELOG.md`. fontTools is pinned in `requirements.txt` (terminal) and by the Pyodide version in the page; update deliberately, with a test run.
 
@@ -100,7 +100,7 @@ Python and HarfBuzz start loading as soon as the page opens, while a file is bei
 
 ## Marks that attach to some letters only
 
-Sometimes a mark is in the font and GPOS attaches it, but only to some letters: in one test font ◌̈ ◌̇ ◌̆ ◌̧ sat on the Turkish Ç Ğ İ Ö Ş Ü and some Cyrillic, but on A, a, y, G they hung where they were drawn — in Chrome they cut into the letter; Safari (CoreText) placed them by its own guess and hid the problem. Such a mark is “extend”: a new `mark` lookup gives anchors only to letters it does not attach to yet. Old attachments, drawing, width and forms stay; the tool adds no `.case`/`.cy` variants to it, does not swap i → ı where the font already places the mark on dotted i, and does not touch mark-on-mark pairs the font already has. The test “old marks did not move” checks only pairs the source really attached.
+Sometimes a mark is in the font and GPOS attaches it, but only to some letters: in one test font ◌̈ ◌̇ ◌̆ ◌̧ sat on the Turkish Ç Ğ İ Ö Ş Ü and some Cyrillic, but on A, a, y, G they hung where they were drawn — in Chrome they cut into the letter; Safari (CoreText) placed them by its own guess and hid the problem. Such a mark is “extend”: whether it needs extending is decided by the letters languages write with it, and then a new `mark` lookup gives anchors to every letter it does not attach to yet (b̀ and H̀ too). Old attachments, drawing, width and forms stay; the tool adds no `.case`/`.cy` variants to it, does not swap i → ı where the font already places the mark on dotted i, and does not touch mark-on-mark pairs the font already has. The test “old marks did not move” checks only pairs the source really attached.
 
 ## Anchors
 
@@ -114,6 +114,8 @@ Over lowercase letters with an ascender (b d f h k l t, б ђ ћ, δ λ…), whe
 In both cases a mark over an ascender takes the capital form (`.case`) if the font has one — like Brill (`gravecomb.cap` over b); the gap and the mark's own offset come from the capitals: the mark sits at the same height as over a capital (in SF the gap over an ascender equals the gap over a capital, in Brill it is a little smaller). Compared on the ready-made letters of SF Pro and Brill, 2026-12-12.
 
 Each mark has its own class in GPOS. If the font sets its acute further right than its grave, that stays.
+
+**Alternates.** Some fonts swap letters for alternates by default — bouncy and handwritten ones through `calt` (b → b.ss02), others through stylistic sets. Text then shows glyphs the cmap never names, so they get anchors too, each from its own outline, and i's alternates become dotless i before a top mark.
 
 ## Sheet and manual shifts
 

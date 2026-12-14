@@ -58,6 +58,9 @@ class Analysis:
         # made of the font's own contours. It is added without a code point, for ccmp only.
         self.synthetic = {}
         self.dotless_font = {}
+        # A variable font gets no dotless letter cut out of i: the new glyph would have no variations
+        # of its own (var_filter drops shapes like that), so the font's own ı is used as it is
+        var = "fvar" in font
         for k in ("i", "j"):
             n = self.cmap.get(ord(k))
             if not n:
@@ -75,10 +78,18 @@ class Analysis:
                 target = Counter(pre).most_common(1)[0][0] if pre else wi
                 if wd == target or wi != target:
                     continue
+                if var:
+                    self.warnings.append(L("%s шрифта %s %s на %d ед., а вариативному шрифту бесточечная %s из контуров "
+                                         "самой %s не делается: буквы с меткой над %s будут шириной %s") % (
+                        own, L("шире") if wd > wi else L("уже"), k, abs(wd - wi), k, k, k, own))
+                    continue
                 self.dotless_font[k] = own
             c = self.contours(n)
             body = [ct for ct in c if min(y for _, y in ct[0]) <= self.xh * 0.8]
-            if body and len(body) < len(c):
+            if body and len(body) < len(c) and var and not own:
+                self.warnings.append(L("в вариативном шрифте нет бесточечной %s, а сделанная из контуров %s не менялась бы "
+                                     "по мастерам: метки над %s встанут над точкой") % (k, k, k))
+            elif body and len(body) < len(c) and not var:
                 name = "dotless" + k
                 while name in names:
                     name += ".combs"
@@ -280,7 +291,10 @@ class Analysis:
                             it["status"] = "extend"
                             it["existing"] = gname
                             it["existing_ref"] = r
-                            it["extend_glyphs"] = sorted({n for _, n in miss})
+                            # whether the font lacks the mark is decided by the letters languages write
+                            # with it; once it is extended, every letter it does not reach gets an
+                            # anchor (b̀ sets in decomposed text too, and the preview promises it)
+                            it["extend_glyphs"] = sorted({n for _, n in self.extend_missing(gname, mcp, zone, everyone=True)})
                             it["covered_n"] = len({n for cp, n in self.letters() if n in cov})
                             letters = "".join(chr(cp) for cp, _ in miss)
                             it["source"] = (L("уже есть (%s) и крепится к %d буквам; докрепится к %s — "
@@ -431,7 +445,10 @@ class Analysis:
 
     # ---- 4. anchors ----
 
-    def letters(self):
+    def letters(self, alts=False):
+        """(code point, glyph) of the letters marks go on. alts=True adds the glyphs GSUB swaps a letter
+        for (b → b.ss02 by calt, a → a.ss01): text shows them in its place, so marks must attach to
+        them too."""
         out = []
         for cp, n in self.cmap.items():
             if script_of(cp) != "other" and unicodedata.category(chr(cp)).startswith("L") and self.contours(n):
@@ -439,7 +456,51 @@ class Analysis:
         for k, n in self.dotless.items():
             if n:
                 out.append((ord(k), n))  # dotless i/j behave like i/j
+        if alts:
+            seen = {n for _, n in out}
+            for cp, n in list(out):
+                for a in self.alternates().get(n, ()):
+                    if a not in seen:
+                        seen.add(a)
+                        out.append((cp, a))
         return out
+
+    def alternates(self):
+        """glyph -> glyphs single and alternate GSUB substitutions turn it into, followed through
+        (a → a.ss01 → a.ss02). Only unencoded glyphs with outlines that are not marks: superiors
+        with code points (¹ ª) and ligatures are not letter forms."""
+        if getattr(self, "_alts", None) is None:
+            step = defaultdict(set)
+            if "GSUB" in self.font and self.font["GSUB"].table.LookupList:
+                for lk in self.font["GSUB"].table.LookupList.Lookup:
+                    for st in lk.SubTable:
+                        typ = lk.LookupType
+                        if typ == 7:
+                            typ, st = st.ExtensionLookupType, st.ExtSubTable
+                        if typ == 1:
+                            for a, b in st.mapping.items():
+                                step[a].add(b)
+                        elif typ == 3:
+                            for a, bs in st.alternates.items():
+                                step[a].update(bs)
+            cls = {}
+            if "GDEF" in self.font and self.font["GDEF"].table.GlyphClassDef:
+                cls = self.font["GDEF"].table.GlyphClassDef.classDefs
+            ok = lambda g: g not in self.rev and cls.get(g) != 3 and bool(self.contours(g))
+            alts = {}
+            for g in step:
+                out, todo = [], list(step[g])
+                while todo:
+                    a = todo.pop(0)
+                    if a == g or a in out:
+                        continue
+                    if ok(a):
+                        out.append(a)
+                    todo.extend(step.get(a, ()))
+                if out:
+                    alts[g] = out
+            self._alts = alts
+        return self._alts
 
     def zone_center(self, name, zone, cp):
         sh = self.contours(name)
@@ -531,14 +592,16 @@ class Analysis:
             cov |= self.covered.get(f, set())
         return cov
 
-    def extend_missing(self, gname, mcp, zone):
+    def extend_missing(self, gname, mcp, zone, everyone=False):
         """Letters the font promises with this mark (see needs) that neither the mark nor any of its own
         forms is attached to. Letters nobody writes with it (б̈, ш́, ß́), pairs the font has no letter
         for (Ȧ in a font without Ȧ), precomposed letters, ligatures and ª º do not count: a font
-        that leaves them out does it on purpose."""
+        that leaves them out does it on purpose. everyone=True: every letter the mark does not reach,
+        written with it or not (the letters to extend it to, once it is extended at all); GSUB
+        alternates of letters (b.ss02) count as their letter.""" 
         cov = self.covered_any(gname)
         out = []
-        for cp, n in self.letters():
+        for cp, n in self.letters(alts=True):
             if unicodedata.decomposition(chr(cp)):
                 continue  # precomposed, compatibility (ﬁ ª) or a stand-in for another letter (U+1FBE ι)
             if cp in (0x131, 0x237):
@@ -547,7 +610,7 @@ class Analysis:
             dk = DOTTED.get(cp)
             if zone == "top" and dk and self.dotless.get(dk):
                 g = self.dotless[dk]  # ccmp makes i + ◌̈ into ı + ◌̈
-            if g in cov or not self.needs(cp, mcp):
+            if g in cov or not (everyone or self.needs(cp, mcp)):
                 continue
             if any((n, f) in self.lig_pairs() for f in self.mark_forms(gname)):
                 continue  # the font's GSUB glues letter + mark into the ready letter (Brill: ι + ◌̀ → ὶ)
@@ -615,7 +678,7 @@ class Analysis:
     def anchors(self, selected):
         """base anchors: (mark cp, base glyph) -> ((x, y), exact?)"""
         res = {}
-        letters = self.letters()
+        letters = self.letters(alts=True)
         stats = {}
         self.conflicts = defaultdict(list)
         # Latin samples first, so they own a base glyph shared with another script
@@ -692,7 +755,7 @@ class Analysis:
                     continue
                 dk = DOTTED.get(cp)
                 if zone == "top" and dk and self.dotless.get(dk) and n != self.dotless[dk]:
-                    continue  # ccmp swaps i for dotless i before a top mark
+                    continue  # ccmp swaps i (and its alternates) for dotless i before a top mark
                 case = case_of(cp)
                 # b d h k l: centred on the advance (Brill) or over the ascender stem (SF), see
                 # self.tall; the gap and the mark's own shift are taken from capitals, which sit at

@@ -227,6 +227,10 @@ button,input,select{font-family:inherit}
 .export-row:first-of-type{margin-top:16px}
 .export-row label{display:flex;gap:6px;align-items:center}
 .help-btn{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1px solid var(--line-strong);background:var(--panel);color:var(--text2);font:700 9px Inter,sans-serif;cursor:pointer;vertical-align:middle;margin:-2px 0 0 6px;padding:0;line-height:1}
+::highlight(term){text-decoration:underline dotted;text-decoration-color:var(--muted);text-underline-offset:3px}
+html.term-hover,html.term-hover *{cursor:help!important}
+#termTip{position:fixed;z-index:1000;max-width:300px;padding:9px 11px;border-radius:var(--radius);background:var(--ink);color:var(--on-ink);font:400 12px/1.45 var(--font);box-shadow:0 6px 24px rgba(0,0,0,.18);pointer-events:none}
+#termTip b{display:block;font-weight:700;margin-bottom:2px}
 .help-btn:hover,.show-help .help-btn{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
 #anchorsPanel:not(.show-help) .hd,#proofPanel:not(.show-help) .hd{display:none}
 .panel-head .btn{white-space:nowrap;flex-shrink:0}
@@ -567,7 +571,7 @@ let lang = localStorage.getItem("combs-lang") || "en";
 const TR = Object.keys(UI_EN).sort((a, b) => b.length - a.length)
   .map((k) => [new RegExp((/^[\p{L}]/u.test(k) ? "(?<![\\p{L}\\p{N}])" : "") + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + (/[\p{L}]$/u.test(k) ? "(?![\\p{L}])" : ""), "gu"), UI_EN[k]]);
 // text drawn from the font itself is data, not interface: never translated
-const NO_TR = ".pcell small, .pinfo b, #samples, #specimen:not(.empty), .sample-row, td.mk, .glyph-large, [data-font], #fontList span, .gname, #proofMarks, #testString, #result pre, #fea";
+const NO_TR = "#termTip, .pcell small, .pinfo b, #samples, #specimen:not(.empty), .sample-row, td.mk, .glyph-large, [data-font], #fontList span, .gname, #proofMarks, #testString, #result pre, #fea";
 const CYR = /[А-Яа-яЁё]/;
 function trText(t) { for (const [re, en] of TR) { if (!CYR.test(t)) break; t = t.replace(re, en); } return t; }
 let trBusy = false;
@@ -616,6 +620,7 @@ async function setLang(l) {
   if (l === lang) return;
   lang = l; localStorage.setItem("combs-lang", l); paintLang();
   if (l === "en") trNode(document.body); else untrNode(document.body);
+  if (typeof queueTerms === "function") queueTerms();
   // messages of the core (sources, notes, the build log) come in the chosen language: analyses again
   if (typeof py !== "undefined" && py) {
     py.runPython(`combs.set_lang("${l}")`);
@@ -627,6 +632,159 @@ async function setLang(l) {
   }
 }
 $$("#langSw button").forEach((b) => { b.onclick = () => setLang(b.dataset.lang); });
+
+/* ---------- glossary: a short explanation of a term on hover (no change to the page's text, so translation keeps working) ---------- */
+const RU = (s) => new RegExp("(?<![\\p{L}\\p{N}])(?:" + s + ")(?![\\p{L}])", "giu");
+const EN = (s) => new RegExp("(?<![\\p{L}\\p{N}.])(?:" + s + ")(?![\\p{L}])", "giu");
+const GLOSS = [
+  ["comb", RU("комб-?мет[а-яё]*|комбинируем[а-яё]* мет[а-яё]*"), EN("comb(?:ining)? marks?"),
+    ["Комб-метка", "Диакритика отдельным символом (U+0300…): пишется после буквы и при наборе встаёт на неё. е + ◌́ = е́."],
+    ["Comb mark", "An accent as a separate character (U+0300…): typed after a letter, placed on it when text is set. e + ◌́ = é."]],
+  ["anchor", RU("якор[а-яё]*"), EN("anchors?"),
+    ["Якорь", "Точка на букве и парная точка на метке. При наборе их совмещают — так метка встаёт на место."],
+    ["Anchor", "A point on a letter and a matching point on a mark. When text is set they are aligned, and the mark lands in place."]],
+  ["measured", RU("по образцу"), EN("measured"),
+    ["По образцу", "Положение снято с готовой буквы шрифта (á для a + ◌́): разложенный текст совпадёт с ней до единицы."],
+    ["Measured", "The position is taken from the font's ready-made letter (á for a + ◌́): decomposed text matches it to the unit."]],
+  ["estimated", RU("по расч[её]ту|по оценке"), EN("estimated|by estimate"),
+    ["По расчёту", "Готовой буквы нет: положение посчитано по форме буквы и по тому, как шрифт ставит метки на похожие. Стоит посмотреть глазами."],
+    ["Estimated", "There is no ready-made letter: the position is computed from the letter's shape and how the font places marks on similar ones. Worth a look."]],
+  ["mkmk", RU("mkmk"), EN("mkmk"),
+    ["mkmk", "Метка на метке: вторая ставится на первую, как в ấ = a + ◌̂ + ◌́. Так называется эта функция OpenType."],
+    ["mkmk", "Mark on mark: the second mark sits on the first, as in ấ = a + ◌̂ + ◌́. The name of this OpenType feature."]],
+  ["ccmp", RU("ccmp"), EN("ccmp"),
+    ["ccmp", "Функция OpenType, которая подменяет глифы до расстановки меток: i → ı перед верхней меткой, метка → её вариант над заглавной."],
+    ["ccmp", "An OpenType feature that swaps glyphs before marks are placed: i → ı before a top mark, a mark → its form for capitals."]],
+  ["asis", RU("как есть"), EN("as is"),
+    ["Как есть", "Форма метки берётся из шрифта без изменений: из готовой буквы, отдельного акцента или точки над i."],
+    ["As is", "The mark's shape is taken from the font unchanged: from a ready-made letter, a spacing accent or the dot of i."]],
+  ["modified", RU("изменённ[а-яё]*(?: форм[а-яё]*)?"), EN("modified(?: shapes?)?"),
+    ["Изменённая форма", "Новая форма из частей шрифта: отражённый акут вместо грависа, перевёрнутый циркумфлекс вместо карона. Это уже рисование, поэтому только вручную."],
+    ["Modified shape", "A new shape from parts of the font: a mirrored acute for a grave, a flipped circumflex for a caron. That is drawing already, so only by hand."]],
+  ["attach", RU("прикреп[а-яё]*"), EN("attach(?:es|ed)?"),
+    ["Прикрепить", "Метка уже нарисована в шрифте, но к буквам не крепится: добавятся только якоря, рисунок и ширина останутся."],
+    ["Attach", "The mark is already drawn in the font but does not attach to letters: only anchors are added; drawing and width stay."]],
+  ["extend", RU("докреп[а-яё]*"), EN("extend(?:s|ed)?"),
+    ["Докрепить", "Метка крепится лишь к части букв: якоря добавятся остальным, старые крепления не тронутся."],
+    ["Extend", "The mark attaches to some letters only: the rest get anchors; existing attachments are not touched."]],
+  ["nosource", RU("нет источника"), EN("no source"),
+    ["Нет источника", "В шрифте нет ничего, из чего взять форму этой метки: ни готовых букв с ней, ни отдельного акцента."],
+    ["No source", "The font has nothing to take this mark's shape from: no ready-made letters with it, no spacing accent."]],
+  ["ready", RU("готов[а-яё]* букв[а-яё]*"), EN("ready-made letters?"),
+    ["Готовая буква", "Буква с диакритикой одним символом Юникода: é, ё, й. В шрифте она обычно нарисована отдельным глифом."],
+    ["Ready-made letter", "A letter with its accent as one Unicode character: é, ё, й. Fonts usually draw it as a glyph of its own."]],
+  ["decomp", RU("разложенн?[а-яё]*"), EN("decomposed"),
+    ["Разложенный текст", "Буква и знак записаны двумя символами (е + ◌́), а не одной готовой буквой. Так бывает в именах файлов на Mac, в ударениях, во вьетнамском."],
+    ["Decomposed text", "A letter and its accent stored as two characters (e + ◌́) instead of one ready-made letter. Common in Mac file names, stress marks, Vietnamese."]],
+  ["dotless", RU("бесточечн[а-яё]*(?: i)?"), EN("dotless i"),
+    ["Бесточечная i", "ı — i без точки. Перед верхней меткой i подменяется на ı, иначе точка столкнётся с меткой."],
+    ["Dotless i", "ı — i without the dot. Before a top mark i is swapped for ı, otherwise the dot clashes with the mark."]],
+  ["case", RU("\\.case|\\.cy"), EN("\\.case|\\.cy"),
+    [".case, .cy", "Варианты метки: .case — для заглавных (обычно ниже и площе), .cy — для кириллицы (например, бреве в й)."],
+    [".case, .cy", "Mark variants: .case for capitals (usually lower and flatter), .cy for Cyrillic (the breve of й, say)."]],
+  ["harfbuzz", RU("HarfBuzz"), EN("HarfBuzz"),
+    ["HarfBuzz", "Движок набора текста в Chrome, Firefox, Android и Figma. Страница набирает им текст, чтобы проверить сборку."],
+    ["HarfBuzz", "The text engine of Chrome, Firefox, Android and Figma. The page sets text with it to check the build."]],
+  ["coretext", RU("CoreText"), EN("CoreText"),
+    ["CoreText", "Движок набора текста в macOS и iOS: Safari, Pages, Keynote."],
+    ["CoreText", "The text engine of macOS and iOS: Safari, Pages, Keynote."]],
+  ["gpos", RU("GPOS"), EN("GPOS"),
+    ["GPOS", "Таблица шрифта, которая расставляет глифы: кернинг и крепление меток к буквам."],
+    ["GPOS", "The font table that positions glyphs: kerning and attaching marks to letters."]],
+  ["gsub", RU("GSUB"), EN("GSUB"),
+    ["GSUB", "Таблица шрифта, которая подменяет глифы: лигатуры, варианты, ccmp."],
+    ["GSUB", "The font table that substitutes glyphs: ligatures, alternates, ccmp."]],
+  ["gdef", RU("GDEF"), EN("GDEF"),
+    ["GDEF", "Таблица шрифта, где записано, какой глиф буква, а какой метка."],
+    ["GDEF", "The font table that says which glyph is a letter and which is a mark."]],
+  ["cmap", RU("cmap"), EN("cmap"),
+    ["cmap", "Таблица шрифта: какой глиф показывать для какого символа Юникода."],
+    ["cmap", "The font table that says which glyph shows which Unicode character."]],
+  ["ots", RU("OTS"), EN("OTS"),
+    ["OTS", "OpenType Sanitizer — проверка, через которую Chrome и Firefox пропускают веб-шрифты. Не прошедший её шрифт браузер не покажет."],
+    ["OTS", "OpenType Sanitizer — the check Chrome and Firefox run on web fonts. A font that fails it is not shown."]],
+  ["hint", RU("хинт[а-яё]*"), EN("hint(?:s|ed|ing)?"),
+    ["Хинты", "Инструкции, которые подгоняют контур к пиксельной сетке на мелких кеглях (в основном в Windows)."],
+    ["Hints", "Instructions that fit outlines to the pixel grid at small sizes (mostly on Windows)."]],
+  ["master", RU("мастер(?:а|ов|ами|ам|е|у|ом)?"), EN("masters?"),
+    ["Мастер", "Крайнее начертание семейства или вариативного шрифта (например, Light и Bold); промежуточные получаются интерполяцией."],
+    ["Master", "An extreme style of a family or variable font (Light and Bold, say); the styles between are interpolated."]],
+  ["variable", RU("вариативн[а-яё]*"), EN("variable"),
+    ["Вариативный шрифт", "Один файл с целым диапазоном начертаний по осям: насыщенность, ширина и т. п."],
+    ["Variable font", "One file with a whole range of styles along axes: weight, width and so on."]],
+  ["ufo", RU("UFO(?: ?[23])?"), EN("UFO(?: ?[23])?"),
+    ["UFO", "Открытый формат исходников шрифта: папка с глифами, кернингом и фичами. Его понимают Glyphs, FontLab, RoboFont, fontmake."],
+    ["UFO", "An open format for font sources: a folder with glyphs, kerning and features. Read by Glyphs, FontLab, RoboFont, fontmake."]],
+  ["designspace", RU("designspace"), EN("designspace"),
+    ["Designspace", "Файл, который связывает UFO-мастера в одно семейство или вариативный шрифт: оси, их пределы, где какой мастер."],
+    ["Designspace", "A file that ties UFO masters into one family or variable font: the axes, their ranges, where each master sits."]],
+].map(([k, ru, en, tr, te]) => ({ k, ru, en, tr, te }));
+const NO_TERM = ".pcell small, .pinfo b, #samples, #specimen, .sample-row, td.mk, .glyph-large, [data-font], #fontList, .gname, .unicode, #proofMarks, #testString, script, style, textarea, input, select, svg, #termTip, .ru-cell, [title]";
+let termByNode = new Map(), termTimer = 0;
+function scanTerms() {
+  termByNode = new Map();
+  const hl = window.Highlight && CSS.highlights ? new Highlight() : null, seen = new Map();
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    const t = n.nodeValue;
+    if (t.length < 3 || !/[\p{L}]/u.test(t)) continue;
+    const el = n.parentElement;
+    if (!el || el.closest(NO_TERM)) continue;
+    for (const g of GLOSS) {
+      const re = lang === "en" ? g.en : g.ru;
+      re.lastIndex = 0;
+      for (let m; (m = re.exec(t)); ) {
+        const r = new Range(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+        let a = termByNode.get(n); if (!a) termByNode.set(n, a = []); a.push([r, g]);
+        // one underline per term per panel: enough to show it can be hovered, without striping the page
+        const blk = el.closest(".panel,.side,pre,dialog,section") || document.body;
+        let s = seen.get(blk); if (!s) seen.set(blk, s = new Set());
+        if (hl && !s.has(g.k)) { s.add(g.k); hl.add(r); }
+      }
+    }
+  }
+  if (hl) CSS.highlights.set("term", hl);
+}
+function queueTerms() { clearTimeout(termTimer); termTimer = setTimeout(scanTerms, 250); }
+new MutationObserver(queueTerms).observe(document.body, { childList: true, subtree: true, characterData: true });
+function termAt(x, y) {
+  let node, off;
+  if (document.caretPositionFromPoint) { const p = document.caretPositionFromPoint(x, y); if (!p) return null; node = p.offsetNode; off = p.offset; }
+  else if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(x, y); if (!r) return null; node = r.startContainer; off = r.startOffset; }
+  const list = node && termByNode.get(node);
+  if (!list) return null;
+  for (const [r, g] of list) {
+    if (off < r.startOffset || off > r.endOffset) continue;
+    for (const b of r.getClientRects()) if (x >= b.left - 1 && x <= b.right + 1 && y >= b.top - 1 && y <= b.bottom + 1) return { g, b };
+  }
+  return null;
+}
+const termTip = document.createElement("div");
+termTip.id = "termTip"; termTip.setAttribute("role", "tooltip"); termTip.hidden = true;
+document.body.appendChild(termTip);
+let termShown = null;
+function showTerm(hit) {
+  if (!hit) { if (termShown) { termTip.hidden = true; termShown = null; document.documentElement.classList.remove("term-hover"); } return; }
+  document.documentElement.classList.add("term-hover");
+  if (termShown === hit.g) return;
+  termShown = hit.g;
+  const [title, text] = lang === "en" ? hit.g.te : hit.g.tr;
+  termTip.innerHTML = `<b>${esc(title)}</b>${esc(text)}`;
+  termTip.hidden = false;
+  const b = hit.b, tw = termTip.offsetWidth, th = termTip.offsetHeight;
+  const left = Math.max(8, Math.min(b.left, innerWidth - tw - 8));
+  const top = b.bottom + 6 + th < innerHeight ? b.bottom + 6 : Math.max(8, b.top - th - 6);
+  termTip.style.left = left + "px"; termTip.style.top = top + "px";
+}
+let termRaf = 0;
+document.addEventListener("mousemove", (e) => {
+  if (termRaf) return;
+  termRaf = requestAnimationFrame(() => { termRaf = 0; showTerm(termAt(e.clientX, e.clientY)); });
+});
+document.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") showTerm(termAt(e.clientX, e.clientY)); });
+document.addEventListener("scroll", () => showTerm(null), true);
+document.addEventListener("mouseleave", () => showTerm(null));
+queueTerms();
 // reset all: open fonts, selections, sources and shifts go; theme and language stay
 $("#resetAll").onclick = () => {
   if (typeof fonts !== "undefined" && fonts.length && !confirm(lang === "en" ? "Reset everything? Open fonts, selections and shifts will be cleared." : "Сбросить всё? Открытые шрифты, выбор и сдвиги пропадут.")) return;

@@ -64,5 +64,28 @@ for widen, title in ((False, "ı шире i, а í ì î ï шириной с i"
     got = adv(out, "ǐ")
     check(got == want, "ǐ шириной %d (нужно %d, как у í этого шрифта)" % (got, want))
     check(adv(out, "ı") == wd, "ı шрифта не изменилась (%d)" % adv(out, "ı"))
+# A variable font gets no dotless i of its own (it would not vary): the font's ı is used, even when
+# it is wider than i (spile-soft_condensed_vf: ı 170, i 160 once failed with dotlessi.combs missing)
+print("— вариативный шрифт, ı шире i")
+f = TTFont(os.path.join(HERE, "fixtures", "GolosText-VF-test.ttf"))
+dl = f.getBestCmap()[0x0131]
+f["hmtx"][dl] = (f["hmtx"][dl][0] + 80, f["hmtx"][dl][1])
+b = io.BytesIO()
+f.save(b)
+data = b.getvalue()
+_, an = combs.analyze_bytes(data)
+check(an.dotless["i"] == dl and not an.synthetic, "бесточечная i: ı шрифта (%s)" % an.dotless["i"])
+try:
+    out, info = combs.build(data, combs.preset_marks(an.items, "all"), an=an)
+    check(info["verify"]["ok"], "сборка и сверка с исходником")
+    buf = hb.Buffer()
+    buf.add_str("i\u030C")
+    buf.guess_segment_properties()
+    font = hb.Font(hb.Face(out))
+    hb.shape(font, buf)
+    names = [font.glyph_to_string(g.codepoint) for g in buf.glyph_infos]
+    check(names[0] == dl, "i + ◌̌ → %s" % " + ".join(names))
+except ValueError as e:
+    check(False, "сборка: %s" % str(e).split("\n")[0])
 print("провалено: %d" % len(fails) if fails else "всё в порядке")
 sys.exit(1 if fails else 0)

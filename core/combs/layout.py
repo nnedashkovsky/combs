@@ -62,14 +62,16 @@ def build_fea(an, plan, anchors, mkmk, lss):
                 tml = [g for p in plan if p["zone"] == "top" for g, _ in p["glyphs"].values()
                        if not (p.get("extend") and an.cmap[cp] in an.covered_any(g))]
                 if tml:
-                    gsub.append("    sub \\%s' %s by \\%s;" % (an.cmap[cp], fea_glyphs(tml), dl))
+                    # i and the forms GSUB swaps it for before ccmp runs (i.ss02 by calt)
+                    src = [an.cmap[cp]] + [g for g in an.alternates().get(an.cmap[cp], ()) if g != dl]
+                    gsub.append("    sub %s' %s by \\%s;" % (fea_glyphs(src), fea_glyphs(tml), dl))
     variant_lookups = []
     all_marks = [g for p in plan for g, _ in p["glyphs"].values()]
     # specific contexts first: comma group, then other scripts, then the generic Latin ones, which
     # also cover capitals of scripts that have no variant of their own
     ctxs = sorted({k for p in plan for k in p["glyphs"] if k is not None},
                   key=lambda c: (not c[2], c[0] == "latn", c))
-    letters = an.letters()
+    letters = an.letters(alts=True)
     latin_glyphs = {n for cp, n in letters if script_of(cp) == "latn"}
     tall_rules, rules, group_rules = [], [], []
     for ctx in ctxs:
@@ -291,7 +293,7 @@ def update_gdef(font, an, marks, bases=()):
         gdef.table.Version = 0x00010000
         cd = ot.GlyphClassDef()
         cd.classDefs = {}
-        for cp, n in an.letters():
+        for cp, n in an.letters(alts=True):
             cd.classDefs[n] = 1
         gdef.table.GlyphClassDef = cd
         for a in ("AttachList", "LigCaretList", "MarkAttachClassDef"):
