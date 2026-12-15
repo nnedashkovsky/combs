@@ -537,13 +537,13 @@ def ufo_anchors(u, U, conv):
 
 
 def build_ufo(files, selected, kern_ignore_marks=False, choices=None, bump_version=False, tall="center", adjust=None,
-              force_variants=None):
+              force_variants=None, center=None):
     """files of a UFO -> (files of the copy, info, scratch binary of the copy for checking)."""
     u = Ufo(files)
     conv = anchor_convention(u)
     src, warns = to_ttfont(u)
     out, info = build(src, selected, kern_ignore_marks, choices=choices, bump_version=False, tall=tall, adjust=adjust,
-                      force_variants=force_variants)
+                      force_variants=force_variants, center=center)
     U = info.pop("ufo")
     ot = TTFont(io.BytesIO(out))
     ogs = ot.getGlyphSet()
@@ -718,8 +718,10 @@ def build_designspace(files, ds, selected, kern_ignore_marks=False, choices=None
     out = dict(files)
     results = []
     force = None
+    center = None  # the default master's way of centring estimated anchors, kept in the others
     for is_def, name, pre, mf in masters:
-        of, info, check = build_ufo(mf, common, kern_ignore_marks, choices, bump_version, tall, adjust, force)
+        of, info, check = build_ufo(mf, common, kern_ignore_marks, choices, bump_version, tall, adjust, force, center)
+        center = center or info.get("center")
         if force is None:
             # the default master decides which forms (.case, .cy…) each mark gets; the others follow
             force = {cp: [] for cp in common}

@@ -94,6 +94,10 @@ def main():
     if a.cmd == "analyze":
         rep = json.loads(combs.analyze_json(data, a.tall, adjust))
         print(rep["font"]["name"], "·", rep["font"]["glyphs"], "glyphs")
+        way = {"advance": "середина ширины", "bbox": "середина габарита", "band": "середина верхней (нижней) полосы"}
+        if rep.get("center"):
+            print("расчётные якоря от:", "; ".join("%s — %s" % ({"top": "верх", "bottom": "низ"}[z], way[m])
+                                                  for z, m in rep["center"].items()))
         lab = {"present": "работает", "attach": "исправим (якоря)", "extend": "исправим (докрепить)",
                "as_is": "исправим", "modified": "исправим (форма)", "none": "нечем"}
         for i in rep["items"]:

@@ -1,5 +1,6 @@
 """Reading a font: which marks it has, where they come from, where they land (class Analysis)."""
 import io
+import math
 import re
 import json
 import statistics
@@ -42,6 +43,10 @@ class Analysis:
         # top marks on b d h k l without a ready-made letter: "center" of the advance (Brill) or
         # over the "stem" (SF: ḃ ḋ ḣ ĥ)
         self.tall = "center"
+        # how the x of an estimated anchor is found on a letter, per zone: chosen in anchors() from the
+        # font's own accented letters (see CENTER_METHODS); a variable font takes the default master's
+        self.center = {}
+        self.center_fixed = None
         self.adjust = []  # manual shifts of estimated anchors, see apply_adjust()
         self.adjusted = set()
         self.cache = {}
@@ -561,6 +566,67 @@ class Analysis:
             sel = [b[0], b[2]]
         return (min(sel) + max(sel)) / 2, b
 
+    def center_x(self, name, zone, cp, method):
+        """x the anchor of an estimated mark is measured from, at the letter's top (top zone) or bottom.
+        advance: middle of the advance width; bbox: middle of the ink; band: middle of the points in the
+        top (bottom) quarter of the letter, as before 0.8.2. advance and bbox follow the italic slant."""
+        sh = self.contours(name)
+        b = bbox(sh)
+        y = b[3] if zone == "top" else b[1]
+        if method == "band":
+            return self.zone_center(name, zone, cp)[0], b
+        slope = math.tan(math.radians(-self.italic)) if self.italic else 0.0
+        if method == "bbox":
+            return (b[0] + b[2]) / 2 + slope * (y - (b[1] + b[3]) / 2), b
+        h = self.ch if case_of(cp) == "upper" or (zone == "top" and self.tall_lower(name, cp)) else self.xh
+        return self.advance(name) / 2 + slope * (y - h / 2), b
+
+    def choose_center(self, zone):
+        """The way of finding the centre that best predicts the font's own accented letters: every
+        measured sample is predicted from the others of the same mark and case (leave-one-out), the
+        median error wins. Middle of the advance stays unless another way is better by 1 unit per 1000:
+        on 225 fonts it was the best single way (median error 4.5 against 7.0 of the band), the choice
+        per font brings it to 3.8 (docs/REFERENCES.md, Typography)."""
+        if self.center_fixed:
+            return self.center_fixed.get(zone, "advance")
+        err = self.center_errors(zone)
+        if not err:
+            return "advance"
+        best = min(CENTER_METHODS, key=err.get)
+        return best if err[best] < err["advance"] - 1 else "advance"
+
+    def center_errors(self, zone):
+        """Median error per 1000 units of every way of centring on the font's measured samples, or {}."""
+        rows = []
+        for mcp, ss in self.samples.items():
+            if MARKS[mcp][1] != zone or mcp in JOINED_MARKS:
+                continue
+            for s in ss:
+                if s.get("outlier") or s["ctx"][2] == "alt" or s["base"] in self.synthetic:
+                    continue
+                if zone == "top" and self.tall_lower(s["base"], s["base_cp"]):
+                    continue  # b d h k l have their own rule (self.tall)
+                rows.append((mcp, case_of(s["base_cp"]), s["anchor"][0], s["base"], s["base_cp"]))
+        if len(rows) < 4:
+            return {}
+        by_mark = defaultdict(list)
+        for i, r in enumerate(rows):
+            by_mark[r[0]].append(i)
+        err = {}
+        for m in CENTER_METHODS:
+            cs = [self.center_x(n, zone, cp, m)[0] for _, _, _, n, cp in rows]
+            e = []
+            for i, (mcp, case, ax, _, _) in enumerate(rows):
+                pool = [j for j in by_mark[mcp] if j != i]
+                same = [j for j in pool if rows[j][1] == case] or pool
+                if same:
+                    off = statistics.median(rows[j][2] - cs[j] for j in same)
+                    e.append(abs(cs[i] + off - ax))
+            if not e:
+                return {}
+            err[m] = statistics.median(e) * 1000 / self.upm
+        return err
+
     def ctx_for(self, cp, n, mcp):
         """Context of a mark on a letter: as ctx_of, but a top mark over b d h k l takes the capital
         form, as over a capital of the same height (Brill does this: gravecomb.cap over b)."""
@@ -707,7 +773,6 @@ class Analysis:
     def advance_center(self, name, y):
         """Middle of the advance width at height y: upright it is advance/2, italic follows the
         slant from the middle of the x-height."""
-        import math
         slope = math.tan(math.radians(-self.italic)) if self.italic else 0.0
         return self.advance(name) / 2 + slope * (y - self.xh / 2)
 
@@ -726,6 +791,7 @@ class Analysis:
         letters = self.letters(alts=True)
         stats = {}
         self.conflicts = defaultdict(list)
+        self.center = {z: self.choose_center(z) for z in ("top", "bottom")}
         # Latin samples first, so they own a base glyph shared with another script
         for mcp in self.samples:
             self.samples[mcp].sort(key=lambda s: s["ctx"][0] != "latn")
@@ -740,7 +806,7 @@ class Analysis:
                     continue
                 ax, ay = s["anchor"]
                 if it.get("op") == "mirror":
-                    c, _ = self.zone_center(s["base"], zone, s["base_cp"])
+                    c, _ = self.center_x(s["base"], zone, s["base_cp"], self.center.get(zone, "advance"))
                     ax = int(round(2 * c - ax))
                 key = (mcp, s["base"])
                 if key in res:
@@ -760,22 +826,28 @@ class Analysis:
             for s in data:
                 if s.get("outlier") or s["ctx"][2] == "alt":
                     continue  # the vertical caron of ď sits aside: not a habit of the regular caron
-                c, b = self.zone_center(s["base"], zone, s["base_cp"])
+                c, b = self.center_x(s["base"], zone, s["base_cp"], self.center[zone])
                 gap = s["anchor"][1] - b[3] if zone == "top" else b[1] - s["anchor"][1]
                 dxo = s["anchor"][0] - c
                 if it.get("op") == "mirror":
                     dxo = -dxo
                 offs[case_of(s["base_cp"])].append((dxo, gap))
             stats[mcp] = offs
-        # fallback gaps from every measured mark in the zone
+        # fallback gaps from every measured mark in the zone. The cedilla is joined to its letter by
+        # design (ç: it cuts into the bowl, a negative gap): its gap is not a habit of other marks
+        # below, which would then sit inside the letter (Golos: ọ o̤ o̱ took -20 and sat in o)
         allgap = defaultdict(list)
         for mcp, ss in self.samples.items():
+            if mcp in JOINED_MARKS:
+                continue
             for s in ss:
                 zone = s["zone"]
                 if zone not in ("top", "bottom") or s.get("outlier") or s["ctx"][2] == "alt":
                     continue
                 c, b = self.zone_center(s["base"], zone, s["base_cp"])
                 gap = s["anchor"][1] - b[3] if zone == "top" else b[1] - s["anchor"][1]
+                if gap < 0:
+                    continue  # the mark cuts into its letter there: a joint, not a gap
                 allgap[(zone, case_of(s["base_cp"]))].append(gap)
         self.allgap = allgap
         self.estimated = defaultdict(int)
@@ -809,19 +881,23 @@ class Analysis:
                 if tall:
                     case = "upper"
                 o = stats[mcp].get(case) or stats[mcp].get("lower" if case == "upper" else "upper") or []
-                if o:
-                    dxo = statistics.median(v[0] for v in o)
-                    gap = statistics.median(v[1] for v in o)
+                dxo = statistics.median(v[0] for v in o) if o else 0
+                # a sample where the mark cuts into its letter (Å of PT Sans: the ring sits on the apex
+                # of A, -15) is a joint of that letter, not a gap: B̊ would get the ring inside B. Other
+                # letters take the font's gap instead; the cedilla is joined by design and keeps it
+                gaps = [v[1] for v in o if v[1] >= 0 or mcp in JOINED_MARKS]
+                if gaps:
+                    gap = statistics.median(gaps)
                 else:
-                    dxo = 0
-                    g = allgap.get((zone, case)) or allgap.get((zone, "lower")) or [round(self.xh * 0.12)]
+                    # no measured gap of this mark: other marks in the zone, the font's gap above
+                    # letters, then a twelfth of the x-height
+                    g = (allgap.get((zone, case)) or allgap.get((zone, "lower")) or allgap.get(("top", case))
+                         or allgap.get(("top", "lower")) or [round(self.xh * 0.12)])
                     gap = statistics.median(g)
-                c, b = self.zone_center(n, zone, cp)
+                c, b = self.center_x(n, zone, cp, self.center[zone])
                 y = b[3] + gap if zone == "top" else b[1] - gap
                 if tall and self.tall == "center":
                     c = self.advance_center(n, b[3])
-                if zone == "top" and self.italic:
-                    pass  # the zone centre already follows the slant; dxo carries the font's own habit
                 res[(mcp, n)] = ((int(round(c + dxo)), int(round(y))), False)
                 self.estimated[mcp] += 1
         for mcp in selected:

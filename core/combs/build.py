@@ -22,9 +22,10 @@ from .verify import *  # noqa: F401,F403
 
 
 def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_version=False, tall="center",
-          adjust=None, force_variants=None):
+          adjust=None, force_variants=None, center=None):
     """data: TTF bytes; selected: list of mark codepoints; an: the Analysis of the same bytes, if one
-    was made already. Returns (bytes, log dict)."""
+    was made already; center: a way of centring estimated anchors to keep (another master's
+    Analysis.center). Returns (bytes, log dict)."""
     data, flavor = unwrap(data)
     if an is None:
         _, an = analyze_bytes(data, tall)  # analysis reads from its own copy
@@ -32,6 +33,8 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
         raise ValueError("tall: %s" % " / ".join(TALL_MODES))
     an.tall = tall
     an.adjust = norm_adjust(adjust)
+    if center:
+        an.center_fixed = dict(center)
     for cp, sid in (choices or {}).items():
         cp = int(cp)
         if cp in an.items and sid != "auto" and not an.choose(cp, sid):
@@ -314,7 +317,7 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
     n_before = len(font["GPOS"].table.LookupList.Lookup) if "GPOS" in font and font["GPOS"].table.LookupList else 0
     merge_layout(font, tmp, "GPOS", log)
     if getattr(an, "variable", False):
-        masters = master_analyses(data, an.font, an.tall, adjust, choices)
+        masters = master_analyses(data, an.font, an.tall, adjust, choices, an.center)
         nv, nm = vary_anchors(font, font["GPOS"].table.LookupList.Lookup[n_before:], plan, anchors, masters, selected,
                               var_mark_src)
         hvar_extend(font, new_names, hvar_same)
@@ -376,7 +379,7 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
         verify["checks"].append({"ok": same, "text": L("упакован обратно в %s и читается (%d КБ)") % (flavor.upper(), len(out) // 1024)})
         verify["ok"] = verify["ok"] and same
         log.append(L("формат: %s на входе — %s на выходе; сверка выше — на распакованном шрифте") % (flavor.upper(), flavor.upper()))
-    return out, {"log": log, "fea": fea, "verify": verify, "new_glyphs": new_names, "hint_from": hint_from,
+    return out, {"log": log, "fea": fea, "verify": verify, "new_glyphs": new_names, "center": dict(an.center), "hint_from": hint_from,
                  "estimated": dict(an.estimated),
                  "exact": sum(1 for _, ex in anchors.values() if ex), "samples": live_samples(an, [e["cp"] for e in plan]),
                  "conflicts": {"%04X" % k: "".join(v) for k, v in an.conflicts.items() if v},

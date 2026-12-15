@@ -42,12 +42,14 @@ def to_user(font, loc):
     return out
 
 
-def master_analyses(data, font, tall, adjust, choices):
-    """The same analysis on a static instance at every master."""
+def master_analyses(data, font, tall, adjust, choices, center=None):
+    """The same analysis on a static instance at every master. center: the default master's way of
+    centring estimated anchors (Analysis.center), kept in every master so anchors do not jump."""
     out = []
     for loc in var_masters(font):
         # read at the master through the glyph set: no instance has to be cut and saved
         _, ak = analyze_bytes(data, tall, adjust, location=loc)
+        ak.center_fixed = dict(center) if center else None
         for cp, sid in (choices or {}).items():
             if int(cp) in ak.items and sid != "auto":
                 ak.choose(int(cp), sid)

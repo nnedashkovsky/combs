@@ -127,6 +127,10 @@ def case_of(cp):
 
 # letters whose dot gives way to a mark above: Latin i j, Cyrillic і ј
 DOTTED = {0x69: "i", 0x6A: "j", 0x456: "i", 0x458: "j"}
+# marks joined to the letter by design (ç): their gap to the letter is not a gap of other marks
+JOINED_MARKS = {0x0327}
+# ways to find the x an estimated anchor hangs from, see Analysis.center_x; "advance" is the default
+CENTER_METHODS = ("advance", "bbox", "band")
 
 
 SCRIPT_SUFFIX = {"latn": "", "cyrl": ".cy", "grek": ".grek"}

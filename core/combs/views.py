@@ -57,7 +57,7 @@ def report(an):
             e["glyph"] = {"d": svg_d(it["shape"]), "bbox": bbox(it["shape"])}
         items.append(e)
     return {"version": VERSION, "font": font_facts(an), "items": items, "presets": [dict(p, title=L(p["title"]), about=L(p["about"])) for p in PRESETS],
-            "warnings": an.warnings, "tall": an.tall, "tall_letters": tall_letters(an), "ru_stress": ru_stress(an), "languages": languages(an)}
+            "warnings": an.warnings, "tall": an.tall, "center": an.center, "tall_letters": tall_letters(an), "ru_stress": ru_stress(an), "languages": languages(an)}
 
 
 def preview(an, it, anchors, chars, asc, desc):
