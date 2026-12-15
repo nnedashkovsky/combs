@@ -123,6 +123,10 @@ def compare(fid, cur, exp):
 def main():
     update = "--update" in sys.argv
     fixtures = json.load(open(os.path.join(HERE, "fixtures.json"), encoding="utf-8"))
+    # fonts that may not be named in public (client fonts): their paths live in an untracked file
+    local = os.path.join(HERE, "fixtures.local.json")
+    if os.path.exists(local):
+        fixtures += json.load(open(local, encoding="utf-8"))
     expected = json.load(open(EXPECTED, encoding="utf-8")) if os.path.exists(EXPECTED) else {}
     results = dict(expected.get("fixtures", {}))
     failed = 0

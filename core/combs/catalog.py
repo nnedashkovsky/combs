@@ -98,7 +98,7 @@ LATIN = [(0x0041, 0x024F), (0x0250, 0x02AF), (0x1D00, 0x1DBF), (0x1E00, 0x1EFF),
 
 
 # statuses a mark can be added with; "attach" = the mark glyph exists but nothing positions it,
-# "extend" = it is positioned on some letters only (hhsans: Turkish letters) and gets the rest
+# "extend" = it is positioned on some letters only (a client font: Turkish letters) and gets the rest
 SELECTABLE = ("as_is", "modified", "attach", "extend")
 
 

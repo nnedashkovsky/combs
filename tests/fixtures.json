@@ -53,11 +53,5 @@
   "id": "kudry",
   "path": "~/Library/Fonts/kudry_weird-display.ttf",
   "about": "акут U+0301 уже есть, kern-подтаблица больше 64 КБ"
- },
- {
-  "id": "hhsans",
-  "path": "~/Library/Fonts/hhsans-Bold.ttf",
-  "about": "уже есть mark и 4 метки; добавить можно только из существующих",
-  "preset": "all"
  }
 ]

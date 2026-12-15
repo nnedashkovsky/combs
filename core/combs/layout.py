@@ -58,7 +58,7 @@ def build_fea(an, plan, anchors, mkmk, lss):
         for cp, ch in sorted(DOTTED.items()):
             dl = an.dotless.get(ch)
             if dl and an.cmap.get(cp) and an.cmap[cp] != dl:
-                # a mark the font already attaches to this dotted letter keeps its own way (ї = ї in hhsans)
+                # a mark the font already attaches to this dotted letter keeps its own way (ї = ї in a client font)
                 tml = [g for p in plan if p["zone"] == "top" for g, _ in p["glyphs"].values()
                        if not (p.get("extend") and an.cmap[cp] in an.covered_any(g))]
                 if tml:

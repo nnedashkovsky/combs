@@ -3,3 +3,5 @@ tests/.build/
 __pycache__/
 *.pyc
 .DS_Store
+# local reference fonts that may not be named in public
+tests/fixtures.local.json
