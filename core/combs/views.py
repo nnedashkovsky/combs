@@ -127,6 +127,9 @@ def proof_json(data, selected, tall="center", adjust=None, choices=None, with_gl
                      "tall": an.tall_lower(n, cp)})
     glyphs = {}
     marks = []
+    cps_of = defaultdict(list)
+    for cp, n in an.letters(alts=True):
+        cps_of[n].append(cp)
     for mcp in selected:
         it = an.items[mcp]
         zone = it["zone"]
@@ -146,7 +149,12 @@ def proof_json(data, selected, tall="center", adjust=None, choices=None, with_gl
             (x, y), exact = a
             ctx = an.ctx_for(cp, g, mcp)
             vk = next((suffix_of(c) for c in ctx_fallbacks(ctx) if c in it.get("variants", {})), "")
-            at[cp] = [g, x, y, 1 if exact else (2 if (mcp, g) in an.adjusted else 0), vk, 1 if in_languages(cp, mcp) else 0]
+            axis = None
+            if zone in ("top", "bottom"):
+                x0, slope = an.axis_line(g, zone, cp)
+                axis = [round(x0 + an.axis_shift(g, zone, cps_of.get(g) or [cp]), 1), round(slope, 4)]
+            at[cp] = [g, x, y, 1 if exact else (2 if (mcp, g) in an.adjusted else 0), vk, 1 if in_languages(cp, mcp) else 0,
+                      axis]
             glyphs.setdefault(g, None)
         marks.append({"cp": mcp, "hex": "%04X" % mcp, "char": "◌" + chr(mcp), "name": it["name"], "zone": zone,
                       "shapes": shapes, "at": at})

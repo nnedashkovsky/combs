@@ -20,6 +20,11 @@ LANG = "ru"
 
 
 EN = {
+    "%s: в шрифте не было письменностей %s — добавлены, в них только новые фичи": "%s: the font had no scripts %s — added, holding only the new features",
+    "тот же глиф %s у букв — метке из него якоря не даются": "the same glyph %s serves letters — the mark gets no anchors from it",
+    "уже есть (%s, тот же глиф, что у U+%04X) — крепится вместе с ней": "already there (%s, the same glyph as U+%04X) — attached together with it",
+    "Это коллекция шрифтов (.ttc / .otc): в одном файле несколько начертаний. Пока берутся только отдельные файлы — вынь нужное начертание в .ttf или .otf.":
+        "This is a font collection (.ttc / .otc): several styles in one file. Only single fonts are taken for now — extract the style you need into a .ttf or .otf.",
     " (та же форма)": " (same shape)",
     " без юникода": " without a code point",
     " — в разложенном тексте там будет обычная метка": " — decomposed text gets the regular mark there",

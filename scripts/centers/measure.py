@@ -143,7 +143,8 @@ def one_font(path):
         if "fvar" in font:
             pass  # default instance only
         fam = " ".join(str(font["name"].getDebugName(i) or "") for i in (1, 4))
-        if "volvo" in fam.lower() or "volvo" in path.lower():
+        skip = [w.lower() for w in os.environ.get("COMBS_SKIP", "").split(",") if w]
+        if any(w in fam.lower() or w in path.lower() for w in skip):
             return None
         _, an = combs.analyze_bytes(data)
         gs = font.getGlyphSet()

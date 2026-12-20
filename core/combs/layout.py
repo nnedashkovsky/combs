@@ -38,8 +38,18 @@ def langsystems(font, an):
     return seen
 
 
+# Every glyph name goes into the feature code as \name followed by an end mark: a name may hold
+# characters feature syntax uses (Courier New Italic: "uni1E96;"), so build() can find where each one
+# ends and swap it for a safe alias, or drop the mark for the real-name copy a UFO gets.
+NAME_END = "\x01"
+
+
+def fea_name(n):
+    return "\\" + n + NAME_END
+
+
 def fea_glyphs(names):
-    return "[" + " ".join("\\" + n for n in names) + "]"
+    return "[" + " ".join(fea_name(n) for n in names) + "]"
 
 
 def build_fea(an, plan, anchors, mkmk, lss):
@@ -50,7 +60,7 @@ def build_fea(an, plan, anchors, mkmk, lss):
     # mark classes
     for p in plan:
         for gn, (ax, ay) in list(p["glyphs"].values()) + sorted(p.get("forms", {}).items()):
-            lines.append("markClass \\%s <anchor %d %d> @M_%04X;" % (gn, ax, ay, p["cp"]))
+            lines.append("markClass %s <anchor %d %d> @M_%04X;" % (fea_name(gn), ax, ay, p["cp"]))
     # GSUB: dotless i/j, context variants
     gsub = []
     top_marks = [g for p in plan if p["zone"] == "top" for g, _ in p["glyphs"].values()]
@@ -64,7 +74,7 @@ def build_fea(an, plan, anchors, mkmk, lss):
                 if tml:
                     # i and the forms GSUB swaps it for before ccmp runs (i.ss02 by calt)
                     src = [an.cmap[cp]] + [g for g in an.alternates().get(an.cmap[cp], ()) if g != dl]
-                    gsub.append("    sub %s' %s by \\%s;" % (fea_glyphs(src), fea_glyphs(tml), dl))
+                    gsub.append("    sub %s' %s by %s;" % (fea_glyphs(src), fea_glyphs(tml), fea_name(dl)))
     variant_lookups = []
     all_marks = [g for p in plan for g, _ in p["glyphs"].values()]
     # specific contexts first: comma group, then other scripts, then the generic Latin ones, which
@@ -110,13 +120,13 @@ def build_fea(an, plan, anchors, mkmk, lss):
     mk = []
     for base in sorted(by_base):
         parts = " ".join("<anchor %d %d> mark @M_%04X" % (x, y, mcp) for mcp, x, y in by_base[base])
-        mk.append("    pos base \\%s %s;" % (base, parts))
+        mk.append("    pos base %s %s;" % (fea_name(base), parts))
     lines.append("feature mark {\n    lookup combs_mark {\n" + "\n".join(mk) + "\n    } combs_mark;\n} mark;")
     if mkmk:
         mm = []
         for g in sorted(mkmk):
             parts = " ".join("<anchor %d %d> mark @M_%04X" % (x, y, mcp) for mcp, x, y in mkmk[g])
-            mm.append("    pos mark \\%s %s;" % (g, parts))
+            mm.append("    pos mark %s %s;" % (fea_name(g), parts))
         lines.append("feature mkmk {\n    lookup combs_mkmk {\n" + "\n".join(mm) + "\n    } combs_mkmk;\n} mkmk;")
     return "\n".join(lines) + "\n"
 
@@ -189,6 +199,32 @@ def merge_layout(font, tmp, tag, log):
                 if ls is not None:
                     ls.FeatureIndex = [i + base for i in ls.FeatureIndex]
                     added_to.append(sr.ScriptTag)
+    # A font whose tables name only other scripts (Arial Unicode: arab, deva, hani…, no DFLT, no latn)
+    # gets our features nowhere a Latin, Cyrillic or Greek letter is set: engines look for the text's
+    # script, then DFLT, then latn, and find none. Such scripts are added, holding only our features.
+    # Not when the font has DFLT or latn: punctuation and other common characters are set with latn
+    # when there is no DFLT, and a DFLT of ours would take their kerning away (PT Sans: soft hyphen).
+    have = {sr.ScriptTag for sr in dst.ScriptList.ScriptRecord} if dst.ScriptList is not None else set()
+    if have and not have & {"DFLT", "latn"}:
+        cmap = font.getBestCmap() or {}
+        letters = {script_of(cp) for cp in cmap if unicodedata.category(chr(cp)).startswith("L")}
+        want = ([] if "DFLT" in have else ["DFLT"]) + [t for t in ("latn", "cyrl", "grek") if t in letters and t not in have]
+        if "DFLT" in want:
+            for t in want:
+                sr = ot.ScriptRecord()
+                sr.ScriptTag = t
+                sr.Script = ot.Script()
+                sr.Script.DefaultLangSys = ot.LangSys()
+                sr.Script.DefaultLangSys.LookupOrder = None
+                sr.Script.DefaultLangSys.ReqFeatureIndex = 0xFFFF
+                sr.Script.DefaultLangSys.FeatureIndex = []
+                sr.Script.DefaultLangSys.FeatureCount = 0
+                sr.Script.LangSysRecord = []
+                sr.Script.LangSysCount = 0
+                dst.ScriptList.ScriptRecord.append(sr)
+            dst.ScriptList.ScriptRecord.sort(key=lambda r: r.ScriptTag)
+            dst.ScriptList.ScriptCount = len(dst.ScriptList.ScriptRecord)
+            log.append(L("%s: в шрифте не было письменностей %s — добавлены, в них только новые фичи") % (tag, ", ".join(want)))
     for stag, ltag, ls in langsyses():
         if stag in added_to:
             continue

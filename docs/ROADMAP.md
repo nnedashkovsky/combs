@@ -22,14 +22,15 @@ What to improve next, in order. Each item says why and what “done” looks lik
 ## Later — formats and finer quality
 
 12. **Variable OTF (CFF2) and CID-keyed OTF.**
-13. **Variable TTF: marks of modified shape** (deltas from the source outlines) **and mkmk per master.**
-14. **CFF hints for new marks.**
-15. **Collisions by outline**, not by bounding box: “the mark touches the letter” only when outlines really intersect; a softer “check the gap” otherwise.
-16. **Special forms**: an ogonek merged into ą ę, a ring touching A in Å — offer a variant instead of only listing them.
-17. **Kerning with marks**: put new marks into the font's kerning logic (mark classes ignored per lookup) without changing existing pairs.
-18. **Real ufo2ft in the page**, if it can run in Pyodide without native dependencies; until then the page uses its compile model, which the tests check against ufo2ft.
-19. **DirectWrite.** Check the old `kern` → GPOS copy and mark positioning on Windows, which so far is a safeguard without direct confirmation.
-20. **A language report for stores.** Export “supported languages, before and after” from CLDR for product pages.
+13. **Faster variable fonts with many masters.** SF Pro (3 axes, 29 masters) builds in about 3 minutes: every master is analysed again (66 s) and gets its anchors (59 s). Share what does not change between masters (which letters, which samples, the plan) and measure only outlines per master. *Done:* SF Pro under a minute.
+14. **Variable TTF: marks of modified shape** (deltas from the source outlines) **and mkmk per master.**
+15. **CFF hints for new marks.**
+16. **Collisions by outline**, not by bounding box: “the mark touches the letter” only when outlines really intersect; a softer “check the gap” otherwise.
+17. **Special forms**: an ogonek merged into ą ę, a ring touching A in Å — offer a variant instead of only listing them.
+18. **Kerning with marks**: put new marks into the font's kerning logic (mark classes ignored per lookup) without changing existing pairs.
+19. **Real ufo2ft in the page**, if it can run in Pyodide without native dependencies; until then the page uses its compile model, which the tests check against ufo2ft.
+20. **DirectWrite.** Check the old `kern` → GPOS copy and mark positioning on Windows, which so far is a safeguard without direct confirmation.
+21. **A language report for stores.** Export “supported languages, before and after” from CLDR for product pages.
 
 ## Ideas — who the tool is for
 
@@ -47,7 +48,7 @@ Not scheduled yet. A constraint behind several of them: most commercial font lic
 - **A font check without a build.** The analysis already sees inconsistencies in the font's own letters (Spile Soft: ĭ is 170 wide while the other i-letters are narrower). Turn it into a report: i-family widths that differ, an accent placed differently over one letter than over its neighbours, `.case` on some capitals and not others. Useful before every release, even when combining marks are not needed.
 - **Results back into the source.** Anchors and marks written back into UFO, or into Glyphs by script (item 7), so the tool is a step of the design work, not a patch on a finished file.
 - **A check for build pipelines.** `combs check` for GitHub Actions or as a fontbakery check: the build fails if decomposed text sets differently from the ready-made letters.
-- **The language report for stores** (item 20) — move it up: it helps sales directly.
+- **The language report for stores** (item 21) — move it up: it helps sales directly.
 
 **For everyone**
 
@@ -57,7 +58,7 @@ Not scheduled yet. A constraint behind several of them: most commercial font lic
 Suggested order: check my text → the font check for designers → the catalogue of open fonts.
 
 ## Ideas — anchor axis
-- **An axis per letter, moved by hand.** Estimated anchors already hang from one x per letter (middle of the advance, of the ink box or of the top band, chosen per font, slanted in italics). Show it on the sheet as a line through the letter; dragging it moves every estimated mark on that letter at once, instead of shifting each pair. Two axes per letter: top and bottom (g y Q differ below), the bottom one follows the top by default. Stored with the manual shifts in the adjust JSON; the terminal takes the same file. Done when moving the axis of o moves ó ò ô õ ö together, and measured marks stay put.
+- ~~**An axis per letter, moved by hand.**~~ *Done in 0.8.2:* the sheet draws the axis, it is dragged or moved with the arrows, top and bottom apart, stored in the shifts JSON (`tests/test_axis.py`). Left: the axis in the Anchors view and in the font check; an axis for a whole group (all round letters) by one drag.
 
 ## Ideas — tests
 
@@ -69,12 +70,12 @@ Not scheduled yet. The core is checked well (verification against the source, OT
 4. **Language promises.** When the tool says a language sets after the build, set all its CLDR exemplar letters decomposed and check each one, not only single letter + mark pairs.
 5. **Variable fonts between masters.** At 5–10 random axis locations, decomposed text matches the ready-made letters and widths stay the same (so far done only for the dotless i on Spile Soft).
 6. **Pixel comparison.** Rasterise decomposed and ready-made letters with FreeType and compare images: shaped positions do not prove that composites with offsets, flipped contours or hinting at small sizes look the same.
-7. **A corpus run.** E.g. 300 random Google Fonts weekly: no crash, and either verification passes or a clear refusal. This is how fonts like Spile Soft are found before users find them.
+7. **A corpus run.** *Started in 0.8.2:* `scripts/corpus.py` over the 887 fonts of a Mac found 8 bugs (`tests/test_odd.py`). Left: run it on Google Fonts and on a schedule. E.g. 300 random Google Fonts weekly: no crash, and either verification passes or a clear refusal. This is how fonts like Spile Soft are found before users find them.
 8. **Idempotence.** The built font run through the tool again: nothing added, nothing broken.
 9. **Odd inputs.** Nearly 65 535 glyphs (no room for new ones), no glyph names (post format 3), TTC collections, a broken file, an empty GPOS: a clear message, never a crash.
 10. **fontbakery / fontspector diff.** Run on the source and on the result: the result has no new failures.
 
 ## Documentation
 
-21. **`docs/REFERENCES.md` in English** (the README already is), with the Russian version kept next to it.
-22. **A short “how it works” page** with the images from the post series: decomposed text, ParaType's acute, ё, dotless i, masters, kerning, Safari, the vertical caron, Yoruba.
+22. **`docs/REFERENCES.md` in English** (the README already is), with the Russian version kept next to it.
+23. **A short “how it works” page** with the images from the post series: decomposed text, ParaType's acute, ё, dotless i, masters, kerning, Safari, the vertical caron, Yoruba.

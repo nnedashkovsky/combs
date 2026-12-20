@@ -22,6 +22,17 @@ from .geometry import *  # noqa: F401,F403
 # --------------------------------------------------------------------------------------------
 
 
+class LazyAlternates:
+    """glyph -> its GSUB alternates, worked out on the first .get() of that glyph."""
+    def __init__(self, follow):
+        self.follow, self.memo = follow, {}
+
+    def get(self, g, default=()):
+        if g not in self.memo:
+            self.memo[g] = self.follow(g)
+        return self.memo[g] or default
+
+
 class Analysis:
     def __init__(self, font, location=None):
         self.font = font
@@ -31,8 +42,10 @@ class Analysis:
         self.gs = font.getGlyphSet(location=location, normalized=True) if location else None
         self.cmap = font.getBestCmap() or {}
         self.rev = {}
+        self.rev_all = defaultdict(list)  # glyph -> every code point mapped to it
         for cp, n in sorted(self.cmap.items()):
             self.rev.setdefault(n, cp)
+            self.rev_all[n].append(cp)
         self.order = font.getGlyphOrder()
         self.upm = font["head"].unitsPerEm
         self.cache = {}
@@ -315,7 +328,17 @@ class Analysis:
                 if sh:  # its shape can still feed the marks made from it (dot below from dot above)
                     r = ref_point(sh, zone)
                     it["shape"] = shift(sh, -r[0], -r[1])
-                    if gname not in self.attached and zone != "horn":
+                    letter_too = any(self.cmap.get(c) == gname for c in self.rev_all.get(gname, ())
+                                     if unicodedata.category(chr(c)).startswith("L"))
+                    shared = next((c for c, x in items.items() if c != mcp and x.get("existing") == gname), None)
+                    if letter_too:
+                        # one glyph for letters and marks alike (LastResort draws every character with one
+                        # template): it cannot be a base and a mark at once
+                        it["note"] = L("тот же глиф %s у букв — метке из него якоря не даются") % gname
+                    elif shared:
+                        # two code points, one mark glyph (U+0300 and U+0340): one mark class serves both
+                        it["source"] = L("уже есть (%s, тот же глиф, что у U+%04X) — крепится вместе с ней") % (gname, shared)
+                    elif gname not in self.attached and zone != "horn":
                         # drawn but positioned by nothing: give it anchors, leave the drawing alone
                         it["status"] = "attach"
                         it["existing"] = gname
@@ -404,6 +427,8 @@ class Analysis:
                     continue
                 sh = self.contours(n)
                 b = bbox(sh)
+                if not b:
+                    continue  # an empty comma (MGSTRLNW 0224 VF): nothing to make the mark from
                 ced = items[0x0327].get("shape")
                 target_h = (bbox(ced)[3] - bbox(ced)[1]) if ced else (b[3] - b[1]) * 0.7
                 s = max(0.4, min(1.0, target_h / max(1, b[3] - b[1])))
@@ -534,11 +559,11 @@ class Analysis:
             if "GDEF" in self.font and self.font["GDEF"].table.GlyphClassDef:
                 cls = self.font["GDEF"].table.GlyphClassDef.classDefs
             ok = lambda g: g not in self.rev and cls.get(g) != 3 and bool(self.contours(g))
-            alts = {}
-            for g in step:
+
+            def follow(g):
                 # every glyph visited is remembered, not only the ones kept: calt chains in
                 # handwriting fonts loop through encoded letters (a → a.alt → a), kudry once hung here
-                out, todo, seen = [], list(step[g]), {g}
+                out, todo, seen = [], list(step.get(g, ())), {g}
                 while todo:
                     a = todo.pop()
                     if a in seen:
@@ -547,9 +572,10 @@ class Analysis:
                     if ok(a):
                         out.append(a)
                     todo.extend(step.get(a, ()))
-                if out:
-                    alts[g] = out
-            self._alts = alts
+                return out
+            # followed only for the glyphs asked about (letters): SF Pro substitutes 30 000 glyphs, and
+            # reading the outlines of all of them took most of the build
+            self._alts = LazyAlternates(follow)
         return self._alts
 
     def zone_center(self, name, zone, cp):
@@ -580,6 +606,35 @@ class Analysis:
             return (b[0] + b[2]) / 2 + slope * (y - (b[1] + b[3]) / 2), b
         h = self.ch if case_of(cp) == "upper" or (zone == "top" and self.tall_lower(name, cp)) else self.xh
         return self.advance(name) / 2 + slope * (y - h / 2), b
+
+    def axis_x(self, name, zone, cp):
+        """The letter's axis: the x its estimated marks of the zone hang from (each with its own shift),
+        at the letter's top (top zone) or bottom, and the letter's bbox. b d h k l: the middle of the
+        advance (self.tall == "center")."""
+        c, b = self.center_x(name, zone, cp, self.center.get(zone, "advance"))
+        if zone == "top" and self.tall == "center" and self.tall_lower(name, cp):
+            c = self.advance_center(name, b[3])
+        return c, b
+
+    def axis_line(self, name, zone, cp):
+        """The axis as drawn on the sheet: (x at the baseline, slope dx/dy), before manual moves."""
+        c, b = self.axis_x(name, zone, cp)
+        slope = math.tan(math.radians(-self.italic)) if self.italic else 0.0
+        y = b[3] if zone == "top" else b[1]
+        return c - slope * y, slope
+
+    def axis_shift(self, name, zone, cps):
+        """How far the axis of the letter is moved by hand in the zone: rules {"mark": "*", "zone": …}.
+        The bottom axis follows the top one until it has a move of its own."""
+        def total(z):
+            return sum(r["dx"] for r in self.adjust if r["mark"] == "*" and r.get("zone") == z
+                       and any(group_has(self, r["group"], cp, name) for cp in cps)), \
+                any(r["mark"] == "*" and r.get("zone") == z and any(group_has(self, r["group"], cp, name) for cp in cps)
+                    for r in self.adjust)
+        dx, own = total(zone)
+        if zone == "bottom" and not own:
+            dx, _ = total("top")
+        return dx
 
     def choose_center(self, zone):
         """The way of finding the centre that best predicts the font's own accented letters: every
@@ -870,6 +925,8 @@ class Analysis:
             for cp, n in letters:
                 if (mcp, n) in res:
                     continue
+                if not bbox(self.contours(n)):
+                    continue  # a letter with no outline (Corpus: empty glyphs in the cmap): nothing to hang from
                 dk = DOTTED.get(cp)
                 if zone == "top" and dk and self.dotless.get(dk) and n != self.dotless[dk]:
                     continue  # ccmp swaps i (and its alternates) for dotless i before a top mark
@@ -894,10 +951,8 @@ class Analysis:
                     g = (allgap.get((zone, case)) or allgap.get((zone, "lower")) or allgap.get(("top", case))
                          or allgap.get(("top", "lower")) or [round(self.xh * 0.12)])
                     gap = statistics.median(g)
-                c, b = self.center_x(n, zone, cp, self.center[zone])
+                c, b = self.axis_x(n, zone, cp)
                 y = b[3] + gap if zone == "top" else b[1] - gap
-                if tall and self.tall == "center":
-                    c = self.advance_center(n, b[3])
                 res[(mcp, n)] = ((int(round(c + dxo)), int(round(y))), False)
                 self.estimated[mcp] += 1
         for mcp in selected:
@@ -923,11 +978,15 @@ class Analysis:
             if exact:
                 continue
             mcp, n = key
-            dx = dy = 0
+            zone = MARKS[mcp][1]
+            cps = cps_of.get(n, [])
+            # the axis: every estimated mark of the zone on this letter moves with it
+            dx = self.axis_shift(n, zone, cps) if zone in ("top", "bottom") else 0
+            dy = 0
             for r in self.adjust:
-                if r["mark"] not in ("*", mcp):
+                if r.get("zone") or r["mark"] not in ("*", mcp):
                     continue
-                if any(group_has(self, r["group"], cp, n) for cp in cps_of.get(n, [])):
+                if any(group_has(self, r["group"], cp, n) for cp in cps):
                     dx += r["dx"]
                     dy += r["dy"]
             if dx or dy:
@@ -981,7 +1040,9 @@ def group_has(an, group, cp, n):
 
 
 def norm_adjust(adjust):
-    """[{"mark": "0301" | "*", "group": "tall" | "cp:0062" | …, "dx": 10, "dy": 0}, …] → checked list."""
+    """[{"mark": "0301" | "*", "group": "tall" | "cp:0062" | …, "dx": 10, "dy": 0}, …] → checked list.
+    {"mark": "*", "zone": "top" | "bottom", "group": …, "dx": 10}: the letter's axis moved by hand,
+    horizontally only; every estimated mark of the zone follows it, the bottom axis follows the top."""
     if not adjust:
         return []
     if isinstance(adjust, (str, bytes)):
@@ -996,14 +1057,22 @@ def norm_adjust(adjust):
         if g not in GROUPS and not (isinstance(g, str) and g.startswith("cp:")):
             raise ValueError(L("Сдвиг: нет группы %r") % g)
         dx, dy = int(r.get("dx", 0)), int(r.get("dy", 0))
+        zone = r.get("zone") or None
+        if zone:
+            if zone not in ("top", "bottom"):
+                raise ValueError(L("Сдвиг: зона оси — top или bottom, а не %r") % zone)
+            mark, dy = "*", 0
         if dx or dy:
-            out.append({"mark": mark, "group": g, "dx": dx, "dy": dy})
+            out.append(dict({"mark": mark, "group": g, "dx": dx, "dy": dy}, **({"zone": zone} if zone else {})))
     return out
 
 
 def unwrap(data):
     """WOFF / WOFF2 -> plain sfnt bytes and the flavor to pack the result back into (None for TTF/OTF).
     Everything in between works on the plain font, and the comparison with the source too."""
+    if data[:4] == b"ttcf":
+        raise Unsupported(L("Это коллекция шрифтов (.ttc / .otc): в одном файле несколько начертаний. "
+                            "Пока берутся только отдельные файлы — вынь нужное начертание в .ttf или .otf."))
     if data[:4] not in (b"wOFF", b"wOF2"):
         return data, None
     t = TTFont(io.BytesIO(data))

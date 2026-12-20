@@ -284,7 +284,7 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
     # `kern` feature. The old table stays for programs that read only it (Word on older systems).
     kern_pairs = legacy_kern_pairs(an.font)
     if kern_pairs:
-        rows = "\n".join("        pos \\%s \\%s %d;" % (l, r, v) for (l, r), v in sorted(kern_pairs.items()))
+        rows = "\n".join("        pos %s %s %d;" % (fea_name(l), fea_name(r), v) for (l, r), v in sorted(kern_pairs.items()))
         fea += "feature kern {\n    lookup combs_kern {\n%s\n    } combs_kern;\n} kern;\n" % rows
         log.append(L("kern: в шрифте кернинг только в старой таблице kern — %d пар скопированы в GPOS (фича kern), "
                    "чтобы Windows не потерял кернинг; таблица kern оставлена как была") % len(kern_pairs))
@@ -296,8 +296,8 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
     alias = {}
     for i, n in enumerate(order):
         alias[n] = n if ok_name.match(n) else "cmbs_g%05d" % i
-    fea_names = fea  # with the real glyph names: what a UFO source gets
-    fea = re.sub(r"\\([^\s\[\];'<>]+)", lambda m: "\\" + alias.get(m.group(1), m.group(1)), fea)
+    fea_names = fea.replace(NAME_END, "")  # with the real glyph names: what a UFO source gets
+    fea = re.sub(r"\\([^\x01]*)\x01", lambda m: "\\" + alias.get(m.group(1), m.group(1)), fea)
     tmp = TTFont()
     tmp.setGlyphOrder([alias[n] for n in order])
     try:
@@ -368,8 +368,13 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
         out = buf.getvalue()
     verify = verify_output(data, out, plan, ["name"] if bump_version else [])
     if hint_from:
-        gg = TTFont(io.BytesIO(out))["glyf"]
-        okh = all(gg[n].program.getBytecode() == gg[src].program.getBytecode() for n, src in hint_from.items())
+        # by glyph index: a font with post format 3 keeps no glyph names, and read back the new glyphs
+        # are named differently (Arial Unicode: uni0300.grek comes back as glyph50380)
+        back = TTFont(io.BytesIO(out))
+        gg, bo = back["glyf"], back.getGlyphOrder()
+        gid = {g: i for i, g in enumerate(font.getGlyphOrder())}
+        okh = all(gg[bo[gid[n]]].program.getBytecode() == gg[bo[gid[src]]].program.getBytecode()
+                  for n, src in hint_from.items())
         verify["checks"].append({"ok": okh, "text": L("хинты новых меток совпадают с хинтами исходных знаков (%d)") % len(hint_from)})
         verify["ok"] = verify["ok"] and okh
     if flavor:

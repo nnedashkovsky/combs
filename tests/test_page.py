@@ -1,5 +1,6 @@
 """The page itself, in a headless browser: Python starts, a font opens, "Fix automatically" builds it
-and both checks pass, nothing goes to the console as an error.
+and both checks pass, the axis of o on the sheet can be dragged, nothing goes to the console as an
+error.
 
 The terminal tests check the core; this one checks the layer around it that only the browser runs
 (Pyodide, HarfBuzz in JavaScript, the page's own code). It once mattered: GitHub Pages served the page
@@ -86,6 +87,22 @@ def main():
         m = re.search(r"Comb marks that work\s+(\d+)\s+→\s+(\d+)", text)
         check(bool(m) and int(m.group(2)) > int(m.group(1)), "marks that work: %s" % (
             "%s → %s" % m.groups() if m else "line not found"))
+        # the sheet: drag the axis of o, every estimated mark above it follows (a rule appears)
+        page.click('nav button[data-view="proof"]')
+        cell = page.locator('#proofGrid .pcell[data-cp="111"]')
+        cell.wait_for(timeout=60_000)
+        cell.scroll_into_view_if_needed()
+        line = cell.locator(".axis").bounding_box()
+        check(line is not None, "sheet: the axis of o is drawn")
+        if line:
+            x, y = line["x"] + line["width"] / 2, line["y"] + line["height"] / 2
+            page.mouse.move(x, y)
+            page.mouse.down()
+            page.mouse.move(x + 3, y, steps=3)
+            page.mouse.up()
+            page.wait_for_function("document.querySelector('#rules').innerText.includes('axis above')", timeout=30_000)
+            rules = page.inner_text("#rules")
+            check(re.search(r"axis above · o · →\d+", rules) is not None, "sheet: dragging the axis of o adds a rule (%s)" % rules.splitlines()[0])
         browser.close()
     check(not errors, "no errors in the console" + ("" if not errors else ": " + "; ".join(errors[:5])))
     if srv:
