@@ -32,6 +32,37 @@ What to improve next, in order. Each item says why and what “done” looks lik
 20. **DirectWrite.** Check the old `kern` → GPOS copy and mark positioning on Windows, which so far is a safeguard without direct confirmation.
 21. **A language report for stores.** Export “supported languages, before and after” from CLDR for product pages.
 
+## To sell it to studios
+
+A review of 2026-12-20: what a studio would need before paying for the tool as a service. It is an assessment, not market research: no studio was asked and no prices of similar tools were checked.
+
+**1. What a studio tries first, and trips over**
+- **`.glyphs` sources** (item 7). Most studios work in Glyphs; exporting a UFO or a binary first is a barrier at the first step. Read `.glyphs`, give the result back as a Glyphs script.
+- **A whole family** (items 10, 11): a “letter × style” view and “build all” with one report, for sources too. Studios process 10–40 styles, not one.
+- **Results back into the source**: done for UFO, missing for Glyphs. Otherwise the tool is a patch on a finished file, redone at every build.
+- **A project file**: shifts, axes and shapes are in the JSON, but the chosen marks and sources are lost on reload. One file a studio keeps in the font's repository.
+
+**2. Completeness for the languages that pay**
+- **Vietnamese in full**: the hook is drawn in the editor, but the horn (ơ ư) has no estimated anchors, and the stacks (ấ ầ ẩ ẫ) were not checked on Vietnamese as a whole. Done when the tool can say “Vietnamese works” after setting all 134 letters decomposed.
+- **Editing points** in the shape editor (the hook from “?” comes out thin).
+- **Variable fonts**: no drawn marks, no CFF2, slow with many masters (item 13).
+- **Windows** (item 20): the old `kern` copy and mark positions are not confirmed in DirectWrite — “will it break in the client's Word?”.
+
+**3. Trust — a studio will not hand over its font without it**
+- **Privacy said precisely** (item 6): the page loads Python and HarfBuzz from a CDN; an offline build and a note on what is fetched from where.
+- **Tests on open fonts**: a public corpus run over 300–500 Google Fonts with its result, synthetic fixtures instead of macOS fonts (tests, items 1 and 7).
+- **Licences** (item 1): a licence for the code; a warning about the font's licence (OFL with Reserved Font Names, a commercial EULA).
+- **Documentation in English** (item 22): REFERENCES and CHANGELOG are Russian only.
+
+**4. The product: what makes people pay**
+- **A model.** A licence for the offline build and the command line (per seat or per year; fonts never leave the studio) seems stronger than a hosted service with accounts (easier billing, but studios dislike uploading sources). Possibly free for OFL fonts and one style; paid: families, sources, `.glyphs`, the CI check.
+- **`combs check` for a studio's CI** or as a fontbakery check: the build fails if decomposed text sets differently from the ready-made letters.
+- **The language report for stores** (item 21): “57 languages → 61” goes straight onto a product page.
+- **A showcase**: a landing page with before and after (Russian stress, Vietnamese, Mac file names), a sample font to try without one's own, a short video, a case study on the studio's own fonts.
+- **Support**: where to write, versioned releases (item 4), a promise that the project format stays readable.
+
+**Order:** `.glyphs` and the project file → Vietnamese in full (horn, point editing, check of every letter) → offline build, code licence, font licence warning → whole family and `combs check` → Windows and the Google Fonts run → language report, landing page, pricing. The first three are what a studio needs before it gets to paying; the rest turns a trial into a subscription.
+
 ## Ideas — who the tool is for
 
 Not scheduled yet. A constraint behind several of them: most commercial font licences forbid modifying the font (general knowledge, not checked licence by licence — medium confidence), so people who set text in bought fonts often cannot use “fix the font” at all and need a way that leaves the font alone.

@@ -1,6 +1,6 @@
 """The page itself, in a headless browser: Python starts, a font opens, "Fix automatically" builds it
 and both checks pass, the axis of o on the sheet can be dragged, a hook above is made in the shape
-editor from "?", nothing goes to the console as an error.
+editor from "?", the how-to-use cards open and lead to their step, nothing goes to the console as an error.
 
 The terminal tests check the core; this one checks the layer around it that only the browser runs
 (Pyodide, HarfBuzz in JavaScript, the page's own code). It once mattered: GitHub Pages served the page
@@ -126,6 +126,16 @@ def main():
         insp = page.inner_text("#inspector")
         m = re.search(r"(\d+) estimated", insp)
         check(bool(m) and int(m.group(1)) > 100, "editor: the hook is drawn by hand, %s letters get it" % (m.group(1) if m else "no"))
+        # how to use: cards open with a click, "Go there" leads to the step
+        page.click("#guideOpen")
+        page.locator("#guide").wait_for(state="visible", timeout=10_000)
+        cards = page.locator("#guideCards .guide-card")
+        check(cards.count() == 8, "guide: %d cards" % cards.count())
+        cards.nth(4).click()
+        check("open" in (cards.nth(4).get_attribute("class") or ""), "guide: the Sheet card opens with a click")
+        page.locator("#guideCards .guide-card.open .g-go").click()
+        page.wait_for_function("!document.querySelector('#view-proof').classList.contains('hidden')", timeout=30_000)
+        check(not page.locator("#guide").is_visible(), "guide: “Go there” opens the sheet")
         browser.close()
     check(not errors, "no errors in the console" + ("" if not errors else ": " + "; ".join(errors[:5])))
     if srv:
