@@ -60,6 +60,9 @@ Suggested order: check my text → the font check for designers → the catalogu
 ## Ideas — anchor axis
 - ~~**An axis per letter, moved by hand.**~~ *Done in 0.8.2:* the sheet draws the axis, it is dragged or moved with the arrows, top and bottom apart, stored in the shifts JSON (`tests/test_axis.py`). Left: the axis in the Anchors view and in the font check; an axis for a whole group (all round letters) by one drag.
 
+## Ideas — the shape editor
+- *Started in 0.8.2:* a mark from any glyph of the font (contours dropped, scaled, mirrored, flipped), drafts of the hook above, the shape kept in the shifts JSON (`tests/test_shapes.py`). Next: **editing points** — drag points and handles, add and delete points, move a contour, nudge with the arrows; the letter with the mark as a background; checks of the drawing (closed contours, direction, extremes, R-020). Then: weight compensation when a glyph is scaled down (the “?” at a third of its size gets thin strokes), drafts of the horn U+031B from the comma (needs estimated horn anchors first), `.case` forms of a drawn mark, and per-master shapes for a designspace.
+
 ## Ideas — tests
 
 Not scheduled yet. The core is checked well (verification against the source, OTS, kerning, HarfBuzz and CoreText against ready-made letters, no added width, the separate stress, dotless, alternates and UFO tests). The gaps are what runs only on the author's Mac, the page itself, and fonts the suite has never seen. Suggested first: 1–3 together with CI (items 2–3 above).

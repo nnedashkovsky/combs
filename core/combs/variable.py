@@ -195,6 +195,7 @@ def analyze_bytes(data, tall="center", adjust=None, location=None):
         raise ValueError("tall: %s" % " / ".join(TALL_MODES))
     an.tall = tall
     an.adjust = norm_adjust(adjust)
+    an.custom = custom_shapes(adjust)
     an.plan()
     if "fvar" in font:
         var_filter(an)

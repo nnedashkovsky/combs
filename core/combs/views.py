@@ -48,13 +48,20 @@ def report(an):
             e["preview"] = preview(an, it, anchors, samples_lc + samples_uc + samples_cy, asc, desc)
             sh = it["shape"]
             e["glyph"] = {"d": svg_d(sh), "bbox": bbox(sh)}
+            e["contours"] = shape_json(sh)  # for the shape editor
             e["sources"] = []
             for src in it.get("sources", []):
                 tmp = dict(it, shape=src["shape"], variants=src["variants"])
                 e["sources"].append({"id": src["id"], "label": src["label"], "status": src["status"],
+                                     "contours": shape_json(src["shape"]),
                                      "preview": preview(an, tmp, anchors, samples_lc + samples_uc + samples_cy, asc, desc)})
         elif it.get("shape"):
             e["glyph"] = {"d": svg_d(it["shape"]), "bbox": bbox(it["shape"])}
+        if it["status"] not in SELECTABLE and it.get("sources"):
+            # drafts of a mark the font has nothing for: offered, not chosen
+            e["sources"] = [{"id": src["id"], "label": src["label"], "status": src["status"], "preview": None,
+                             "contours": shape_json(src["shape"]),
+                             "glyph": {"d": svg_d(src["shape"]), "bbox": bbox(src["shape"])}} for src in it["sources"]]
         items.append(e)
     return {"version": VERSION, "font": font_facts(an), "items": items, "presets": [dict(p, title=L(p["title"]), about=L(p["about"])) for p in PRESETS],
             "warnings": an.warnings, "tall": an.tall, "center": an.center, "tall_letters": tall_letters(an), "ru_stress": ru_stress(an), "languages": languages(an)}
@@ -99,9 +106,62 @@ def font_facts(an):
 # Entry points for the page and the terminal
 # --------------------------------------------------------------------------------------------
 
-def analyze_json(data, tall="center", adjust=None):
+def analyze_json(data, tall="center", adjust=None, choices=None):
+    """choices: {mark: source id} picked on the page (a draft, a glyph of the font): the report shows
+    the mark as it will be built."""
     _, an = analyze_bytes(data, tall, adjust)
+    apply_choices(an, choices)
     return json.dumps(report(an), ensure_ascii=False)
+
+
+def apply_choices(an, choices):
+    if isinstance(choices, (str, bytes)):
+        choices = json.loads(choices)
+    for cp, sid in (choices or {}).items():
+        if int(cp) in an.items and sid != "auto":
+            an.choose(int(cp), sid)
+
+
+# ---- the shape editor of the page ----
+
+def glyph_shape_json(data, key):
+    """Outlines of any glyph of the font, by character or glyph name, to start a mark from: the "?"
+    for a hook, the comma for a horn. {"name", "contours", "bbox"} or {"error"}."""
+    data, _ = unwrap(data)
+    font = TTFont(io.BytesIO(data))
+    cm = font.getBestCmap() or {}
+    name = cm.get(ord(key)) if len(key) == 1 else (key if key in set(font.getGlyphOrder()) else None)
+    if not name:
+        return json.dumps({"error": L("В шрифте нет знака %s") % key}, ensure_ascii=False)
+    sh = glyph_contours(font, name)
+    if not sh:
+        return json.dumps({"error": L("У знака %s нет контуров") % name}, ensure_ascii=False)
+    return json.dumps({"name": name, "contours": shape_json(sh), "bbox": bbox(sh)}, ensure_ascii=False)
+
+
+def shape_svg(contours):
+    """Contours of the editor (JSON) → an SVG path, y up."""
+    if isinstance(contours, (str, bytes)):
+        contours = json.loads(contours)
+    sh = [(tuple((int(round(p[0])), int(round(p[1]))) for p in c), tuple(int(p[2]) for p in c)) for c in contours if c]
+    return svg_d(sh)
+
+
+def shape_preview_json(data, mcp, contours, tall="center", adjust=None, choices=None):
+    """The mark with a shape from the editor over a few letters, placed as the build would place it."""
+    adj = json.loads(adjust) if isinstance(adjust, (str, bytes)) else (adjust or {})
+    if isinstance(adj, list):
+        adj = {"rules": adj}
+    adj = dict(adj, shapes=dict(adj.get("shapes") or {}, **{"%04X" % int(mcp): json.loads(contours) if isinstance(contours, str) else contours}))
+    _, an = analyze_bytes(data, tall, adj)
+    apply_choices(an, {k: v for k, v in (json.loads(choices) if isinstance(choices, str) else (choices or {})).items() if int(k) != int(mcp)})
+    it = an.items[int(mcp)]
+    if it["status"] not in SELECTABLE:
+        return json.dumps({"error": L("Эту метку из такой формы сделать нельзя")}, ensure_ascii=False)
+    anchors = an.anchors([int(mcp)])
+    chars = ([c for c in "oaeH" if ord(c) in an.cmap][:3] + [c for c in "Aо" if ord(c) in an.cmap][:2])
+    return json.dumps({"preview": preview(an, it, anchors, chars, an.font["hhea"].ascent, an.font["hhea"].descent),
+                       "estimated": sum(1 for (m, _), (_, ex) in anchors.items() if m == int(mcp))}, ensure_ascii=False)
 
 
 def proof_json(data, selected, tall="center", adjust=None, choices=None, with_glyphs=True):

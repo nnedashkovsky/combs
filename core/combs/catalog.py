@@ -93,6 +93,13 @@ DERIVED = [
 ]
 
 
+# starting shapes for marks the font has nothing for (Analysis.add_drafts): (source, how, label)
+DRAFTS = {
+    0x0309: [(0x003F, "question", "черновик: верх «?» без точки, по высоте акута"),
+             ("ogonek", "ogonek", "черновик: огонэк, повёрнутый на 180°, по высоте акута")],
+}
+
+
 LATIN = [(0x0041, 0x024F), (0x0250, 0x02AF), (0x1D00, 0x1DBF), (0x1E00, 0x1EFF), (0x2C60, 0x2C7F),
          (0xA720, 0xA7FF), (0xAB30, 0xAB6F), (0xFB00, 0xFB06)]
 

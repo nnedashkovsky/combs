@@ -1,6 +1,6 @@
 """The page itself, in a headless browser: Python starts, a font opens, "Fix automatically" builds it
-and both checks pass, the axis of o on the sheet can be dragged, nothing goes to the console as an
-error.
+and both checks pass, the axis of o on the sheet can be dragged, a hook above is made in the shape
+editor from "?", nothing goes to the console as an error.
 
 The terminal tests check the core; this one checks the layer around it that only the browser runs
 (Pyodide, HarfBuzz in JavaScript, the page's own code). It once mattered: GitHub Pages served the page
@@ -91,11 +91,15 @@ def main():
         page.click('nav button[data-view="proof"]')
         cell = page.locator('#proofGrid .pcell[data-cp="111"]')
         cell.wait_for(timeout=60_000)
-        cell.scroll_into_view_if_needed()
+        # in the middle of the sheet's own scroll area, clear of the pinned header
+        cell.evaluate("c => c.scrollIntoView({block: 'center'})")
+        page.wait_for_timeout(300)
         line = cell.locator(".axis").bounding_box()
         check(line is not None, "sheet: the axis of o is drawn")
         if line:
             x, y = line["x"] + line["width"] / 2, line["y"] + line["height"] / 2
+            hit = page.evaluate("([x, y]) => { const e = document.elementFromPoint(x, y); return e && e.getAttribute('class'); }", [x, y])
+            check(hit == "axis-hit", "sheet: the axis of o is under the pointer (%s)" % hit)
             page.mouse.move(x, y)
             page.mouse.down()
             page.mouse.move(x + 3, y, steps=3)
@@ -103,6 +107,25 @@ def main():
             page.wait_for_function("document.querySelector('#rules').innerText.includes('axis above')", timeout=30_000)
             rules = page.inner_text("#rules")
             check(re.search(r"axis above · o · →\d+", rules) is not None, "sheet: dragging the axis of o adds a rule (%s)" % rules.splitlines()[0])
+        # the shape editor: Golos has no hook above; take "?", drop its dot, use it
+        page.click('nav button[data-view="glyphs"]')
+        page.click('#tabs .tab[data-filter="all"]')
+        page.click('.glyph-cell[data-cp="777"]')
+        page.click("#editShape")
+        page.locator("#shapeEd").wait_for(state="visible", timeout=30_000)
+        page.locator("#edQuick button", has_text=re.compile(r"^\?$")).click()
+        page.wait_for_function("document.querySelectorAll('#edCanvas path').length === 2", timeout=30_000)
+        low = page.evaluate("""() => { const ps = [...document.querySelectorAll('#edCanvas path')];
+            return ps.indexOf(ps.reduce((a, p) => p.getBoundingClientRect().bottom > a.getBoundingClientRect().bottom ? p : a)); }""")
+        page.locator("#edCanvas path").nth(low).click()
+        page.wait_for_function("document.querySelectorAll('#edCanvas path.off').length === 1", timeout=30_000)
+        page.wait_for_function("document.querySelectorAll('#edPrev path').length > 2", timeout=60_000)
+        check(True, "editor: the dot of ? dropped, the hook shown on letters")
+        page.click("#edUse")
+        page.wait_for_function("document.querySelector('#inspector').innerText.includes('drawn by hand')", timeout=60_000)
+        insp = page.inner_text("#inspector")
+        m = re.search(r"(\d+) estimated", insp)
+        check(bool(m) and int(m.group(1)) > 100, "editor: the hook is drawn by hand, %s letters get it" % (m.group(1) if m else "no"))
         browser.close()
     check(not errors, "no errors in the console" + ("" if not errors else ": " + "; ".join(errors[:5])))
     if srv:

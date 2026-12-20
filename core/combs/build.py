@@ -28,7 +28,7 @@ def build(data, selected, kern_ignore_marks=False, an=None, choices=None, bump_v
     Analysis.center). Returns (bytes, log dict)."""
     data, flavor = unwrap(data)
     if an is None:
-        _, an = analyze_bytes(data, tall)  # analysis reads from its own copy
+        _, an = analyze_bytes(data, tall, adjust)  # analysis reads from its own copy; adjust may carry drawn shapes
     if tall not in TALL_MODES:
         raise ValueError("tall: %s" % " / ".join(TALL_MODES))
     an.tall = tall

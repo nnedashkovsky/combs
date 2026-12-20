@@ -316,6 +316,7 @@ class Analysis:
         self.collect()
         self.group_shapes()
         items = {}
+        self._plan_items = items
         # as is
         for mcp, (name, zone, _) in MARKS.items():
             it = {"cp": mcp, "name": name, "zone": zone, "status": "none", "source": "", "variants": {}}
@@ -456,6 +457,8 @@ class Analysis:
             r = ref_point(new, it["zone"])
             it.update(status="modified", source=L(why), shape=shift(new, -r[0], -r[1]), op=op, from_cp=src)
         self.collect_sources(items)
+        self.add_drafts(items)
+        self.add_custom(items)
         # notes about fused marks
         for mcp, letters in self.merged.items():
             it = items[mcp]
@@ -467,6 +470,70 @@ class Analysis:
                                  "«старая метка + новая» отдельно не настраиваются.") % ", ".join(present))
         self.items = items
         return items
+
+    # ---- 3a. drafts and shapes drawn by hand ----
+
+    def add_drafts(self, items):
+        """Starting shapes for a mark the font has nothing for, made of other glyphs of the font: the
+        hook above (Vietnamese ả) from the top of "?" or from the ogonek turned over. A draft is never
+        chosen by itself: it is offered as a source to pick and to edit by hand."""
+        for mcp, it in items.items():
+            if it["status"] != "none" or mcp not in DRAFTS:
+                continue
+            drafts = []
+            for src, how, label in DRAFTS[mcp]:
+                sh = self.draft_shape(src, how, it["zone"])
+                if sh and not any(same_shape(sh, d["shape"]) for d in drafts):
+                    drafts.append({"id": "draft:" + how, "label": L(label), "status": "modified", "shape": sh,
+                                   "variants": {}, "op": "draft", "from_cp": None})
+            if drafts:
+                it["sources"] = drafts
+                it["note"] = (it.get("note", "") + "; " + L("есть черновики формы — выбери один и поправь")).strip("; ")
+
+    def draft_shape(self, src, how, zone):
+        if src == "ogonek":
+            og = self.items_shape(0x0328) or (self.contours(self.cmap[0x02DB]) if 0x02DB in self.cmap else None)
+            sh = og
+        else:
+            n = self.cmap.get(src)
+            sh = self.contours(n) if n else None
+        if not sh:
+            return None
+        if how == "question":
+            # the dot is the lowest contour: what stays is the curl and its stem
+            if len(sh) < 2:
+                return None
+            boxes = [bbox([c]) for c in sh]
+            low = min(range(len(sh)), key=lambda i: boxes[i][3])
+            sh = [c for i, c in enumerate(sh) if i != low]
+        elif how == "ogonek":
+            x0, y0, x1, y1 = bbox(sh)
+            sh = flip_y(mirror_x(sh, x0 + x1), y0 + y1)  # turned over: the curl goes on top
+        x0, y0, x1, y1 = bbox(sh)
+        acute = self.items_shape(0x0301) or self.items_shape(0x0300)
+        target = (bbox(acute)[3] - bbox(acute)[1]) * 1.1 if acute else self.xh * 0.3
+        sh = scale(sh, target / max(1, y1 - y0), (x0 + x1) / 2, y0)
+        r = ref_point(sh, zone)
+        return shift(sh, -r[0], -r[1])
+
+    def items_shape(self, cp):
+        it = getattr(self, "_plan_items", {}).get(cp)
+        return it.get("shape") if it and it.get("shape") else None
+
+    def add_custom(self, items):
+        """Shapes drawn by hand on the page (or in the shifts JSON): {mark: contours}. The mark takes it
+        everywhere, with no .case or .cy forms; anchors, gaps and checks work as for any other shape."""
+        for mcp, sh in (getattr(self, "custom", None) or {}).items():
+            it = items.get(mcp)
+            if not it or it["zone"] not in ("top", "bottom") or not bbox(sh):
+                continue
+            r = ref_point(sh, it["zone"])
+            src = {"id": "custom", "label": L("нарисовано вручную"), "status": "modified",
+                   "shape": shift(sh, -r[0], -r[1]), "variants": {}, "op": "custom", "from_cp": None}
+            it["sources"] = [x for x in it.get("sources", []) if x["id"] != "custom"] + [src]
+            if it["status"] in ("none", "as_is", "modified"):
+                it.update(shape=src["shape"], variants={}, status="modified", op="custom", from_cp=None,
+                          source=src["label"], chosen="custom")
 
     # ---- 3b. alternatives the user can pick in the page ----
 
@@ -1006,6 +1073,12 @@ def var_filter(an):
     an.variable = True
     an.synthetic = {k: v for k, v in an.synthetic.items() if k in an.synth_comp}
     for cp, it in an.items.items():
+        # drafts and drawn shapes have no variations either: one outline, every master the same
+        if any(x["id"].startswith("draft:") or x["id"] == "custom" for x in it.get("sources", [])):
+            it["sources"] = [x for x in it["sources"] if not (x["id"].startswith("draft:") or x["id"] == "custom")]
+            if not it["sources"]:
+                it.pop("sources")
+                it["note"] = "; ".join(n for n in it.get("note", "").split("; ") if n != L("есть черновики формы — выбери один и поправь"))
         if it["status"] not in ("as_is", "modified"):
             continue
         src = an.find_source(it.get("shape"), cp) if it["status"] == "as_is" else None
@@ -1065,6 +1138,39 @@ def norm_adjust(adjust):
         if dx or dy:
             out.append(dict({"mark": mark, "group": g, "dx": dx, "dy": dy}, **({"zone": zone} if zone else {})))
     return out
+
+
+def custom_shapes(adjust):
+    """{"shapes": {"0309": [[[x, y, flag], …], …]}} of the shifts JSON → {mark cp: contours}. A flag is
+    1 for a point on the curve, 0 for a quadratic control point, 2 for a cubic one."""
+    if not adjust:
+        return {}
+    if isinstance(adjust, (str, bytes)):
+        adjust = json.loads(adjust)
+    if not isinstance(adjust, dict):
+        return {}
+    out = {}
+    for k, contours in (adjust.get("shapes") or {}).items():
+        cp = int(k, 16) if isinstance(k, str) else int(k)
+        if cp not in MARKS:
+            raise ValueError(L("Форма: U+%04X — не комбинируемая метка из каталога") % cp)
+        sh = []
+        for c in contours:
+            if len(c) < 3:
+                raise ValueError(L("Форма U+%04X: в контуре меньше трёх точек") % cp)
+            pts = tuple((int(round(p[0])), int(round(p[1]))) for p in c)
+            fl = tuple(int(p[2]) if len(p) > 2 else 1 for p in c)
+            if any(f not in (0, 1, 2) for f in fl) or not any(f == 1 for f in fl):
+                raise ValueError(L("Форма U+%04X: у точки флаг не 0, 1 или 2, или в контуре нет точки на кривой") % cp)
+            sh.append((pts, fl))
+        if sh:
+            out[cp] = sh
+    return out
+
+
+def shape_json(shape):
+    """Contours → the JSON of custom_shapes()."""
+    return [[[x, y, f] for (x, y), f in zip(pts, fl)] for pts, fl in shape]
 
 
 def unwrap(data):

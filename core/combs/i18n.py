@@ -20,6 +20,16 @@ LANG = "ru"
 
 
 EN = {
+    "В шрифте нет знака %s": "The font has no glyph %s",
+    "У знака %s нет контуров": "Glyph %s has no outlines",
+    "Эту метку из такой формы сделать нельзя": "This mark cannot be made from this shape",
+    "есть черновики формы — выбери один и поправь": "there are draft shapes — pick one and adjust it",
+    "черновик: верх «?» без точки, по высоте акута": "draft: the top of “?” without its dot, as tall as the acute",
+    "черновик: огонэк, повёрнутый на 180°, по высоте акута": "draft: the ogonek turned over, as tall as the acute",
+    "нарисовано вручную": "drawn by hand",
+    "Форма: U+%04X — не комбинируемая метка из каталога": "Shape: U+%04X is not a combining mark of the catalogue",
+    "Форма U+%04X: в контуре меньше трёх точек": "Shape U+%04X: a contour has fewer than three points",
+    "Форма U+%04X: у точки флаг не 0, 1 или 2, или в контуре нет точки на кривой": "Shape U+%04X: a point flag is not 0, 1 or 2, or a contour has no point on the curve",
     "%s: в шрифте не было письменностей %s — добавлены, в них только новые фичи": "%s: the font had no scripts %s — added, holding only the new features",
     "тот же глиф %s у букв — метке из него якоря не даются": "the same glyph %s serves letters — the mark gets no anchors from it",
     "уже есть (%s, тот же глиф, что у U+%04X) — крепится вместе с ней": "already there (%s, the same glyph as U+%04X) — attached together with it",
