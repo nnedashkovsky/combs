@@ -130,7 +130,8 @@ def main():
         page.click("#guideOpen")
         page.locator("#guide").wait_for(state="visible", timeout=10_000)
         cards = page.locator("#guideCards .guide-card")
-        check(cards.count() == 8, "guide: %d cards" % cards.count())
+        check(cards.count() == 8 and page.locator("#guideCards .guide-card.g-term").count() == 1,
+              "guide: 7 steps and the terminal apart (%d cards)" % cards.count())
         cards.nth(4).click()
         check("open" in (cards.nth(4).get_attribute("class") or ""), "guide: the Sheet card opens with a click")
         page.locator("#guideCards .guide-card.open .g-go").click()
