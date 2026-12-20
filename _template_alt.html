@@ -1010,6 +1010,11 @@ $("#ufoDir").onchange = async (e) => {
   for (const [root, items] of Object.entries(roots)) list.push(await ufoFromEntries(root.split("/").pop(), items));
   addFiles(list);
 };
+// Safari greys a .ufo out in the file picker even with .ufo in accept: on a Mac with a font editor a
+// .ufo is a registered package, and Safari does not match it to the extension. Without the filter the
+// package can be picked; Safari hands it over as a zip, which addFiles() recognises by its bytes.
+const isSafari = /Safari\//.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS/.test(navigator.userAgent);
+if (isSafari) $("#fontFile").removeAttribute("accept");
 function readEntry(entry, path, out) {
   return new Promise((ok) => {
     if (entry.isFile) entry.file((f) => { out.push([path, f]); ok(); }, () => ok());
