@@ -73,7 +73,7 @@ def main():
         engine = page.inner_text("#engine").strip()
         check(engine == "combs " + want, "Python and the core started: %s (want combs %s)" % (engine, want))
 
-        inp = page.locator("input[type=file]:not([webkitdirectory])").first
+        inp = page.locator("#fontFile")
         inp.set_input_files(FONT)
         page.get_by_text("Fix automatically", exact=True).last.wait_for(timeout=120_000)
         check(True, "Golos Text analysed")
@@ -87,6 +87,14 @@ def main():
         m = re.search(r"Comb marks that work\s+(\d+)\s+→\s+(\d+)", text)
         check(bool(m) and int(m.group(2)) > int(m.group(1)), "marks that work: %s" % (
             "%s → %s" % m.groups() if m else "line not found"))
+        # diagnostics: the build of the page and what "Add font" handed over
+        page.click("#diagOpen")
+        page.locator("#diag").wait_for(state="visible", timeout=10_000)
+        diag = page.inner_text("#diagText")
+        check(re.search(r"page build [0-9a-f]{8}", diag) is not None and "GolosText-Regular.ttf" in diag and "(TrueType)" in diag,
+              "diagnostics: the page build and the file “Add font” got (%s)" % diag.splitlines()[0])
+        page.click("#diagClose")
+
         # the sheet: drag the axis of o, every estimated mark above it follows (a rule appears)
         page.click('nav button[data-view="proof"]')
         cell = page.locator('#proofGrid .pcell[data-cp="111"]')

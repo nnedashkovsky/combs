@@ -6,6 +6,7 @@ apart: its modules go into the page as one JSON object, file name -> text, and t
 into Pyodide's file system before `import combs`. Run after any change to the core or the page.
 combs.html is only a redirect to combs-alt.html, kept for old links.
 """
+import hashlib
 import json
 import os
 
@@ -20,7 +21,10 @@ core = json.dumps(files, ensure_ascii=False).replace("</", "<\\/")
 assert "</script" not in core
 
 page = open(os.path.join(HERE, "_template_alt.html"), encoding="utf-8").read()
-out = page.replace("/*CORE*/", core)
+# which build a browser shows (the Diagnostics window): a hash of the template and the core, so the
+# same sources always give the same page
+build = hashlib.sha256((page + core).encode("utf-8")).hexdigest()[:8]
+out = page.replace("/*CORE*/", core).replace("/*BUILD*/", build)
 dst = os.path.join(HERE, "combs-alt.html")
 open(dst, "w", encoding="utf-8").write(out)
-print("→", dst, "%d KB, %d core modules" % (len(out) // 1024, len(files)))
+print("→", dst, "%d KB, %d core modules, build %s" % (len(out) // 1024, len(files), build))
