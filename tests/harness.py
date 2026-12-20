@@ -177,12 +177,12 @@ def ots_ok(out_bytes):
 def ct_tool():
     """Path of the compiled CoreText shaper, built from ctshape.swift when missing or older; None
     off macOS or without swiftc."""
+    import os
     import shutil
     import subprocess
     import sys
-    import os
-    if sys.platform != "darwin" or not shutil.which("swiftc"):
-        return None
+    if sys.platform != "darwin" or not shutil.which("swiftc") or os.environ.get("COMBS_NO_CORETEXT"):
+        return None  # COMBS_NO_CORETEXT=1: run as on Linux CI
     here = os.path.dirname(os.path.abspath(__file__))
     src = os.path.join(here, "ctshape.swift")
     exe = os.path.join(here, ".build", "ctshape")
@@ -271,13 +271,32 @@ def coretext_vs_harfbuzz(out_bytes, tol=1.0):
     return {k: (" ".join(v) if isinstance(v, list) else v) for k, v in res.items()}
 
 
-def wide_marks(td, texts):
+def wide_marks(td, texts, full):
     """Letter + mark sequences whose width is not the letter's own: the mark adds width of its own.
-    HarfBuzz, and CoreText when it is there."""
+    The letter's own width is that of the ready-made letter in the full font (full: td before
+    stripped()) when it has one (Arial Narrow: ì í are 467 wide like ı, narrower than i), else that
+    of the base letter. HarfBuzz, and CoreText when it is there."""
+    cm = TTFont(io.BytesIO(full)).getBestCmap()
+    # i j і ј lose their dot under a top mark: with no ready-made form (ǐ, ḯ) the letter is as wide as
+    # the font's ready-made í ì î ï (the tool sets dotless i to that width on purpose)
+    dotted = {}
+    for cp in sorted(cm):
+        d = unicodedata.normalize("NFD", chr(cp))
+        if len(d) == 2 and d[0] in "ijіј" and unicodedata.combining(d[1]) == 230:
+            dotted.setdefault(d[0], chr(cp))
+
+    def ref(t):
+        c = unicodedata.normalize("NFC", t)
+        if len(c) == 1 and ord(c) in cm:
+            return full, c
+        if t[0] in dotted and len(t) > 1 and unicodedata.combining(t[1]) == 230:
+            return full, dotted[t[0]]
+        return td, t[0]
+    refs = [ref(t) for t in texts]
     ct = ct_shape(td, texts + [t[0] for t in texts]) if ct_tool() else None
     out = set()
     for i, t in enumerate(texts):
-        if hb_glyphs(td, t)[3] != hb_glyphs(td, t[0])[3]:
+        if hb_glyphs(td, t)[3] != hb_glyphs(*refs[i])[3]:
             out.add(t)
         if ct and abs(ct[i]["adv"] - ct[len(texts) + i]["adv"]) > 1.0:
             out.add(t)
@@ -291,7 +310,7 @@ def marks_add_width(src_bytes, out_bytes):
     td, _ = stripped(out_bytes)
     ts, _ = stripped(src_bytes)
     texts = ct_samples(td)
-    new = wide_marks(td, texts) - wide_marks(ts, texts)
+    new = wide_marks(td, texts, out_bytes) - wide_marks(ts, texts, src_bytes)
     return {"checked": len(texts), "wider": " ".join(t for t in texts if t in new)}
 
 

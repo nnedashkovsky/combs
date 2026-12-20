@@ -1,0 +1,48 @@
+# After every GitHub Pages build: the live page is byte for byte the commit's page (Pages once served
+# it as an empty file), the old addresses redirect to it, and it works in a headless browser.
+name: live page
+on:
+  page_build:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SITE: https://nnedashkovsky.github.io/combs
+      SHA: ${{ github.event.build.commit || github.sha }}
+    steps:
+      - name: Pages build status
+        if: github.event_name == 'page_build' && github.event.build.status != 'built'
+        run: |
+          echo "::error::Pages build ${{ github.event.build.status }}: ${{ github.event.build.error.message }}"
+          exit 1
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+      - name: The live page is this commit's page
+        run: |
+          want=$(sha256sum combs-alt.html | cut -d' ' -f1)
+          for i in $(seq 1 30); do
+            curl -sfL "$SITE/combs-alt.html?v=$SHA" -o live.html || : > live.html
+            if [ "$(sha256sum live.html | cut -d' ' -f1)" = "$want" ]; then
+              echo "live page = $SHA ($(wc -c < live.html) bytes)"; exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::the live page is not the commit's page: $(wc -c < live.html) bytes"; exit 1
+      - name: Old addresses lead to the page
+        run: |
+          for p in "" index.html combs.html; do
+            curl -sfL "$SITE/$p?v=$SHA" | grep -q "combs-alt.html" || { echo "::error::/$p does not lead to combs-alt.html"; exit 1; }
+          done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: The live page in a headless browser
+        run: |
+          pip install -r tests/requirements-ci.txt
+          python3 -m playwright install --with-deps chromium
+          python3 tests/test_page.py "$SITE/combs-alt.html?v=$SHA"

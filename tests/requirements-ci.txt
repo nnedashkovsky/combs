@@ -1,0 +1,7 @@
+# what the CI job installs (Linux: no CoreText); pinned like requirements-dev.txt
+fonttools[woff]==4.56.0
+uharfbuzz==0.39.0
+opentype-sanitizer==9.1.0
+ufo2ft==3.5.1
+ufoLib2==0.17.1
+playwright==1.49.1

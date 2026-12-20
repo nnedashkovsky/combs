@@ -1,0 +1,28 @@
+# Every push and pull request: the tests that do not need macOS (no CoreText, no system fonts: those
+# fixtures are skipped), the page rebuilt from this core, and the page itself in a headless browser.
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r tests/requirements-ci.txt
+      - name: combs-alt.html is built from this core
+        run: python3 build_page.py && git diff --exit-code --stat combs-alt.html
+      - name: Tests
+        run: ./combs.sh test
+      - name: The page in a headless browser
+        run: |
+          python3 -m playwright install --with-deps chromium
+          python3 tests/test_page.py

@@ -1,0 +1,98 @@
+"""The page itself, in a headless browser: Python starts, a font opens, "Fix automatically" builds it
+and both checks pass, nothing goes to the console as an error.
+
+The terminal tests check the core; this one checks the layer around it that only the browser runs
+(Pyodide, HarfBuzz in JavaScript, the page's own code). It once mattered: GitHub Pages served the page
+as an empty file while the commit was fine.
+
+    python3 tests/test_page.py                 # the page from this folder, served locally
+    python3 tests/test_page.py https://…/combs-alt.html [version]   # the live page
+
+Needs Playwright (pip install playwright; playwright install chromium) and the network: Pyodide and
+harfbuzzjs come from a CDN. Locally it can use the installed Chrome: COMBS_BROWSER=chrome.
+"""
+import functools
+import http.server
+import os
+import re
+import sys
+import threading
+
+from playwright.sync_api import sync_playwright
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, "..")
+FONT = os.path.join(HERE, "fixtures", "GolosText-Regular.ttf")
+fails = []
+
+
+def check(ok, text):
+    print(("✓ " if ok else "✗ ") + text)
+    if not ok:
+        fails.append(text)
+
+
+def version():
+    src = open(os.path.join(ROOT, "core", "combs", "catalog.py"), encoding="utf-8").read()
+    return re.search(r'VERSION = "([^"]+)"', src).group(1)
+
+
+def serve():
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+    handler = functools.partial(Quiet, directory=ROOT)
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, "http://127.0.0.1:%d/combs-alt.html" % srv.server_address[1]
+
+
+def main():
+    srv = None
+    if len(sys.argv) > 1:
+        url = sys.argv[1]
+        want = sys.argv[2] if len(sys.argv) > 2 else version()
+    else:
+        srv, url = serve()
+        want = version()
+    print("—", url)
+    errors = []
+    with sync_playwright() as p:
+        kw = {"channel": os.environ["COMBS_BROWSER"]} if os.environ.get("COMBS_BROWSER") else {}
+        browser = p.chromium.launch(**kw)
+        page = browser.new_context(accept_downloads=True, locale="en-US").new_page()
+        page.on("pageerror", lambda e: errors.append("page: " + str(e)))
+        page.on("console", lambda m: m.type == "error" and errors.append("console: " + m.text))
+        r = page.goto(url)
+        body = page.content()
+        check(r is not None and r.ok and len(body) > 100_000, "page served: HTTP %s, %d KB" % (
+            r.status if r else "—", len(body) // 1024))
+        page.click("text=EN")
+        page.wait_for_selector("#pyProg.done", state="attached", timeout=240_000)
+        engine = page.inner_text("#engine").strip()
+        check(engine == "combs " + want, "Python and the core started: %s (want combs %s)" % (engine, want))
+
+        inp = page.locator("input[type=file]:not([webkitdirectory])").first
+        inp.set_input_files(FONT)
+        page.get_by_text("Fix automatically", exact=True).last.wait_for(timeout=120_000)
+        check(True, "Golos Text analysed")
+        page.get_by_text("Fix automatically", exact=True).last.click()
+        page.get_by_text(re.compile(r"before\s*→\s*after", re.I)).first.wait_for(timeout=240_000)
+        text = page.inner_text("main")
+        check(re.search(r"check against the source\s+passed", text, re.I) is not None,
+              "check against the source passed")
+        check(re.search(r"typesetting checked\s+all fine", text, re.I) is not None,
+              "typesetting checked in HarfBuzz: all fine")
+        m = re.search(r"Comb marks that work\s+(\d+)\s+→\s+(\d+)", text)
+        check(bool(m) and int(m.group(2)) > int(m.group(1)), "marks that work: %s" % (
+            "%s → %s" % m.groups() if m else "line not found"))
+        browser.close()
+    check(not errors, "no errors in the console" + ("" if not errors else ": " + "; ".join(errors[:5])))
+    if srv:
+        srv.shutdown()
+    print("\nвсё в порядке" if not fails else "\nОШИБКИ: %d" % len(fails))
+    sys.exit(1 if fails else 0)
+
+
+if __name__ == "__main__":
+    main()
